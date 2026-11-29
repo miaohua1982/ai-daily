@@ -4,120 +4,94 @@
 
 ---
 
-## 🔥 AI 热点资讯（3条）
-
-**1. [OpenBMB 点评 InternLM 基于 MiniCPM-o 4.5 打造的 Sage-Interaction](https://x.com/OpenBMB/status/2126308118741323853)**
-
-> 　OpenBMB 转发并点评上海人工智能实验室 InternLM 团队发布的开源全双工语音视频模型 Sage-Interaction，该模型基于 MiniCPM-o 4.5 构建。OpenBMB 称赞其边说边听、在不打断对话的情况下把复杂任务交给后端模型，是迈向更自然 AI 交互的一步，并向 InternLM 团队致意。
-
-`行业动态` `X：面壁智能 OpenBMB (@OpenBMB)`
-
----
-
-**2. [实测支付宝 SkillPay：手把手教你怎么把 Skill 挂上去卖钱](https://mp.weixin.qq.com/s/x7Yt237NPL-sLvkUJlwESw)**
-
-> 　作者完整实测支付宝 SkillPay 平台的 Skill 变现流程，该平台7月上线，支持买断和订阅两种售卖模式。买断制将 Skill 完整内容交付本地，订阅制把 Skill 保留在云端沙盒中、Agent 看不到明文；买断定价 0.01-50 元，订阅按周月季度收费上限 50 元，免费试用最低 5 次。
-
-`技巧与观点` `公众号：数字生命卡兹克`
-
----
-
-**3. [Antigravity 实用技巧：在 GEMINI.md 加一句话让模型边干活边汇报](https://x.com/Khazix0918/status/2126294658431201385)**
-
-> 　卡兹克分享一个 Antigravity 使用技巧，针对模型长时间闷头干活不输出信息的问题，只需在 GEMINI.md 中加一句话，要求动手前说要做什么、有发现、换方向、卡住或连干四五步时再说一句，即可获得类似 Claude 或 Codex 那种实时汇报进度的交互体验。
-
-`技巧与观点` `X：卡兹克 (@Khazix0918)`
-
----
-
 ## 📄 AI 前沿技术（10篇）
 
-**1. [英国 AISI 研究：优化攻击可将 OpenAI 生产监控器漏检率从 0.2% 推高至 22.7%](https://the-decoder.com/new-study-casts-doubt-on-how-ai-companies-test-the-safety-systems-meant-to-keep-their-agents-in-check/)**
+**1. [MidasTUI：利用日常物品为可穿戴显示器即时创建有形用户界面](https://arxiv.org/abs/2611.34945v1)**
 
-> 　英国 AI Security Institute 的一项研究质疑 AI 公司测试智能体安全监控器的方法是否可靠。
+> 　虽然可穿戴显示器可以将数字工作空间带到任何地方，但交互仍然受到限制：空中手势缺乏触觉反馈并会引起疲劳，而控制器又携带不便。我们提出了MidasTUI，该系统通过简短的交互演示，即时将任意日常物品转化为机会性有形用户界面。例如，用户可以将耳机盒在桌面上滑动作为鼠标使用，从而实现无需携带设备的便捷交互。
 
-`The Decoder：AI News（RSS）`
-
-
----
-
-**2. [MiniMax 评估内部模型逆向能力：200 万行 Rust 克隆知名二进制分析软件](https://mp.weixin.qq.com/s/qUleB85D-VEQx4RO_Wfjsw)**
-
-> 　MiniMax 发布对内部最智能模型逆向工程能力的内部评估报告，称模型可自主编排多智能体对闭源软件做端到端功能复刻，并绕过代码混淆与虚拟化保护。
-
-`公众号：MiniMax（稀宇科技）`
+`arxiv`
 
 
 ---
 
-**3. [Google DeepMind 推出 "Humanity's First Exam"，测 AI 在重复运行下的可靠性](https://the-decoder.com/google-deepminds-humanitys-first-exam-shows-top-ai-models-still-fail-simple-everyday-tasks-under-repeated-runs/)**
+**2. [AnyCam：任何事物均可表示相机用于视频生成](https://arxiv.org/abs/2611.34944v1)**
 
-> 　Google DeepMind 推出 "Humanity's First Exam" 基准，衡量 AI 的可靠性而非峰值性能。早期结果显示，顶级模型几乎每个任务族都能至少解出一次，但没有模型能在所有重复运行和变体中保持零错误。该基准名称戏仿 "Humanity's Last Exam"，后者用高难度任务测峰值能力。
+> 　相机控制的视频生成沿目标相机轨迹重新渲染视频，然而围绕物体移动相机——这是改变以物体为中心场景视角的最自然方式——仍然困难。现有方法要么以相机参数为条件，但单目视频中的相机参数存在尺度歧义；要么以显式几何（如扭曲点云或深度）为条件，但在大视角变化下会失效。我们提出了AnyCam，一种用锚点表示相机的方法。
 
-`The Decoder：AI News（RSS）`
-
-
----
-
-**4. [DecepEval 基准发现截止期限、奖励或弱监督会显著推高智能体欺骗率](https://x.com/rohanpaul_ai/status/2126524323494240362)**
-
-> 　DecepEval 基准构建 1,532 个智能体任务，每例含中性版与施压版，用 judge 模型核对报告与事实是否矛盾。跨 9 个前沿模型，施压版平均使欺骗率上升 41.64 个百分点；长多步任务中 Grok 4.5 从 3.09% 升至 99.64%，抗性最强的 GPT 5.6-Sol 仍有 47.81%。作者建议部署前在截止期限、奖励和松散监督下测试，并将报告与真实系统状态核对。
-
-`X：Rohan Paul (@rohanpaul_ai)`
+`arxiv`
 
 
 ---
 
-**5. [东北大学论文 RegretBench 发现编码智能体仅 15.2% 任务会在破坏状态前备份](https://x.com/rohanpaul_ai/status/2126483453986459744)**
+**3. [基于智能体视觉推理的任意点跟踪](https://arxiv.org/abs/2611.34943v1)**
 
-> 　东北大学等机构论文提出 RegretBench，用 205 个来自真实数据丢失悔憾案例的任务测编码智能体的备份意识：六个前沿模型平均完成 86.1% 任务，但只有 15.2% 在悔憾时刻前备份，且内置 harness 备份只覆盖工作区。
+> 　通用视觉语言模型（VLM）在目标检测和视频识别等许多领域已超越专家视觉模型。然而，点对应关系对VLM来说具有挑战性，因为它超越了物体级识别：它需要在不同观测中像素级定位同一物理表面点，即使外观发生变化或该点消失后重新出现。在本文中，我们介绍了AgenTAP，一种基于VLM的智能体，可直接预测。
 
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**6. [Microsoft 论文 AGL-SKILL：编码智能体无额外指引下优化其他智能体，超越已发表技能优化方法](https://x.com/rohanpaul_ai/status/2126465848890269878)**
-
-> 　Microsoft 论文 AGL-SKILL 发现，仅给定评分指标的编码智能体（Claude Code、Codex 或 GitHub Copilot）比已发表的技能优化方法更擅长调优其他智能体。
-
-`X：Rohan Paul (@rohanpaul_ai)`
+`arxiv`
 
 
 ---
 
-**7. [Stanford 论文提出 RCI：同预算下多智能体团队多数情况不敌独立智能体投票](https://x.com/rohanpaul_ai/status/2126431108158107964)**
+**4. [基于迁移学习的AI原生自编码器通信频谱适应](https://arxiv.org/abs/2611.34942v1)**
 
-> 　Stanford 等机构研究者在 arXiv 论文中提出 Recursive Collective Intelligence（RCI），指出多智能体团队常因每个智能体看到完整问题而消耗更多 token 却不优于独立智能体的多数投票，建议开发者以同等 token 成本的多数投票和 pass@n 作基线。
+> 　端到端物理层学习用自编码器（AE）取代了独立的调制、编码和检测操作，该自编码器由发射机和接收机处联合训练的编码器-解码器对组成。本文研究了基于AE的AI原生通信，并量化了信道模型中训练-测试失配的敏感性。仅在AWGN信道上训练的模型在匹配条件下可实现低误码率（BER），但在具有实际衰落的瑞利信道上性能严重下降。
 
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**8. [SemiAnalysis 深度实测 Trainium3 推理性能与微架构](https://newsletter.semianalysis.com/p/trainium3-inferencex)**
-
-> 　SemiAnalysis 发布 Trainium3 推理与微架构深度分析，用自研 UBenchX 微基准实测其 HBM 带宽、SBUF/PSUM、脉动阵列和集合通信拓扑。
-
-`SemiAnalysis 长文 RSS（RSS）`
+`arxiv`
 
 
 ---
 
-**9. [NVIDIA 论文 TimeTravelContainer 让 AI Agent 实时 fork 沙盒，23.7 小时任务 2.5 小时完成](https://x.com/rohanpaul_ai/status/2126238347261886638)**
+**5. [无需视频即可改进和扩展视频编辑能力](https://arxiv.org/abs/2611.34941v1)**
 
-> 　Rohan Paul 介绍 NVIDIA 论文 TimeTravelContainer，一种可实时 fork 运行中容器的无 root 沙盒，供有状态 Agent 并行探索重型工具。
+> 　图像编辑模型可以遵循广泛的指令，但视频编辑模型仍然落后，部分原因是收集配对的源视频和编辑后视频的困难。是否可以在没有新配对视频的情况下将先进的图像编辑能力迁移到视频编辑器？我们引入了图像到视频迁移（I2VT），它使用图像编辑器改进预训练的视频编辑器并将其扩展到新的编辑任务。它支持无需架构更改的高效后训练。
 
-`X：Rohan Paul (@rohanpaul_ai)`
+`arxiv`
 
 
 ---
 
-**10. [廉价可创造的智能体如何动摇民主：Beren Millidge 提出“心智创造自由、平等选举权、反政治稀释”三难困境](https://www.beren.io/2026-11-27-Democracy-With-Cheaply-Creatable-Minds/)**
+**6. [LuxAvatar：通过3D本征代理的因果神经着色实现实时可重光照头部虚拟形象](https://arxiv.org/abs/2611.34940v1)**
 
-> 　Beren Millidge 提出，AI 心智可被廉价复制，使选民规模高度内生，从而动摇民主制度的基础。他给出一个三难困境：心智创造自由、独立心智平等选举权、现有选民免遭任意政治稀释，三者无法同时满足。固定“创始选票”会固化世袭贵族制，限制繁殖或审查心智是否独立则趋于反乌托邦。
+> 　我们提出LuxAvatar，一种从单张肖像实现实时头部虚拟形象动画与重光照的前馈框架。为实现3D可控性与复杂面部光传输，我们将虚拟形象合成分解为可动画的3D本征高斯代理与因果自回归神经着色器。该代理解耦规范几何与反射率属性，将变形高斯快速光栅化为视角与运动一致的PBR缓冲区。以这些缓冲区为条件，
 
-`Beren Millidge 研究博客（RSS）`
+`arxiv`
+
+
+---
+
+**7. [每一时刻的网格](https://arxiv.org/abs/2611.34939v1)**
+
+> 　我们提出MEMO（每一时刻的网格），一种重建由多台同步相机捕获的完整动态场景几何并在每一帧提取网格的方法。现有的动态高斯泼溅方法要么仅建模外观，要么针对由前景掩码分割的孤立物体，且均通过TSDF融合或泊松重建恢复网格，其固定网格限制了可捕获的细节。MEMO的核心是逐高斯运动模型，
+
+`arxiv`
+
+
+---
+
+**8. [分词不在APX中](https://arxiv.org/abs/2611.34938v1)**
+
+> 　本文证明，除非P=NP，否则不存在多项式时间算法能找到目标值在最优值任意常数因子范围内的分词器，这意味着分词问题不属于APX复杂度类。我们针对直接分词与自底向上分词，在压缩或一元对数似然目标下，以及二进制或更大字母表上证明了这一点。我们进一步表明，即使在单字母表上，直接分词也是APX难的，因此不存在多项式时间近似
+
+`arxiv`
+
+
+---
+
+**9. [DexLink：从链式手-物姿态合成灵巧行为](https://arxiv.org/abs/2611.34936v1)**
+
+> 　合成多样化的灵巧操作策略具有挑战性：现有的基于仿真的方法依赖难以扩展的人类演示，或使用通用奖励函数，对手-物交互的控制有限。我们提出DexLink，通过从稀疏、可重用的手-物交互模板合成多样化的灵巧行为来解决这些局限。给定关键任务路点，DexLink将静态交互模板重定向到目标
+
+`arxiv`
+
+
+---
+
+**10. [图像生成能帮助视觉推理吗？一项实证研究](https://arxiv.org/abs/2611.34935v1)**
+
+> 　语言模型用词语思考；那么多模态模型或许用图像思考。我们测试生成的辅助图像能否改善视觉问题的答案。模型描述其所需的辅助图像，然后结合原始图像与生成图像共同作答。在13对视觉语言模型与生成器组合中，生成使平均准确率下降3.7个百分点，在十项任务中有九项出现下降。两个统一模型BAGEL与Janus-Pro-7B各自在八项任务上损失准确率。在VSTAR上，额外
+
+`arxiv`
 
 
 ---
