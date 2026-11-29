@@ -2,8 +2,8 @@ name: Publish to WeChat Draft
 
 on:
   schedule:
-    # Beijing time 02:15 = UTC 18:15 (previous day)
-    - cron: '15 18 * * *'
+    # Beijing time 03:15 = UTC 19:15 (previous day)
+    - cron: '15 19 * * *'
   workflow_dispatch:
 
 permissions:
