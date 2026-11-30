@@ -264,9 +264,12 @@ def generate_headline_cover(today: str, news: list[dict], papers: list[dict]) ->
     counts_font = _font(23)
     right = COVER_W - 45
     count_w = math.ceil(draw.textlength(counts, font=counts_font))
-    draw.rounded_rectangle((right - count_w - 28, 31, right, 70),
+    count_top, count_bottom = 31, 70
+    draw.rounded_rectangle((right - count_w - 28, count_top, right, count_bottom),
                            radius=10, fill=blend(bg, accent, 0.15))
-    draw.text((right - 14, 33), counts, font=counts_font, fill="#CDD8E8", anchor="rt")
+    _, text_top, _, text_bottom = draw.textbbox((0, 0), counts, font=counts_font, anchor="rt")
+    count_y = (count_top + count_bottom - text_top - text_bottom) // 2
+    draw.text((right - 14, count_y), counts, font=counts_font, fill="#CDD8E8", anchor="rt")
 
     display_title = title
     subtitle = label
