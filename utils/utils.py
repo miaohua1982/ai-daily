@@ -15,6 +15,7 @@ Utils — 公共工具函数
 
 import os
 import sys
+import gzip
 import json
 import subprocess
 import time
@@ -490,11 +491,18 @@ def api_get(path, base_url, max_retries=3):
     #   导致所有 HTTPS 请求都变成 "Connection refused"）
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
+    headers = {"User-Agent": UA}
+    if urllib.parse.urlsplit(url).hostname == "aihot.news":
+        headers["Accept-Encoding"] = "gzip"
+
     for attempt in range(max_retries):
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        req = urllib.request.Request(url, headers=headers)
         try:
             with opener.open(req, timeout=30) as resp:
-                return json.loads(resp.read().decode())
+                body = resp.read()
+                if resp.headers.get("Content-Encoding", "").strip().lower() == "gzip":
+                    body = gzip.decompress(body)
+                return json.loads(body.decode())
         except urllib.error.HTTPError as e:
             print(f"[WARN] HTTP {e.code} for {path} (attempt {attempt+1}/{max_retries})", file=sys.stderr)
         except Exception as e:
