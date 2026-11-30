@@ -1,6 +1,7 @@
 # ======================================================================
 # 【白盒测试修改标识｜2026-10-18｜新增】
 # 文件：test/conftest.py
+# 【同步适配标识｜2026-11-30】Response 增加 headers 支持 gzip，并隔离封面样式环境变量。
 # 修改内容及原因：隔离 API 凭证，禁止未模拟的 HTTP、socket 和子进程；提供公共样本。
 # 范围：仅测试/测试配置；不修改生产逻辑，不执行真实外部发布。
 # ======================================================================
@@ -21,8 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 class Response:
-    def __init__(self, data):
+    def __init__(self, data, headers=None):
         self.data = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode()
+        self.headers = {} if headers is None else dict(headers)
     def __enter__(self): return self
     def __exit__(self, *args): return False
     def read(self): return self.data
@@ -43,7 +45,7 @@ def isolated(monkeypatch):
     monkeypatch.setattr(time, 'sleep', Mock())
     u = importlib.import_module('utils.utils')
     monkeypatch.setattr(u, '_dot_env_cache', {})
-    for key in ('EMBEDDING_API_KEY','DEEPSEEK_API_KEY','WECHAT_APPID','WECHAT_APPSECRET','WECHAT_LOCAL_ONLY','WECHAT_VIDEO_FILE'):
+    for key in ('EMBEDDING_API_KEY','DEEPSEEK_API_KEY','WECHAT_APPID','WECHAT_APPSECRET','WECHAT_LOCAL_ONLY','WECHAT_VIDEO_FILE','WECHAT_COVER_STYLE'):
         monkeypatch.delenv(key, raising=False)
     yield
     assert not attempted, 'An unstubbed external operation was attempted'
