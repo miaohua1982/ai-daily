@@ -123,6 +123,24 @@ def build_local_artifacts():
     return news, papers, date_str, content_html
 
 
+def _generate_daily_cover(date_str, news, papers):
+    style = (os.environ.get("WECHAT_COVER_STYLE") or _config.get("cover_style", "classic")).strip().lower()
+    if style == "headline":
+        try:
+            from src.wechat.headline_cover import generate_headline_cover
+
+            cover = generate_headline_cover(date_str, news, papers)
+            print("[INFO] Daily cover style: headline")
+            return cover
+        except Exception as exc:
+            print(f"[WARN] Headline cover failed ({type(exc).__name__}); using classic cover", file=sys.stderr)
+    elif style != "classic":
+        print("[WARN] Unknown daily cover style; using classic cover", file=sys.stderr)
+
+    print("[INFO] Daily cover style: classic")
+    return generate_cover(date_str, len(news), len(papers))
+
+
 # -- Phase 2: publish to WeChat --------------------------------------------
 def publish_to_wechat(news, papers, date_str, content_html) -> int:
     """取 access token → 生成封面 → 上传封面 → 建草稿。需要 WECHAT_APPID/APPSECRET。"""
@@ -137,7 +155,7 @@ def publish_to_wechat(news, papers, date_str, content_html) -> int:
         return 1
 
     print("[INFO] Generating cover image...")
-    cover_bytes = generate_cover(date_str, len(news), len(papers))
+    cover_bytes = _generate_daily_cover(date_str, news, papers)
 
     print("[INFO] Uploading cover image to WeChat...")
     thumb_media_id = upload_image(WECHAT_BASE, token, cover_bytes)
