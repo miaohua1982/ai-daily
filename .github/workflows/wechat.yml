@@ -5,12 +5,18 @@ on:
     # Beijing time 03:15 = UTC 19:15 (previous day)
     - cron: '15 19 * * *'
   workflow_dispatch:
+    inputs:
+      backfill_nov29:
+        description: '仅生成 2026-11-29 热点补刊'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
   publish-wechat:
+    if: ${{ !inputs.backfill_nov29 }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -79,3 +85,49 @@ jobs:
             -d "title=❌ 微信草稿生成失败" \
             -d "desp=请前往 GitHub Actions 查看详细日志：
           https://github.com/miaohua1982/ai-daily/actions"
+
+  backfill-nov29:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill_nov29 }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install cover dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          pip install Pillow
+      - name: Create the November 29 supplement draft
+        env:
+          WECHAT_APPID: ${{ secrets.WECHAT_APPID }}
+          WECHAT_APPSECRET: ${{ secrets.WECHAT_APPSECRET }}
+        run: |
+          python - <<'PY'
+          import generate_wechat as wechat
+          from generate_daily import filter_data
+          from src.news.fetcher import _flatten_sections
+          from utils import api_get
+
+          day = "2026-11-29"
+          if not wechat.APPID or not wechat.APPSECRET:
+              raise SystemExit("WeChat credentials are unavailable")
+          data = api_get(f"/dailies/{day}", base_url="https://aihot.news/api/v1")
+          report = (data or {}).get("report") or {}
+          if report.get("date") != day:
+              raise SystemExit("AIHOT did not return the requested edition")
+          news = filter_data(_flatten_sections(report), {"filter": {"min_summary_len": 20}})
+          if not news:
+              raise SystemExit("No news passed filtering for November 29")
+          title = "AI 情报补刊｜11 月 29 日"
+          html = wechat.render_wechat_html(news, [], day, wechat.REPO_URL, main_title=title)
+          wechat.TITLE_TEMPLATE = title
+          wechat.DIGEST_TEMPLATE = "补收 {news_count} 条 AI 热点"
+          print(f"Backfill edition: {day}; news: {len(news)}")
+          raise SystemExit(wechat.publish_to_wechat(news, [], day, html))
+          PY
