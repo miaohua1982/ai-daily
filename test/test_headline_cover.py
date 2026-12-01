@@ -168,7 +168,7 @@ def test_long_title_uses_fitting_rewrite_once(drawing_spy, monkeypatch):
 
 @pytest.mark.parametrize('response', [
     None, {'title': '错误结构'}, ['一行', '两行', '三行'], ['标题…'],
-    ['字' * 11], ['W' * 20], TimeoutError('request timed out'),
+    ['字' * 12], ['W' * 20], TimeoutError('request timed out'),
 ])
 def test_invalid_or_unfitting_rewrite_uses_original_with_ellipsis(drawing_spy, monkeypatch, response):
     rewrite = Mock(side_effect=response) if isinstance(response, Exception) else Mock(return_value=response)
@@ -177,6 +177,16 @@ def test_invalid_or_unfitting_rewrite_uses_original_with_ellipsis(drawing_spy, m
     assert drawing_spy[3].startswith('字节 Seed')
     assert drawing_spy[-2].endswith('…')
     assert drawing_spy[-1] == '语音与音频'
+    rewrite.assert_called_once()
+
+
+def test_over_prompt_budget_is_accepted_when_pixel_width_fits(drawing_spy, monkeypatch, capsys):
+    candidate = ['语音模型新增分轨功能']
+    rewrite = Mock(return_value=candidate)
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    assert_png(h.generate_headline_cover('2026-12-01', [{'title': LONG_TITLE}], []))
+    assert drawing_spy[3:-1] == candidate
+    assert 'over_prompt_budget line=1 units=20 target=18' in capsys.readouterr().out
     rewrite.assert_called_once()
 
 
@@ -207,7 +217,8 @@ def test_cover_request_reuses_config_and_limits_output(monkeypatch):
     assert request.get_method() == 'POST'
     assert kwargs == {'timeout': 8}
     assert payload['model'] == 'configured-model'
-    assert '最多 20 单位' in payload['messages'][0]['content']
+    assert '最多 18 单位' in payload['messages'][0]['content']
+    assert '返回前逐行核对' in payload['messages'][0]['content']
     assert json.loads(payload['messages'][1]['content']) == {'title': '标题', 'summary': '摘要'}
     assert utils.load_config.call_args.args[0].name == 'papers_config.yaml'
 
