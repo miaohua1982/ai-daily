@@ -88,7 +88,16 @@
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [Google Gemini 4 求解 3D Hadwiger 覆盖猜想，证明 8 个小副本足够覆盖任意 3D 凸体](https://x.com/rohanpaul_ai/status/2127574901578207365)**
+**1. [Anthropic 发布格密码论文：未发布 Claude 模型发现针对 ML-KEM 和 ML-DSA 的理论量子攻击](https://x.com/rohanpaul_ai/status/2127609490690511285)**
+
+> 　Anthropic 发布四篇格密码理论论文，其中一种量子算法理论上比已有方法更快求解 ML-KEM 和 ML-DSA 背后的数学问题，但仅对远大于实际使用的超大密钥成立，对真实密钥长度仍远慢于现有方法。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**2. [Google Gemini 4 求解 3D Hadwiger 覆盖猜想，证明 8 个小副本足够覆盖任意 3D 凸体](https://x.com/rohanpaul_ai/status/2127574901578207365)**
 
 > 　Google Research 宣布 3D Hadwiger 覆盖猜想被解决：8 个更小副本总能覆盖任意 3D 凸体，此前的最优上界为 14，该问题自 1957 年开放至今。
 
@@ -97,7 +106,7 @@
 
 ---
 
-**2. [Molecule.one 与谷歌用 Gemini-玛丽亚系统自主推进化学发现，一个月完成选题到实验验证](https://www.ithome.com/1/034/774.htm)**
+**3. [Molecule.one 与谷歌用 Gemini-玛丽亚系统自主推进化学发现，一个月完成选题到实验验证](https://www.ithome.com/1/034/774.htm)**
 
 > 　Molecule.one 与谷歌合作测试 AI 能否独立产出有价值的化学研究构想，将 Gemini 4 Argon 与 Molecule.one 的玛丽亚平台组合，10 月 2 日启动后三天内提出骨架编辑研究方向并拟定一锅法实验方案。
 
@@ -106,20 +115,11 @@
 
 ---
 
-**3. [Anthropic 发布格密码理论论文，称未对现实安全系统构成威胁](https://www.ithome.com/1/034/768.htm)**
+**4. [Anthropic 发布格密码理论论文，称未对现实安全系统构成威胁](https://www.ithome.com/1/034/768.htm)**
 
 > 　Anthropic 发布一组格密码理论论文，其中一套量子算法理论上求解 ML-KEM、ML-DSA 背后部分数学问题的渐近速度优于以往方案，但仅适用于远大于现实规格的密钥，对在用安全系统无现实影响。
 
 `IT之家·人工智能`
-
-
----
-
-**4. [Anthropic 发布格密码理论论文，提出针对 ML-KEM 和 ML-DSA 的渐近更快量子算法](https://x.com/AnthropicAI/status/2127538548119339339)**
-
-> 　Anthropic 发布四篇格密码理论论文，核心结果是一个理论上可对 ML-KEM 和 ML-DSA 背后的数学问题在量子计算机上渐近更快求解的算法，但仅适用于远超实际使用的超大密钥，对现实密钥长度仍显著慢于已有方法。
-
-`X：Anthropic (@AnthropicAI)`
 
 
 ---
