@@ -6,6 +6,7 @@ import os
 import re
 import sys
 import urllib.request
+from urllib.error import HTTPError, URLError
 from datetime import date
 from http.client import HTTPException
 from pathlib import Path
@@ -136,6 +137,7 @@ def _rewrite_cover_title(title, summary):
     env_name = cfg["api_key_env"]
     api_key = (os.environ.get(env_name) or get_dot_env().get(env_name, "")).strip()
     if not api_key:
+        print("[INFO] Daily cover rewrite: skipped_missing_api_key", flush=True)
         return None
 
     payload = {
@@ -167,24 +169,55 @@ def _rewrite_cover_title(title, summary):
         method="POST",
     )
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    with opener.open(request, timeout=min(8, float(cfg["timeout_seconds"]))) as response:
-        result = json.loads(response.read(65536))
-    raw = result["choices"][0]["message"]["content"].strip()
+    timeout = min(8, float(cfg["timeout_seconds"]))
+    print(f"[INFO] Daily cover rewrite: request_started timeout_s={timeout:g}", flush=True)
+    with opener.open(request, timeout=timeout) as response:
+        print("[INFO] Daily cover rewrite: response_received", flush=True)
+        try:
+            result = json.loads(response.read(65536))
+        except json.JSONDecodeError:
+            print("[WARN] Daily cover rewrite: invalid_api_json", flush=True)
+            raise
+    try:
+        choice = result["choices"][0]
+        raw = choice["message"]["content"].strip()
+    except (KeyError, IndexError, TypeError, AttributeError):
+        print("[WARN] Daily cover rewrite: missing_or_invalid_message_content", flush=True)
+        raise
+    finish = choice.get("finish_reason")
+    finish = finish if finish in ("stop", "length", "content_filter", "tool_calls") else "unknown"
+    print(f"[INFO] Daily cover rewrite: finish_reason={finish} content_chars={len(raw)}", flush=True)
     fence = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", raw, flags=re.I | re.S)
-    decoded = json.loads(fence[1] if fence else raw)
-    return decoded.get("lines") if isinstance(decoded, dict) else None
+    try:
+        decoded = json.loads(fence[1] if fence else raw)
+    except json.JSONDecodeError:
+        print("[WARN] Daily cover rewrite: invalid_model_json", flush=True)
+        raise
+    lines = decoded.get("lines") if isinstance(decoded, dict) else None
+    if lines is None:
+        print("[WARN] Daily cover rewrite: missing_lines_field", flush=True)
+    return lines
 
 
 def _valid_rewrite(lines):
     if not isinstance(lines, list) or not 1 <= len(lines) <= 2:
+        print("[WARN] Daily cover rewrite: rejected_line_count_or_type", flush=True)
         return None
     clean = []
-    for line in lines:
+    for index, line in enumerate(lines, start=1):
         if not isinstance(line, str) or not line.isprintable():
+            print(f"[WARN] Daily cover rewrite: rejected_line_content line={index}", flush=True)
             return None
         line = " ".join(line.split())
         units = sum(2 if east_asian_width(ch) in ("F", "W") else 1 for ch in line)
-        if not line or units > MODEL_LINE_UNITS or "…" in line or "..." in line:
+        if not line or "…" in line or "..." in line:
+            print(f"[WARN] Daily cover rewrite: rejected_line_content line={index}", flush=True)
+            return None
+        if units > MODEL_LINE_UNITS:
+            print(
+                f"[WARN] Daily cover rewrite: rejected_length line={index} "
+                f"units={units} limit={MODEL_LINE_UNITS}", flush=True
+            )
             return None
         clean.append(line)
     return clean
@@ -196,22 +229,37 @@ def _layout_cover_title(draw, title, summary):
         font = _font(size, True)
         original_lines = _split(draw, title, font, TITLE_WIDTH)
         if all(draw.textlength(line, font=font) <= TITLE_WIDTH for line in original_lines):
+            print("[INFO] Daily cover rewrite: skipped_original_fits", flush=True)
             print("[INFO] Daily cover title: original")
             return font, original_lines
 
     fallback_font = font
+    print("[INFO] Daily cover rewrite: original_overflow", flush=True)
     try:
-        lines = _valid_rewrite(_rewrite_cover_title(title, summary))
+        candidate = _rewrite_cover_title(title, summary)
+        lines = _valid_rewrite(candidate) if candidate is not None else None
     except (OSError, HTTPException, ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
-        print(f"[WARN] Daily cover title rewrite failed ({type(exc).__name__})", file=sys.stderr)
+        failure = type(exc).__name__
+        if isinstance(exc, HTTPError):
+            failure = f"http_status={exc.code}"
+        elif isinstance(exc, TimeoutError) or (
+            isinstance(exc, URLError) and isinstance(exc.reason, TimeoutError)
+        ):
+            failure = "timeout"
+        print(f"[WARN] Daily cover title rewrite failed ({failure})", file=sys.stderr, flush=True)
         lines = None
 
     if lines:
         for size in TITLE_SIZES:
             font = _font(size, True)
-            if all(draw.textlength(line, font=font) <= TITLE_WIDTH for line in lines):
+            widths = [draw.textlength(line, font=font) for line in lines]
+            if all(width <= TITLE_WIDTH for width in widths):
                 print("[INFO] Daily cover title: rewritten")
                 return font, lines
+        print(
+            f"[WARN] Daily cover rewrite: rejected_pixel_width "
+            f"widest_px={math.ceil(max(widths))} limit_px={TITLE_WIDTH}", flush=True
+        )
 
     print("[INFO] Daily cover title: ellipsis")
     return fallback_font, [_fit(draw, line, fallback_font, TITLE_WIDTH) for line in original_lines]
