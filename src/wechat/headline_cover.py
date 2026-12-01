@@ -275,7 +275,7 @@ def _layout_cover_title(draw, title, summary):
         lines = None
 
     if lines:
-        for size in TITLE_SIZES:
+        for size in (*TITLE_SIZES, 41):
             font = _font(size, True)
             widths = [draw.textlength(line, font=font) for line in lines]
             if all(width <= TITLE_WIDTH for width in widths):
