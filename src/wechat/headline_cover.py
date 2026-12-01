@@ -128,6 +128,28 @@ TITLE_SIZES = (75, 68, 61, 54, 47, 42)
 MODEL_LINE_UNITS = 20  # Half-width units: 10 full-width characters per line.
 
 
+
+def _log_model_candidate(lines, api_key):
+    """Log only the parsed title lines, even if the layout later rejects them."""
+    if not isinstance(lines, list) or not 1 <= len(lines) <= 2:
+        return
+    if not all(isinstance(line, str) and line.strip() and line.isprintable() for line in lines):
+        return
+
+    preview = []
+    for line in lines:
+        safe = line.replace(api_key, "[REDACTED]") if api_key else line
+        safe = re.sub(
+            r"(?i)\bbearer\s+[a-z0-9._~+/\-=]+|\b(?:sk-|ghp_|github_pat_)[a-z0-9_-]{12,}",
+            "[REDACTED]", safe,
+        )
+        preview.append(safe[:120] + ("…" if len(safe) > 120 else ""))
+    encoded = json.dumps(preview, ensure_ascii=False)
+    # Treat a model's text as plain data, not as an Actions workflow command.
+    encoded = encoded.replace("::", r"\u003a\u003a").replace("##[", r"\u0023\u0023[")
+    print(f"[INFO] Daily cover rewrite: model_candidate={encoded}", flush=True)
+
+
 def _rewrite_cover_title(title, summary):
     """Request one compact title using the existing paper-translation settings."""
     from utils import get_dot_env, load_config
@@ -196,6 +218,8 @@ def _rewrite_cover_title(title, summary):
     lines = decoded.get("lines") if isinstance(decoded, dict) else None
     if lines is None:
         print("[WARN] Daily cover rewrite: missing_lines_field", flush=True)
+    else:
+        _log_model_candidate(lines, api_key)
     return lines
 
 
