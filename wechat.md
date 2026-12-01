@@ -10,7 +10,7 @@
 
 > 　字节 Seed 正式发布音频生成模型 Seed Audio 1.5，面向影视、广告、有声书等专业生产场景，已上线即梦、剪映，API 将于本周上线火山引擎。新模型新增视频模态参考并支持 30 多个语种的视频翻配，可独立输出人声、音效、环境声等分轨，单次生成时长从约 2 分钟提升至 6 分钟，时间戳控制扩展到全部音频要素；官方评测显示纯人声分轨可用率超过 96%，各时间戳控制任务可用率均超过 85%。
 
-`模型发布/更新` `字节 Seed：Research Feed（网页内嵌数据）`
+`模型发布/更新` `字节 Seed 研究动态`
 
 ---
 
@@ -88,7 +88,16 @@
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [Anthropic 发布格密码论文：未发布 Claude 模型发现针对 ML-KEM 和 ML-DSA 的理论量子攻击](https://x.com/rohanpaul_ai/status/2127609490690511285)**
+**1. [腾讯混元发布生命科学智能体评测基准 HyBioBench](https://github.com/Tencent-Hunyuan/HyBioBench)**
+
+> 　腾讯混元与腾讯 AI for Life Sciences Lab 发布智能体基准 HyBioBench，用取自实验室日常科研的 19 个任务评测前沿智能体，覆盖微生物基因组、单细胞与空间组学、蛋白质结构、临床医学和药物建模五大领域。
+
+`腾讯混元 GitHub`
+
+
+---
+
+**2. [Anthropic 发布格密码论文：未发布 Claude 模型发现针对 ML-KEM 和 ML-DSA 的理论量子攻击](https://x.com/rohanpaul_ai/status/2127609490690511285)**
 
 > 　Anthropic 发布四篇格密码理论论文，其中一种量子算法理论上比已有方法更快求解 ML-KEM 和 ML-DSA 背后的数学问题，但仅对远大于实际使用的超大密钥成立，对真实密钥长度仍远慢于现有方法。
 
@@ -97,7 +106,7 @@
 
 ---
 
-**2. [Google Gemini 4 求解 3D Hadwiger 覆盖猜想，证明 8 个小副本足够覆盖任意 3D 凸体](https://x.com/rohanpaul_ai/status/2127574901578207365)**
+**3. [Google Gemini 4 求解 3D Hadwiger 覆盖猜想，证明 8 个小副本足够覆盖任意 3D 凸体](https://x.com/rohanpaul_ai/status/2127574901578207365)**
 
 > 　Google Research 宣布 3D Hadwiger 覆盖猜想被解决：8 个更小副本总能覆盖任意 3D 凸体，此前的最优上界为 14，该问题自 1957 年开放至今。
 
@@ -106,7 +115,16 @@
 
 ---
 
-**3. [Molecule.one 与谷歌用 Gemini-玛丽亚系统自主推进化学发现，一个月完成选题到实验验证](https://www.ithome.com/1/034/774.htm)**
+**4. [Cloudflare 回应 Anthropic 格密码研究：现有后量子加密仍然安全](https://blog.cloudflare.com/pq-is-still-safe/)**
+
+> 　Cloudflare 发文回应 Anthropic 11 月 30 日发布的格密码数学论文，称其针对 ML-DSA 和 ML-KEM 的量子求解策略纯属理论，不影响已部署系统的安全。文中指出该攻击需要至少数十亿逻辑量子比特且复杂度呈指数级，远超现有量子计算机能力；目前 Cloudflare 上 73% 的人类流量已采用后量子加密。
+
+`Cloudflare AI 博客`
+
+
+---
+
+**5. [Molecule.one 与谷歌用 Gemini-玛丽亚系统自主推进化学发现，一个月完成选题到实验验证](https://www.ithome.com/1/034/774.htm)**
 
 > 　Molecule.one 与谷歌合作测试 AI 能否独立产出有价值的化学研究构想，将 Gemini 4 Argon 与 Molecule.one 的玛丽亚平台组合，10 月 2 日启动后三天内提出骨架编辑研究方向并拟定一锅法实验方案。
 
@@ -115,7 +133,7 @@
 
 ---
 
-**4. [Anthropic 发布格密码理论论文，称未对现实安全系统构成威胁](https://www.ithome.com/1/034/768.htm)**
+**6. [Anthropic 发布格密码理论论文，称未对现实安全系统构成威胁](https://www.ithome.com/1/034/768.htm)**
 
 > 　Anthropic 发布一组格密码理论论文，其中一套量子算法理论上求解 ML-KEM、ML-DSA 背后部分数学问题的渐近速度优于以往方案，但仅适用于远大于现实规格的密钥，对在用安全系统无现实影响。
 
@@ -124,7 +142,7 @@
 
 ---
 
-**5. [UiPath 论文：ReAct 智能体提示词优化媲美进化方法](https://x.com/rohanpaul_ai/status/2127523387790803287)**
+**7. [UiPath 论文：ReAct 智能体提示词优化媲美进化方法](https://x.com/rohanpaul_ai/status/2127523387790803287)**
 
 > 　UiPath 新论文提出 ReAPO，用单个 ReAct 智能体通过工具读取失败样例并编辑提示词，按训练分数保留或回滚改动，以单线编辑替代种群式搜索。在 6 个公开基准上，它以少 2 至 7 倍的评估次数追平或超过 GEPA，API 花费 17.4 美元对 64.5 美元；在 5 个企业智能体任务中有 3 个胜出。作者建议采用复杂提示词优化器前，先在自己的任务上多次测试工具型智能体循环。
 
@@ -133,7 +151,7 @@
 
 ---
 
-**6. [UCSD 团队审计 5000+ vLLM PR 的热重载方案](https://x.com/haoailab/status/2127517210335965531)**
+**8. [UCSD 团队审计 5000+ vLLM PR 的热重载方案](https://x.com/haoailab/status/2127517210335965531)**
 
 > 　UCSD Hao AI Lab 审计 5000+ 个 vLLM PR，发现约 90-95% 的真实改动落在可干净热重载的边界内。
 
@@ -142,7 +160,7 @@
 
 ---
 
-**7. [Hao AI Lab：评估成为 RSI 循环的瓶颈，模型加速后 83% 时间在等测试](https://x.com/haoailab/status/2127517198730285534)**
+**9. [Hao AI Lab：评估成为 RSI 循环的瓶颈，模型加速后 83% 时间在等测试](https://x.com/haoailab/status/2127517198730285534)**
 
 > 　Hao AI Lab 分析认为评估是 RSI 的瓶颈：编码模型越快，等待测试越主导墙钟时间。团队重放一次 6 小时 vLLM 优化 run，假设模型最高 1,500 tps，结果整个 run 只缩短 6%，83% 时间花在等待评估上。
 
@@ -151,29 +169,11 @@
 
 ---
 
-**8. [Meta 与 Georgia Tech 发布 MemRSI：让记忆智能体通过递归策略-训练框架协同进化实现自我改进](https://x.com/rohanpaul_ai/status/2127514056659771601)**
+**10. [Meta 与 Georgia Tech 发布 MemRSI：让记忆智能体通过递归策略-训练框架协同进化实现自我改进](https://x.com/rohanpaul_ai/status/2127514056659771601)**
 
 > 　Meta 与 Georgia Tech 等机构的论文提出 MemRSI，让记忆管理器研究自身失败并修订训练设置，仅保留能在验证集上提升分数的改动，从而在标准 RL 停滞后继续改进。在 3 个多模态记忆基准上平均超出最强基线 8.6 个 judge 分，并超过 GPT 和 Claude；在 1 个基准上训练的策略在全部 7 个未见设置上超越未训练版本，最高提升 11.3 分。
 
 `X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**9. [Amazon 提出七种样本高效智能体后训练方法](https://www.amazon.science/blog/toward-sample-efficient-agentic-post-training)**
-
-> 　Amazon 在七篇近期论文中提出七种新的智能体后训练方法，用于在已有 rollout 中更充分地学习，而非靠增加采样量来区分各动作的贡献。这些方法针对 GRPO 将整条轨迹奖励平均分配的问题，包括合并等价步骤的 SALT、用修订分数回传信用的 MURPHY、按梯度对齐奖励的 RAD 等。文章用 nth_prime(n) 编程任务串联演示全部七种方法，并从中总结出五条经验。
-
-`Amazon Science（RSS）`
-
-
----
-
-**10. [微软研究：AI“遗忘”的信息仍可被恢复](https://x.com/MSFTResearch/status/2127497717618204805)**
-
-> 　微软研究院一项受控研究发现，标准测试显示 AI 模型已成功遗忘敏感、专有、过时或有害的训练数据信息，但更换提问方式并使用策略性提示词后，这些信息仍可被恢复。研究指出，“看起来已遗忘”与“真正难以恢复”之间存在差距。
-
-`X：Microsoft Research (@MSFTResearch)`
 
 
 ---
