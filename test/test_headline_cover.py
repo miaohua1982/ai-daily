@@ -136,15 +136,80 @@ def test_invalid_date_is_rejected(day):
     '长标题测试' * 70,
     'A long English headline ' * 30,
 ])
-def test_title_layout_and_colon_variants(title):
+def test_title_layout_and_colon_variants(title, monkeypatch):
+    monkeypatch.setattr(h, '_rewrite_cover_title', Mock(return_value=None))
     assert_png(h.generate_headline_cover('2026-11-30', [{'title':title}], []))
 
 
-def test_colon_moves_detail_to_subtitle(drawing_spy):
+def test_colon_keeps_the_full_title_in_large_type(drawing_spy, monkeypatch):
+    rewrite = Mock()
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     h.generate_headline_cover('2026-11-30', [{'title':'六个汉字标题：正文细节'}], [])
-    assert '六个汉字标题' in drawing_spy
-    assert any('正文细节' in text for text in drawing_spy)
-    assert '六个汉字标题：正文细节' not in drawing_spy
+    assert ''.join(drawing_spy[3:-1]) == '六个汉字标题：正文细节'
+    assert drawing_spy[-1] == '今日头条'
+    rewrite.assert_not_called()
+
+
+LONG_TITLE = '字节 Seed 发布 Seed Audio 1.5，支持视频参考、音频分轨与 6 分钟长生成'
+
+
+def test_long_title_uses_fitting_rewrite_once(drawing_spy, monkeypatch):
+    summary = '支持音频分轨，单次生成最长 6 分钟。'
+    lines = ['字节 Seed Audio 1.5', '分轨生成，最长6分钟']
+    rewrite = Mock(return_value=lines)
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    lead = {'title': LONG_TITLE, 'summary': summary}
+    assert_png(h.generate_headline_cover('2026-12-01', [lead], []))
+    assert drawing_spy[3:-1] == lines
+    assert drawing_spy[-1] == '语音与音频'
+    assert lead['title'] == LONG_TITLE
+    rewrite.assert_called_once_with(LONG_TITLE, summary)
+
+
+@pytest.mark.parametrize('response', [
+    None, {'title': '错误结构'}, ['一行', '两行', '三行'], ['标题…'],
+    ['字' * 11], ['W' * 20], TimeoutError('request timed out'),
+])
+def test_invalid_or_unfitting_rewrite_uses_original_with_ellipsis(drawing_spy, monkeypatch, response):
+    rewrite = Mock(side_effect=response) if isinstance(response, Exception) else Mock(return_value=response)
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    assert_png(h.generate_headline_cover('2026-12-01', [{'title': LONG_TITLE}], []))
+    assert drawing_spy[3].startswith('字节 Seed')
+    assert drawing_spy[-2].endswith('…')
+    assert drawing_spy[-1] == '语音与音频'
+    rewrite.assert_called_once()
+
+
+def test_cover_request_reuses_config_and_limits_output(monkeypatch):
+    import json
+    import utils
+
+    config = {'translation': {
+        'api_key_env': 'COVER_TEST_FAKE_KEY',
+        'base_url': 'https://example.test/v1',
+        'model': 'configured-model',
+        'timeout_seconds': 60,
+    }}
+    monkeypatch.setattr(utils, 'load_config', Mock(return_value=config))
+    monkeypatch.setenv('COVER_TEST_FAKE_KEY', 'fake-test-value')
+    result = {'choices': [{'message': {'content': '{"lines":["模型发布","支持分轨"]}'}}]}
+    opener = Mock()
+    from unittest.mock import MagicMock
+    response = MagicMock()
+    response.__enter__.return_value.read.return_value = json.dumps(result).encode()
+    opener.open.return_value = response
+    monkeypatch.setattr(h.urllib.request, 'build_opener', Mock(return_value=opener))
+
+    assert h._rewrite_cover_title('标题', '摘要') == ['模型发布', '支持分轨']
+    (request,), kwargs = opener.open.call_args
+    payload = json.loads(request.data)
+    assert request.full_url == 'https://example.test/v1/chat/completions'
+    assert request.get_method() == 'POST'
+    assert kwargs == {'timeout': 8}
+    assert payload['model'] == 'configured-model'
+    assert '最多 20 单位' in payload['messages'][0]['content']
+    assert json.loads(payload['messages'][1]['content']) == {'title': '标题', 'summary': '摘要'}
+    assert utils.load_config.call_args.args[0].name == 'papers_config.yaml'
 
 
 def test_real_png_is_deterministic_and_content_sensitive():
