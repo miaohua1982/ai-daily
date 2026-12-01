@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 学术档案库 · 近日论文精选</title>
+<style>
+    :root {
+        --hero-from: #ff5e3a;
+        --hero-mid: #f73b4a;
+        --hero-to: #c0392b;
+        --accent: #ff6b35;
+        --accent-dark: #e0552b;
+        --accent-light: rgba(255,107,53,.08);
+        --bg: #faf8f6;
+        --card-bg: #ffffff;
+        --card-border: #ede8e2;
+        --text: #2c2c2c;
+        --text-secondary: #6b6b6b;
+        --text-muted: #999999;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+        --shadow-md: 0 4px 12px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.04);
+        --shadow-lg: 0 12px 32px rgba(0,0,0,.1), 0 4px 8px rgba(0,0,0,.05);
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --timeline-dot: #ff6b35;
+        --timeline-line: #ede8e2;
+        --timeline-active-bg: rgba(255,107,53,.06);
+      }
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        font-size: 14px;
+      }
+
+      /* ========= HEADER (matching daily hero) ========= */
+      .header {
+        position: relative; overflow: hidden;
+        background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-mid) 40%, var(--hero-to) 100%);
+        color: #fff;
+        padding: 40px 24px 36px;
+        text-align: center;
+        z-index: 100;
+        box-shadow: 0 4px 20px rgba(0,0,0,.15);
+      }
+      .header::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: radial-gradient(ellipse at 70% 30%, rgba(255,255,255,.15) 0%, transparent 60%),
+                    radial-gradient(ellipse at 20% 80%, rgba(255,200,120,.12) 0%, transparent 50%);
+      }
+      .header-inner {
+        position: relative; z-index: 1;
+        max-width: 720px; margin: 0 auto;
+        display: flex; flex-direction: column; align-items: center; gap: 16px;
+      }
+      .header-badge {
+        display: inline-block;
+        background: rgba(255,255,255,.2);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 100px;
+        padding: 4px 16px;
+        font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+      }
+      .header-title {
+        font-size: clamp(22px, 4vw, 32px);
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      .header-sub {
+        font-size: 14px;
+        opacity: 0.85;
+      }
+      .header-stats {
+        display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+      }
+      .stat-card {
+        display: flex; flex-direction: column; align-items: center;
+        background: rgba(255,255,255,.15);
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: var(--radius-md);
+        padding: 10px 18px; min-width: 80px;
+      }
+      .stat-num { font-size: 24px; font-weight: 800; line-height: 1.2; }
+      .stat-label { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+
+      /* ========= LAYOUT ========= */
+      .main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 24px 48px;
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      /* ========= TIMELINE ========= */
+      .timeline {
+        position: sticky;
+        top: 24px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        padding: 16px 12px;
+        box-shadow: var(--shadow-sm);
+      }
+      .timeline-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--card-border);
+      }
+      .timeline-list { list-style: none; position: relative; }
+      .timeline-list::before {
+        content: '';
+        position: absolute;
+        left: 8px; top: 4px; bottom: 4px;
+        width: 2px;
+        background: linear-gradient(to bottom, var(--timeline-dot), var(--card-border));
+        border-radius: 2px;
+      }
+      .timeline-item {
+        position: relative;
+        padding: 5px 0 5px 22px;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: background .15s;
+      }
+      .timeline-item:hover { background: var(--accent-light); }
+      .timeline-item.active { background: var(--accent-light); }
+      .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: 4px; top: 50%;
+        transform: translateY(-50%);
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        background: var(--card-bg);
+        border: 2px solid var(--card-border);
+        transition: border-color .15s, background .15s;
+      }
+      .timeline-item:hover::before,
+      .timeline-item.active::before {
+        border-color: var(--timeline-dot);
+        background: var(--timeline-dot);
+      }
+      .timeline-date { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+      .timeline-count { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+      /* ========= PAPER LIST ========= */
+      .papers-section { display: flex; flex-direction: column; gap: 0; }
+      .date-group { margin-bottom: 32px; }
+      .date-anchor { display: block; height: 1px; margin-top: -90px; padding-top: 90px; pointer-events: none; }
+      .date-header {
+        display: flex; align-items: center; gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--card-border);
+      }
+      .date-pill {
+        background: var(--accent);
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 12px;
+        border-radius: 100px;
+      }
+      .date-weekday { font-size: 12px; color: var(--text-muted); }
+      .date-count { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+
+      .papers-stack { display: flex; flex-direction: column; gap: 12px; }
+
+      /* ========= PAPER CARD ========= */
+      .paper-card {
+        position: relative;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        padding: 20px 20px 16px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+        transition: var(--transition);
+        display: flex; flex-direction: column;
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      .paper-card.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .paper-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,.07);
+        transform: translateY(-2px);
+      }
+      .paper-card.visible:hover {
+        transform: translateY(-2px);
+      }
+      .paper-card.selected-card {
+        border-left: 3px solid var(--accent);
+      }
+
+      .card-header {
+        display: flex; align-items: flex-start; gap: 10px;
+        margin-bottom: 10px;
+      }
+      .card-num {
+        position: absolute; top: -10px; left: 14px;
+        background: var(--accent); color: #fff;
+        font-size: 11px; font-weight: 700;
+        width: 24px; height: 24px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 2px 6px rgba(255,107,53,.35);
+        flex-shrink: 0;
+      }
+      .selected-card .card-num {
+        background: var(--accent-dark);
+        box-shadow: 0 2px 8px rgba(255,107,53,.5);
+      }
+
+      .card-title-wrap { flex: 1; min-width: 0; margin-top: 6px; }
+      .card-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.5;
+        text-decoration: none;
+        display: block;
+      }
+      .card-title:hover { color: var(--accent); }
+
+      .card-meta {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11px; font-weight: 600;
+        padding: 3px 10px; border-radius: 100px;
+        white-space: nowrap;
+        max-width: 160px;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .rel-time {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+      .score-dot {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--text-muted);
+        display: flex; align-items: center; gap: 3px;
+      }
+      .score-star { color: #F6C90E; }
+
+      .card-summary {
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.65;
+        margin-bottom: 14px;
+        flex: 1;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .card-footer {
+        display: flex; align-items: center; justify-content: flex-end;
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px solid var(--card-border);
+      }
+      .read-link {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: 13px; font-weight: 600;
+        color: var(--accent);
+        text-decoration: none;
+        padding: 6px 14px;
+        border-radius: 100px;
+        background: var(--accent-light);
+        transition: var(--transition);
+      }
+      .read-link:hover {
+        background: rgba(255,107,53,.16);
+        color: var(--accent-dark);
+      }
+      .read-link svg { width: 14px; height: 14px; }
+
+      /* ========= SEARCH BAR ========= */
+      .search-bar {
+        grid-column: 1 / -1;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 10px 16px;
+        box-shadow: var(--shadow-sm);
+        display: flex; align-items: center; gap: 10px;
+        margin-bottom: 4px;
+      }
+      .search-input {
+        border: none; outline: none;
+        width: 100%;
+        font-size: 14px;
+        color: var(--text);
+        background: transparent;
+      }
+      .search-input::placeholder { color: var(--text-muted); }
+      .search-icon { color: var(--text-muted); flex-shrink: 0; }
+      .search-count { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+      /* ========= FOOTER ========= */
+      .footer {
+        text-align: center;
+        padding: 32px 16px 40px;
+        border-top: 1px solid var(--card-border);
+        color: var(--text-muted);
+        font-size: 13px;
+        max-width: 1200px; margin: 0 auto;
+      }
+      .footer a { color: var(--accent); text-decoration: none; }
+      .footer a:hover { text-decoration: underline; }
+
+      /* ========= BACK TO TOP ========= */
+      .quick-top {
+        position: fixed; bottom: 24px; right: 24px;
+        width: 44px; height: 44px; border-radius: 50%;
+        background: var(--accent); color: #fff;
+        border: none; cursor: pointer; font-size: 20px;
+        box-shadow: 0 12px 32px rgba(0,0,0,.1);
+        opacity: 0; transform: translateY(12px);
+        pointer-events: none; transition: var(--transition); z-index: 200;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .quick-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+      .quick-top:hover { background: var(--accent-dark); }
+
+      /* ========= RESPONSIVE ========= */
+      @media (max-width: 768px) {
+        .header { padding: 32px 16px 28px; }
+        .header-stats { gap: 10px; }
+        .stat-card { padding: 8px 14px; min-width: 64px; }
+        .stat-num { font-size: 20px; }
+        .main {
+          grid-template-columns: 1fr;
+          padding: 16px;
+        }
+        .timeline { position: static; display: none; }
+        .search-bar { grid-column: 1; }
+        .card-title { font-size: 14px; }
+        .paper-card { padding: 16px 16px 14px; }
+      }
+    
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-badge">📄 AI 学术档案库</div>
+    <h1 class="header-title">近日 AI 论文精选</h1>
+    <p class="header-sub">数据来源 AI HOT · 过去 5 天精选 25 篇</p>
+    <div class="header-stats">
+      <div class="stat-card">
+        <span class="stat-num" id="total-count">25</span>
+        <span class="stat-label">论文总数</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">3</span>
+        <span class="stat-label">覆盖天数</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="filtered-count">25</span>
+        <span class="stat-label">当前显示</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="search-bar">
+    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.656a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/></svg>
+    <input class="search-input" id="searchInput" type="text"
+     placeholder="搜索论文标题、摘要或来源…" autocomplete="off">
+    <span class="search-count" id="searchCount">25 篇</span>
+  </div>
+
+  <nav class="timeline">
+    <div class="timeline-title">时间轴</div>
+    <ul class="timeline-list" id="timelineList"></ul>
+  </nav>
+
+  <section class="papers-section" id="papersSection">
+  <div class="date-group">
+    <div class="date-anchor" id="anchor-2026-12-01"></div>
+    <div class="date-header">
+      <span class="date-pill">2026-12-01</span>
+      <span class="date-weekday">星期二</span>
+      <span class="date-count">5 篇</span>
+    </div>
+    <div class="papers-stack" id="stack-2026-12-01"></div>
+  </div>
+  <div class="date-group">
+    <div class="date-anchor" id="anchor-2026-11-30"></div>
+    <div class="date-header">
+      <span class="date-pill">2026-11-30</span>
+      <span class="date-weekday">星期一</span>
+      <span class="date-count">17 篇</span>
+    </div>
+    <div class="papers-stack" id="stack-2026-11-30"></div>
+  </div>
+  <div class="date-group">
+    <div class="date-anchor" id="anchor-2026-11-29"></div>
+    <div class="date-header">
+      <span class="date-pill">2026-11-29</span>
+      <span class="date-weekday">星期日</span>
+      <span class="date-count">3 篇</span>
+    </div>
+    <div class="papers-stack" id="stack-2026-11-29"></div>
+  </div>
+
+  </section>
+</main>
+
+<footer class="footer">
+  数据来源：<a href="https://aihot.virxact.com" target="_blank" rel="noopener">AI HOT</a> · 精选论文 · 仅供学术参考
+</footer>
+
+<script>
+window.PAPERS = [
+{"idx": 1, "title": "Artificial Analysis 发布 AI 安全指数，Claude Fable 5.2 居首", "source": "X：Artificial Analysis (@ArtificialAnlys)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-01T10:09:43.000Z", "dateStr": "2026-12-01", "url": "https://x.com/ArtificialAnlys/status/2127706704251171029", "summary": "Artificial Analysis 推出独立的安全指数，衡量模型拒绝有害请求和抵御常见对抗攻击的能力，首版仅覆盖网络攻击、CBRNE 武器、儿童安全和自残四类危害。", "selected": false, "score": 43},
+{"idx": 2, "title": "腾讯混元发布HyBioBench生命科学智能体基准", "source": "X：腾讯混元 (@TencentHunyuan)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-01T09:35:58.000Z", "dateStr": "2026-12-01", "url": "https://x.com/TencentHunyuan/status/2127698207656583670", "summary": "🚀 腾讯混元与腾讯AI for Life Sciences Lab联合推出HyBioBench——19个真实生命科学智能体任务，均由实验室研究人员基于日常工作编写。\n\n延续我们对开源社区和AI for Science的承诺，我们将分阶段发布全部任务、评测代码和环境，助力构建开放、可复现的生物AI生态。\n\n阅读更多：https://hy.tencent.ai/research/hybiobench", "selected": false, "score": 40},
+{"idx": 3, "title": "Anthropic 发布格密码论文：未发布 Claude 模型发现针对 ML-KEM 和 ML-DSA 的理论量子攻击", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-01T03:43:26.000Z", "dateStr": "2026-12-01", "url": "https://x.com/rohanpaul_ai/status/2127609490690511285", "summary": "Anthropic 发布四篇格密码理论论文，其中一种量子算法理论上比已有方法更快求解 ML-KEM 和 ML-DSA 背后的数学问题，但仅对远大于实际使用的超大密钥成立，对真实密钥长度仍远慢于现有方法。", "selected": false, "score": 64},
+{"idx": 4, "title": "Google Gemini 4 求解 3D Hadwiger 覆盖猜想，证明 8 个小副本足够覆盖任意 3D 凸体", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-01T01:25:59.000Z", "dateStr": "2026-12-01", "url": "https://x.com/rohanpaul_ai/status/2127574901578207365", "summary": "Google Research 宣布 3D Hadwiger 覆盖猜想被解决：8 个更小副本总能覆盖任意 3D 凸体，此前的最优上界为 14，该问题自 1957 年开放至今。", "selected": true, "score": 76},
+{"idx": 5, "title": "Cloudflare 解释 Anthropic 格密码研究为何不影响现有后量子加密安全", "source": "Cloudflare AI 博客", "badgeLabel": "Cloudflare AI 博客", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-01T01:04:14.000Z", "dateStr": "2026-12-01", "url": "https://blog.cloudflare.com/pq-is-still-safe/", "summary": "Cloudflare 发文解释 Anthropic 关于格密码的四篇论文与 Lean 形式化结果为何不构成现实威胁，指出相关研究纯属理论，不影响已部署的 ML-KEM 和 ML-DSA 等后量子密码系统安全。", "selected": false, "score": 55},
+{"idx": 6, "title": "Molecule.one 与谷歌用 Gemini-玛丽亚系统自主推进化学发现，一个月完成选题到实验验证", "source": "IT之家·人工智能", "badgeLabel": "IT之家·人工智能", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T23:46:48.383Z", "dateStr": "2026-11-30", "url": "https://www.ithome.com/1/034/774.htm", "summary": "Molecule.one 与谷歌合作测试 AI 能否独立产出有价值的化学研究构想，将 Gemini 4 Argon 与 Molecule.one 的玛丽亚平台组合，10 月 2 日启动后三天内提出骨架编辑研究方向并拟定一锅法实验方案。", "selected": false, "score": 64},
+{"idx": 7, "title": "Anthropic 发布格密码理论论文，称未对现实安全系统构成威胁", "source": "IT之家·人工智能", "badgeLabel": "IT之家·人工智能", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T23:23:33.453Z", "dateStr": "2026-11-30", "url": "https://www.ithome.com/1/034/768.htm", "summary": "Anthropic 发布一组格密码理论论文，其中一套量子算法理论上求解 ML-KEM、ML-DSA 背后部分数学问题的渐近速度优于以往方案，但仅适用于远大于现实规格的密钥，对在用安全系统无现实影响。", "selected": false, "score": 59},
+{"idx": 8, "title": "UiPath 论文：ReAct 智能体提示词优化媲美进化方法", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T22:01:17.000Z", "dateStr": "2026-11-30", "url": "https://x.com/rohanpaul_ai/status/2127523387790803287", "summary": "UiPath 新论文提出 ReAPO，用单个 ReAct 智能体通过工具读取失败样例并编辑提示词，按训练分数保留或回滚改动，以单线编辑替代种群式搜索。在 6 个公开基准上，它以少 2 至 7 倍的评估次数追平或超过 GEPA，API 花费 17.4 美元对 64.5 美元；在 5 个企业智能体任务中有 3 个胜出。作者建议采用复杂提示词优化器前，先在自己的任务上多次测试工具型智能体循环。", "selected": false, "score": 47},
+{"idx": 9, "title": "UCSD 团队审计 5000+ vLLM PR 的热重载方案", "source": "X：UCSD Hao AI Lab (@haoailab)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T21:36:44.000Z", "dateStr": "2026-11-30", "url": "https://x.com/haoailab/status/2127517210335965531", "summary": "UCSD Hao AI Lab 审计 5000+ 个 vLLM PR，发现约 90-95% 的真实改动落在可干净热重载的边界内。", "selected": false, "score": 45},
+{"idx": 10, "title": "Hao AI Lab：评估成为 RSI 循环的瓶颈，模型加速后 83% 时间在等测试", "source": "X：UCSD Hao AI Lab (@haoailab)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T21:36:42.000Z", "dateStr": "2026-11-30", "url": "https://x.com/haoailab/status/2127517198730285534", "summary": "Hao AI Lab 分析认为评估是 RSI 的瓶颈：编码模型越快，等待测试越主导墙钟时间。团队重放一次 6 小时 vLLM 优化 run，假设模型最高 1,500 tps，结果整个 run 只缩短 6%，83% 时间花在等待评估上。", "selected": false, "score": 55},
+{"idx": 11, "title": "Meta 与 Georgia Tech 发布 MemRSI：让记忆智能体通过递归策略-训练框架协同进化实现自我改进", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T21:24:13.000Z", "dateStr": "2026-11-30", "url": "https://x.com/rohanpaul_ai/status/2127514056659771601", "summary": "Meta 与 Georgia Tech 等机构的论文提出 MemRSI，让记忆管理器研究自身失败并修订训练设置，仅保留能在验证集上提升分数的改动，从而在标准 RL 停滞后继续改进。在 3 个多模态记忆基准上平均超出最强基线 8.6 个 judge 分，并超过 GPT 和 Claude；在 1 个基准上训练的策略在全部 7 个未见设置上超越未训练版本，最高提升 11.3 分。", "selected": false, "score": 62},
+{"idx": 12, "title": "Amazon 提出七种样本高效智能体后训练方法", "source": "Amazon Science（RSS）", "badgeLabel": "Amazon Science（RSS）", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T20:27:35.000Z", "dateStr": "2026-11-30", "url": "https://www.amazon.science/blog/toward-sample-efficient-agentic-post-training", "summary": "Amazon 在七篇近期论文中提出七种新的智能体后训练方法，用于在已有 rollout 中更充分地学习，而非靠增加采样量来区分各动作的贡献。这些方法针对 GRPO 将整条轨迹奖励平均分配的问题，包括合并等价步骤的 SALT、用修订分数回传信用的 MURPHY、按梯度对齐奖励的 RAD 等。文章用 nth_prime(n) 编程任务串联演示全部七种方法，并从中总结出五条经验。", "selected": false, "score": 46},
+{"idx": 13, "title": "微软研究：AI“遗忘”的信息仍可被恢复", "source": "X：Microsoft Research (@MSFTResearch)", "badgeLabel": "X", "badgeBg": "#e3f2fd", "badgeColor": "#1565c0", "publishedAt": "2026-11-30T20:19:17.000Z", "dateStr": "2026-11-30", "url": "https://x.com/MSFTResearch/status/2127497717618204805", "summary": "微软研究院一项受控研究发现，标准测试显示 AI 模型已成功遗忘敏感、专有、过时或有害的训练数据信息，但更换提问方式并使用策略性提示词后，这些信息仍可被恢复。研究指出，“看起来已遗忘”与“真正难以恢复”之间存在差距。", "selected": false, "score": 50},
+{"idx": 14, "title": "Microsoft 与 UMass Amherst 研究：LLM 遗忘方法在对抗提示下仍泄漏 72.8%–84.3% 目标信息", "source": "Microsoft Research 博客（RSS）", "badgeLabel": "Microsoft Research 博…", "badgeBg": "#e3f2fd", "badgeColor": "#1565c0", "publishedAt": "2026-11-30T17:00:54.000Z", "dateStr": "2026-11-30", "url": "https://www.microsoft.com/en-us/research/blog/forgotten-or-just-hidden-stress-testing-how-ai-models-unlearn/", "summary": "Microsoft 与 University of Massachusetts Amherst 合作论文《Can LLMs Truly Forget?》用统一评测框架比较六种机器遗忘方法，并对表现最好的微调类方法做对抗攻击测试。", "selected": false, "score": 56},
+{"idx": 15, "title": "Databricks 提出 Try Again 评测协议，让编码智能体失败后重试再排名", "source": "Databricks：Blog（RSS）", "badgeLabel": "Databricks", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T16:30:00.000Z", "dateStr": "2026-11-30", "url": "https://www.databricks.com/blog/one-attempt-isnt-enough-letting-coding-agents-try-again-changes-leaderboard", "summary": "Databricks 介绍其为编码基准设计的 Try Again 评测协议，智能体首次解题失败时只被告知未通过并可在同一工作区继续修改，最多 5 次尝试。", "selected": false, "score": 57},
+{"idx": 16, "title": "CMU 用价值表示预测 LLM 对齐训练的泛化效应", "source": "CMU：Machine Learning Blog", "badgeLabel": "CMU", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T14:58:17.000Z", "dateStr": "2026-11-30", "url": "https://blog.ml.cmu.edu/2026/11/30/predicting-alignment-generalization-with-value-representations/", "summary": "CMU 团队发布论文 Predicting Alignment Generalization with Value Representations，大规模研究 LLM 从单个亲社会价值训练后的泛化效应。", "selected": false, "score": 53},
+{"idx": 17, "title": "阶跃星辰用 Step 5 将 Heisenberg nilmanifold 上的 Möbius 不相交性定理形式化到 Lean 4", "source": "阶跃星辰 StepFun GitHub", "badgeLabel": "阶跃星辰 StepFun GitHub", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T09:14:22.000Z", "dateStr": "2026-11-30", "url": "https://github.com/stepfun-ai/mobius-disjointness", "summary": "stepfun-ai 开源 mobius-disjointness 仓库，用内部版 Step 5 将数学家未发表手稿的主结果，即 Heisenberg nilmanifold 上斜积的 Möbius 不相交性定理，形式化为 Lean 4 证明。", "selected": false, "score": 59},
+{"idx": 18, "title": "蚂蚁 inclusionAI 开源 DocGallery：多跳视觉推理文档基准", "source": "蚂蚁 inclusionAI：GitHub 新仓库", "badgeLabel": "蚂蚁 inclusionAI", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T06:40:07.000Z", "dateStr": "2026-11-30", "url": "https://github.com/inclusionAI/DocGallery", "summary": "蚂蚁 inclusionAI 在 GitHub 发布 DocGallery 基准代码，包含 120 份智能体生成源码渲染的文档（平均分辨率 7,655×6,106 像素）和 932 道需跨区域组合证据的多跳视觉推理题。", "selected": false, "score": 47},
+{"idx": 19, "title": "MIT 新框架揭示人类与 AI 协作何时失效、如何校准信任", "source": "MIT News（RSS）", "badgeLabel": "MIT News（RSS）", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-11-30T05:00:00.000Z", "dateStr": "2026-11-30", "url": "https://news.mit.edu/2026/new-model-helps-ai-and-humans-team-up-effectively-1130", "summary": "MIT 研究团队提出一个建模框架，刻画人类的行为偏差与 AI 模型机制如何共同决定人机协作效果。框架指出，当人类未意识到 AI 只是在重复自己已有（甚至错误）的判断时，团队表现会低于人或 AI 单独工作，且 AI 越强损害越大；对 AI 信任过度或不足同样会拖累表现。该框架可用于设计界面以校准信任，并指导训练能弥补人类知识缺口的模型。", "selected": false, "score": 44},
+{"idx": 20, "title": "微软等机构论文提出 HUB-J，量化 LLM 裁判对文风改写的偏见", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T04:00:01.000Z", "dateStr": "2026-11-30", "url": "https://x.com/rohanpaul_ai/status/2127251277658882215", "summary": "微软与延世大学论文提出 HUB-J 框架，从人工与 LLM 裁判分歧的案例中自动发现并量化 LLM 裁判的偏见。仅把落选答案改写成更长更完整的列表，平均 28.6% 的案例裁判翻转到人类否决的答案，GPT-4o 达 39.4%；无训练的回归分析将 31.8% 的裁判选择归因于新增文风。", "selected": false, "score": 63},
+{"idx": 21, "title": "Google 论文：Gemini 重写的个性化教材 Learn Your Way 提升学生测试成绩", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-30T02:57:04.000Z", "dateStr": "2026-11-30", "url": "https://x.com/rohanpaul_ai/status/2127235435739168784", "summary": "Google 论文介绍 Learn Your Way，用 Gemini 2.5 Pro 按学生年级和兴趣重写教材章节，并生成幻灯片、音频课程、思维导图和测验。在 60 名高中生的随机对照试验中，使用该系统的学生学完即测正确率 77%，PDF 阅读组为 68%，3 天后为 78% 对 67%，但仅测试了一个章节。", "selected": false, "score": 54},
+{"idx": 22, "title": "Google Research 发布 GenFocal 概率机器学习框架，将粗分辨率气候模拟降尺度为局部天气轨迹", "source": "Google Research：Blog（网页）", "badgeLabel": "Google Research", "badgeBg": "#e3f2fd", "badgeColor": "#1565c0", "publishedAt": "2026-11-30T00:00:00.000Z", "dateStr": "2026-11-30", "url": "https://research.google/blog/bringing-climate-risk-into-focus-with-genfocal/", "summary": "Google Research 在 Nature Machine Intelligence 发表论文，介绍 GenFocal，一个端到端概率机器学习框架，可将约 150 公里分辨率的全球气候模拟直接映射为 2 小时步长、约 25 公里分辨率的区域天气轨迹，无需日期配对训练数据或昂贵的区域物理模拟。", "selected": false, "score": 56},
+{"idx": 23, "title": "AISI 技术入门：AI 如何被用来研发下一代 AI", "source": "英国 AI Security Institute：Blog（网页）", "badgeLabel": "英国 AI Security Insti…", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-29T23:00:00.000Z", "dateStr": "2026-11-29", "url": "https://www.aisi.gov.uk/blog/technical-primer-how-ai-is-being-used-to-build-ai", "summary": "英国 AI Security Institute 发布技术入门，讲解 AI 研发自动化的机制、进展与风险。文中引用其测试显示 GPT-5.5 用不到 11 分钟、成本 $1.73 完成人类专家需 12 小时的网络任务；Anthropic 报告 AI 主导 26% 的研发工作，OpenAI 中位研究员 10 月在 AI 智能体上花费 $2,400。", "selected": false, "score": 59},
+{"idx": 24, "title": "Microsoft 论文：GitHub Copilot 用单一模型统一代码补全与编辑，输出 token 减少 58.93%", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-29T22:59:10.000Z", "dateStr": "2026-11-29", "url": "https://x.com/rohanpaul_ai/status/2127175566264811820", "summary": "Microsoft Code|AI 和 VS Code 团队的论文提出用单一模型统一处理 GitHub Copilot 的代码补全、邻近编辑和远距离编辑，把每个建议输出为带锚点的 diff patch，一次响应可含多个编辑，后续编辑由客户端缓存提供。", "selected": false, "score": 54},
+{"idx": 25, "title": "Meta 论文发现上下文中陈述正确理论使 Qwen3-14B 数学准确率翻倍而示例无效", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-11-29T21:24:46.000Z", "dateStr": "2026-11-29", "url": "https://x.com/rohanpaul_ai/status/2127151807571148960", "summary": "Meta 论文测量上下文中陈述理论对 LLM 解题的价值。在 coin 等待时间问题上，给 Qwen3-14B 加入正确理论使 pass@1 从 0.37 提升到 0.83，正确答案中位 token 从 10.2k 降到 6.3k，而等长的示例和无关文本无帮助；更强模型在 64k 预算下增益缩至 +0.07。作者建议对困难且重复的问题类型在提示词中写简短方法陈述而非示例，尤其适合小模型。", "selected": false, "score": 57}
+];
+window.TIMELINE_DATA = [
+{"date": "2026-12-01", "wd": "星期二", "count": 5},
+{"date": "2026-11-30", "wd": "星期一", "count": 17},
+{"date": "2026-11-29", "wd": "星期日", "count": 3}
+];
+</script>
+
+<script>
+(function(){
+  var WEEKDAYS = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+
+  function relativeTime(isoStr){
+    var now = Date.now();
+    var t = new Date(isoStr).getTime();
+    var diff = Math.floor((now - t) / 1000);
+    if(diff < 60) return '刚刚';
+    if(diff < 3600) return Math.floor(diff/60) + ' 分钟前';
+    if(diff < 86400) return Math.floor(diff/3600) + ' 小时前';
+    if(diff < 604800) return Math.floor(diff/86400) + ' 天前';
+    return new Date(isoStr).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
+  }
+
+  function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function escAttr(s){ return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+
+  function buildTimeline(){
+    var list = document.getElementById('timelineList');
+    if(!list) return;
+    list.innerHTML = '';
+    window.TIMELINE_DATA.forEach(function(g){
+      var li = document.createElement('li');
+      li.className = 'timeline-item';
+      li.dataset.date = g.date;
+      li.innerHTML = '<div class="timeline-date">' + g.date.slice(5) + '</div>'
+        + '<div class="timeline-count">' + g.wd + ' · ' + g.count + ' 篇</div>';
+      li.addEventListener('click', function(){
+        var el = document.getElementById('anchor-' + g.date);
+        if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+      list.appendChild(li);
+    });
+  }
+
+  function buildCards(filtered){
+    var section = document.getElementById('papersSection');
+    if(!section) return;
+    section.innerHTML = '';
+
+    var groups = {};
+    filtered.forEach(function(p){
+      if(!groups[p.dateStr]) groups[p.dateStr] = [];
+      groups[p.dateStr].push(p);
+    });
+    var sortedDates = Object.keys(groups).sort(function(a,b){ return b.localeCompare(a); });
+
+    var timelineGroups = sortedDates.map(function(d){
+      return {date:d, wd:WEEKDAYS[new Date(d+'T00:00:00+08:00').getDay()], count:groups[d].length};
+    });
+    window.TIMELINE_DATA = timelineGroups;
+    buildTimeline();
+
+    sortedDates.forEach(function(date){
+      var grp = groups[date];
+      var d = new Date(date + 'T00:00:00+08:00');
+      var wd = WEEKDAYS[d.getDay()];
+      var groupEl = document.createElement('div');
+      groupEl.className = 'date-group';
+      var anchor = document.createElement('div');
+      anchor.className = 'date-anchor';
+      anchor.id = 'anchor-' + date;
+      groupEl.appendChild(anchor);
+      var header = document.createElement('div');
+      header.className = 'date-header';
+      header.innerHTML = '<span class="date-pill">' + date + '</span>'
+        + '<span class="date-weekday">' + wd + '</span>'
+        + '<span class="date-count">' + grp.length + ' 篇</span>';
+      groupEl.appendChild(header);
+      var stack = document.createElement('div');
+      stack.className = 'papers-stack';
+
+      grp.forEach(function(p){
+        var card = document.createElement('div');
+        card.className = 'paper-card' + (p.selected ? ' selected-card' : '');
+        card.dataset.id = p.idx;
+        var shtml = '';
+        if(p.summary && p.summary !== '暂无摘要'){
+          shtml = '<div class="card-summary">' + escHtml(p.summary) + '</div>';
+        }
+        card.innerHTML =
+          '<div class="card-header">' +
+            '<div class="card-num">' + p.idx + '</div>' +
+            '<div class="card-title-wrap">' +
+              '<a class="card-title" href="' + escAttr(p.url) + '" target="_blank" rel="noopener">' + escHtml(p.title) + '</a>' +
+              '<div class="card-meta">' +
+                '<span class="badge" style="background:' + escAttr(p.badgeBg) + ';color:' + escAttr(p.badgeColor) + '" title="' + escAttr(p.source) + '">' + escHtml(p.badgeLabel) + '</span>' +
+                '<span class="rel-time">' + relativeTime(p.publishedAt) + '</span>' +
+                '<span class="score-dot"><span class="score-star">\u2605</span>' + p.score + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          shtml +
+          '<div class="card-footer">' +
+            '<a class="read-link" href="' + escAttr(p.url) + '" target="_blank" rel="noopener">' +
+              '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z\"/><path d=\"M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z\"/></svg>' + ' 阅读原文</a>' +
+          '</div>';
+        stack.appendChild(card);
+      });
+      groupEl.appendChild(stack);
+      section.appendChild(groupEl);
+    });
+
+    document.getElementById('filtered-count').textContent = filtered.length;
+
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, {threshold:0.08, rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.paper-card').forEach(function(el){ observer.observe(el); });
+
+    highlightTimeline();
+  }
+
+  function highlightTimeline(){
+    var groups = document.querySelectorAll('.date-group');
+    var tItems = document.querySelectorAll('.timeline-item');
+    var scrollY = window.scrollY + 160;
+    var activeDate = null;
+    groups.forEach(function(g){
+      var anchor = g.querySelector('.date-anchor');
+      if(anchor && anchor.getBoundingClientRect().top + window.scrollY <= scrollY){
+        activeDate = g.querySelector('.date-anchor').id.replace('anchor-','');
+      }
+    });
+    tItems.forEach(function(item){
+      item.classList.toggle('active', item.dataset.date === activeDate);
+    });
+  }
+
+  window.addEventListener('scroll', highlightTimeline, {passive:true});
+
+  var searchInput = document.getElementById('searchInput');
+  var searchCount = document.getElementById('searchCount');
+  var debounceTimer;
+  if(searchInput){
+    searchInput.addEventListener('input', function(){
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function(){
+        var q = searchInput.value.trim().toLowerCase();
+        var filtered;
+        if(!q){ filtered = window.PAPERS; }
+        else { filtered = window.PAPERS.filter(function(p){
+          return (p.title && p.title.toLowerCase().indexOf(q)!==-1)
+              || (p.summary && p.summary.toLowerCase().indexOf(q)!==-1)
+              || (p.source && p.source.toLowerCase().indexOf(q)!==-1)
+              || (p.badgeLabel && p.badgeLabel.toLowerCase().indexOf(q)!==-1);
+        }); }
+        searchCount.textContent = filtered.length + ' 篇';
+        buildCards(filtered);
+      }, 250);
+    });
+  }
+
+  buildCards(window.PAPERS);
+  buildTimeline();
+
+  /* ---- back to top ---- */
+  var qtop = document.getElementById('quickTop');
+  window.addEventListener('scroll', function(){
+    qtop.classList.toggle('visible', window.scrollY > 400);
+  });
+})();
+
+</script>
+
+<div class="quick-top" id="quickTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+</body>
+</html>
