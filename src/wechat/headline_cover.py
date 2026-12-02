@@ -26,36 +26,38 @@ from src.wechat.cover import _find_chinese_font
 FONT_DIR = Path("/usr/share/fonts/opentype/noto")
 # 每个主题存四项：基础背景色、强调色、封面栏目名、插图类型。
 # 大类打分和主题细分见下方；背景颜色本身不参与标题选择。
-PALETTES = {'models_release': ('#142847', '#9BC8FF', '模型发布', 'models'),
- 'models_arch': ('#272344', '#B9A9FF', '架构与训练', 'arch'),
- 'agents': ('#122E3A', '#8CDFFF', '智能体与记忆', 'single_agent'),
- 'workflow': ('#102C27', '#7BE4BF', '工作流与工具调用', 'agents'),
- 'coding': ('#35233C', '#F0A8D8', '编程与开发工具', 'coding'),
- 'voice': ('#282D18', '#D7F867', '语音与音频', 'multimodal'),
- 'vision': ('#4A2033', '#FFA8C8', '视觉、视频与生成', 'display'),
- 'chips': ('#382A18', '#FFC978', '芯片与数据中心', 'infra'),
- 'efficiency': ('#193047', '#96E2E2', '推理效率与部署', 'speed'),
- 'bench': ('#242B48', '#AAC0FF', '基准与能力评测', 'benchmark'),
- 'security': ('#3B2025', '#FFA99E', '安全、隐私与治理', 'trust'),
- 'products': ('#2A2433', '#E4B6F3', '产品与应用', 'product'),
- 'industry': ('#342822', '#F6C7A5', '产业与商业', 'business'),
- 'robotics': ('#152F32', '#8ADCE5', '机器人与具身', 'robotics'),
- 'science': ('#323047', '#CFBAFF', '科学与数学', 'science'),
- 'health': ('#3C2935', '#FFBEAA', '医疗与生命科学', 'health'),
- 'other': ('#262D3A', '#CFD8E6', '通用兜底', 'other')}
+PALETTES = {
+    'models_release': ('#142847', '#9BC8FF', '模型发布', 'models'),
+    'models_arch': ('#272344', '#B9A9FF', '架构与训练', 'arch'),
+    'agents': ('#122E3A', '#8CDFFF', '智能体与记忆', 'single_agent'),
+    'workflow': ('#102C27', '#7BE4BF', '工作流与工具调用', 'agents'),
+    'coding': ('#35233C', '#F0A8D8', '编程与开发工具', 'coding'),
+    'voice': ('#282D18', '#D7F867', '语音与音频', 'multimodal'),
+    'vision': ('#4A2033', '#FFA8C8', '视觉、视频与生成', 'display'),
+    'chips': ('#382A18', '#FFC978', '芯片与数据中心', 'infra'),
+    'efficiency': ('#193047', '#96E2E2', '推理效率与部署', 'speed'),
+    'bench': ('#242B48', '#AAC0FF', '基准与能力评测', 'benchmark'),
+    'security': ('#3B2025', '#FFA99E', '安全、隐私与治理', 'trust'),
+    'products': ('#2A2433', '#E4B6F3', '产品与应用', 'product'),
+    'industry': ('#342822', '#F6C7A5', '产业与商业', 'business'),
+    'robotics': ('#152F32', '#8ADCE5', '机器人与具身', 'robotics'),
+    'science': ('#323047', '#CFBAFF', '科学与数学', 'science'),
+    'health': ('#3C2935', '#FFBEAA', '医疗与生命科学', 'health'),
+    'other': ('#262D3A', '#CFD8E6', '通用兜底', 'other')
+}
 
 # 第一层分类词表：大类 → (正则表达式, 命中权重)。这里把专属于该类的词设为高权重。
 # 这些规则只影响封面的栏目与背景，不会过滤新闻，也不会修改稿件分类。
 RULES = {
- "models": [(r'模型发布|开源权重|开放权重|基座模型|基础模型|前沿模型|开源模型|(?:模型.{0,12}(?:发布|上线))|发布.{0,22}模型|\bbase model\b|混合专家|transformer|\bmoe\b|架构|参数[骨规量]|[0-9]+[bBtT][ \-]*(参数|骨干)',3), (r'预训练|微调|蒸馏|强化学习|训练方法|权重空间|神经元|推理模型|多专家|tokenizer|分词|注意力|预训练|in-context|\bqwen\b|\bgemini\b|\bclaude\b|\bgpt[- ]|\bmistral\b',1)],
- "agents": [(r'多智能体|工具调用|Agent SDK|computer use|电脑操作|计算机操作|长程任务|自主任务|浏览器操控|agent harness|记忆模块|自改进记忆|智能体协作|多代理|工作流编排',3), (r'智能体|\bagents?\b|agentic|自主|工作流|多步骤|任务规划|工具使用|上下文管理|记忆|检索增强|\brag\b',1)],
- "coding": [(r'claude code|github copilot|antigravity|cursor|编程智能体|编码智能体|写代码|软件工程|代码补全|代码编辑|代码生成|代码审查|代码修复|\bswe[- ]|\bcoding\b|\bcodex\b|整仓|终端工具|开发者工具|编译器|应用开发',3), (r'编码|编程|软件|开发者|代码|\bgit\b|调试|测试用例|终端|cli|IDE',1)],
- "multimodal": [(r'Sage-Interaction|TTS|图像生成|生成图像|视频生成|视频模型|图像模型|语音视频|全双工|语音交互|语音合成|语音识别|文生图|文生视频|语音模型|视频编辑|视觉理解|3d生成|三维重建|音频模型|扩散模型|视觉问答|视觉推理',3), (r'语音|音频|全双工|声音|视觉|图像|视频|多模态|\b3d\b|声波|动画|avatar|图形|图片|speech|audio|vision|diffusion',1)],
- "infra": [(r'[248]-bit|推理加速|推理效率|减少.*(?:token|显存|成本)|数据中心|加速卡|芯片|半导体|算力|量化|\bfp[48]\b|kv.cache|显存|\bgpu\b|\btpu\b|训练成本|微架构|吞吐|端侧|延迟|低成本',3), (r'效率|成本|本地运行|部署|压缩|基础设施|硬件|能耗|功耗|带宽|内存|缓存|trainium|blackwell|瓶颈|高速',1)],
- "trust": [(r'仿冒|恶意版本|能力测量|恶意软件|安全事故|安全事件|基准|评测|鲁棒|安全性|防御|可解释|漏洞|作弊|欺骗|幻觉|对齐|越狱|监控器|供应链风险|人类评审|\bbenchmark\b|\bevals?\b|评估|可靠性|隐私|公平性',3), (r'风险|安全|偏差|攻击|有害|准确率|误判|一致性|失误|验证|异常|能力测试|验证集|信任|合规',1)],
- "business": [(r'发布平台|创作平台|生态|融资|收购|投资|合作|营收|财报|起诉|监管|法案|订阅|定价|额度|劳动力|失业|裁员|就业|董事会|上架|涨价|商业化|变现|市场份额|合并|联署|用户数|流量',3), (r'公司|行业|市场|用户|平台|产品|推出|上线|支付|许可|政策|产权|版权|应用|经济|调查|董事',1)],
- "robotics": [(r'人形机器人|机器人控制|机械臂|具身智能|自动驾驶|机器人|实体控件|可穿戴|物理交互| humanoid|robotic|遥操作|人机交互|智能驾驶|实体用户界面',3), (r'运动控制|触觉|抓取|物理环境|路径规划|传感器|动作生成|操控|人形|具身|触控',1)],
- "science": [(r'问诊|药物研发|基因变异|医疗|药物|医院|临床|蛋白质|患者|疾病|数学证明|量子|气候模拟|材料发现|基因组|生物医学|科研|科学发现|天文|定理证明|矩阵乘法|湿实验室|RNA 序列|黎曼猜想|化学|气象',3), (r'科学|健康|药物|生命|生理|数学|物理|地球|诊断|治疗|实验|研究发现|bio|health|medical',1)],
+    "models": [(r'模型发布|开源权重|开放权重|基座模型|基础模型|前沿模型|开源模型|(?:模型.{0,12}(?:发布|上线))|发布.{0,22}模型|\bbase model\b|混合专家|transformer|\bmoe\b|架构|参数[骨规量]|[0-9]+[bBtT][ \-]*(参数|骨干)',3), (r'预训练|微调|蒸馏|强化学习|训练方法|权重空间|神经元|推理模型|多专家|tokenizer|分词|注意力|预训练|in-context|\bqwen\b|\bgemini\b|\bclaude\b|\bgpt[- ]|\bmistral\b',1)],
+    "agents": [(r'多智能体|工具调用|Agent SDK|computer use|电脑操作|计算机操作|长程任务|自主任务|浏览器操控|agent harness|记忆模块|自改进记忆|智能体协作|多代理|工作流编排',3), (r'智能体|\bagents?\b|agentic|自主|工作流|多步骤|任务规划|工具使用|上下文管理|记忆|检索增强|\brag\b',1)],
+    "coding": [(r'claude code|github copilot|antigravity|cursor|编程智能体|编码智能体|写代码|软件工程|代码补全|代码编辑|代码生成|代码审查|代码修复|\bswe[- ]|\bcoding\b|\bcodex\b|整仓|终端工具|开发者工具|编译器|应用开发',3), (r'编码|编程|软件|开发者|代码|\bgit\b|调试|测试用例|终端|cli|IDE',1)],
+    "multimodal": [(r'Sage-Interaction|TTS|图像生成|生成图像|视频生成|视频模型|图像模型|语音视频|全双工|语音交互|语音合成|语音识别|文生图|文生视频|语音模型|视频编辑|视觉理解|3d生成|三维重建|音频模型|扩散模型|视觉问答|视觉推理',3), (r'语音|音频|全双工|声音|视觉|图像|视频|多模态|\b3d\b|声波|动画|avatar|图形|图片|speech|audio|vision|diffusion',1)],
+    "infra": [(r'[248]-bit|推理加速|推理效率|减少.*(?:token|显存|成本)|数据中心|加速卡|芯片|半导体|算力|量化|\bfp[48]\b|kv.cache|显存|\bgpu\b|\btpu\b|训练成本|微架构|吞吐|端侧|延迟|低成本',3), (r'效率|成本|本地运行|部署|压缩|基础设施|硬件|能耗|功耗|带宽|内存|缓存|trainium|blackwell|瓶颈|高速',1)],
+    "trust": [(r'仿冒|恶意版本|能力测量|恶意软件|安全事故|安全事件|基准|评测|鲁棒|安全性|防御|可解释|漏洞|作弊|欺骗|幻觉|对齐|越狱|监控器|供应链风险|人类评审|\bbenchmark\b|\bevals?\b|评估|可靠性|隐私|公平性',3), (r'风险|安全|偏差|攻击|有害|准确率|误判|一致性|失误|验证|异常|能力测试|验证集|信任|合规',1)],
+    "business": [(r'发布平台|创作平台|生态|融资|收购|投资|合作|营收|财报|起诉|监管|法案|订阅|定价|额度|劳动力|失业|裁员|就业|董事会|上架|涨价|商业化|变现|市场份额|合并|联署|用户数|流量',3), (r'公司|行业|市场|用户|平台|产品|推出|上线|支付|许可|政策|产权|版权|应用|经济|调查|董事',1)],
+    "robotics": [(r'人形机器人|机器人控制|机械臂|具身智能|自动驾驶|机器人|实体控件|可穿戴|物理交互| humanoid|robotic|遥操作|人机交互|智能驾驶|实体用户界面',3), (r'运动控制|触觉|抓取|物理环境|路径规划|传感器|动作生成|操控|人形|具身|触控',1)],
+    "science": [(r'问诊|药物研发|基因变异|医疗|药物|医院|临床|蛋白质|患者|疾病|数学证明|量子|气候模拟|材料发现|基因组|生物医学|科研|科学发现|天文|定理证明|矩阵乘法|湿实验室|RNA 序列|黎曼猜想|化学|气象',3), (r'科学|健康|药物|生命|生理|数学|物理|地球|诊断|治疗|实验|研究发现|bio|health|medical',1)],
 }
 
 # 提前编译所有关键词正则，给每次分类复用；匹配时忽略英文大小写。
@@ -87,13 +89,13 @@ def _family(title, summary=''):
 
 # 第二层分类映射：大类 → (默认主题, 细分主题, 判定是否走细分的正则)。
 SPLIT = {
- 'models': ('models_release','models_arch',r'架构|混合专家|\bMoE\b|预训练|微调|蒸馏|注意力机制|神经元|训练方法|剪枝|transformer'),
- 'agents': ('agents','workflow',r'工作流|编排|多线程|自动化|工具调用|MCP|Skills?|集成|跨应用|节点'),
- 'multimodal': ('vision','voice',r'语音|音频|全双工|边听边说|Sage-Interaction|TTS|ASR|speech|audio|\bvoice\b'),
- 'infra': ('chips','efficiency',r'量化|加速|推理效率|推理成本|吞吐|延迟|4-bit|FP[48]|KV.cache|缓存|显存|压缩|端侧|本地运行|部署|减少.*token'),
- 'trust': ('bench','security',r'安全|风险|攻击|漏洞|防御|越狱|隐私|凭据|欺诈|恶意|欺骗|投毒|失调|对齐|有害|仿冒|供应链'),
- 'business': ('industry','products',r'发布平台|创作平台|工具|功能|套餐|上线|公测|开源项目|用户界面|应用|SDK|API'),
- 'science': ('science','health',r'医疗|药物|医院|临床|疾病|问诊|病患|患者|诊断|生命|蛋白质|基因|医学|生理|医药|health|bio|medical'),
+    'models': ('models_release','models_arch',r'架构|混合专家|\bMoE\b|预训练|微调|蒸馏|注意力机制|神经元|训练方法|剪枝|transformer'),
+    'agents': ('agents','workflow',r'工作流|编排|多线程|自动化|工具调用|MCP|Skills?|集成|跨应用|节点'),
+    'multimodal': ('vision','voice',r'语音|音频|全双工|边听边说|Sage-Interaction|TTS|ASR|speech|audio|\bvoice\b'),
+    'infra': ('chips','efficiency',r'量化|加速|推理效率|推理成本|吞吐|延迟|4-bit|FP[48]|KV.cache|缓存|显存|压缩|端侧|本地运行|部署|减少.*token'),
+    'trust': ('bench','security',r'安全|风险|攻击|漏洞|防御|越狱|隐私|凭据|欺诈|恶意|欺骗|投毒|失调|对齐|有害|仿冒|供应链'),
+    'business': ('industry','products',r'发布平台|创作平台|工具|功能|套餐|上线|公测|开源项目|用户界面|应用|SDK|API'),
+    'science': ('science','health',r'医疗|药物|医院|临床|疾病|问诊|病患|患者|诊断|生命|蛋白质|基因|医学|生理|医药|health|bio|medical'),
 }
 
 # 先调用 _family，再用标题中的强信号修正大类，例如安全漏洞优先归安全类。
@@ -106,20 +108,20 @@ def _topic(title, summary):
     t=_family(title, summary)
     # Risk and domain signals in the headline override broad tool/model names.
     if re.search(r'漏洞|窃取.{0,10}凭据|恶意软件|供应链风险|起诉.{0,16}轻生',title,re.I):
-     t='trust'
+        t='trust'
     if re.search(r'语音|全双工|Sage-Interaction',title,re.I) and t not in {'trust','science'}:
-     t='multimodal'
+        t='multimodal'
     # 只有部分大类需要细分。正则 rule 只匹配标题，不回头用摘要决定细分。
     # 模型类没有发布动作时归「架构与训练」；融资、财报等商业事件优先保留「产业与商业」。
     if t in SPLIT:
-     a,b,rule=SPLIT[t]
-     # Industry reporting should remain industry even if it discusses an app.
-     if t=='models' and not re.search(r'发布|推出|开放|开源|上线|更新|权重可用',title,re.I):
-      t=b
-     elif t=='business' and re.search(r'收购|融资|财报|营收|监管|裁员|董事会|上市|IPO|市值|起诉|劳动市场|耗电',title,re.I):
-      t=a
-     else:
-      t=b if re.search(rule,title,re.I) else a
+        a,b,rule=SPLIT[t]
+        # Industry reporting should remain industry even if it discusses an app.
+        if t=='models' and not re.search(r'发布|推出|开放|开源|上线|更新|权重可用',title,re.I):
+            t=b
+        elif t=='business' and re.search(r'收购|融资|财报|营收|监管|裁员|董事会|上市|IPO|市值|起诉|劳动市场|耗电',title,re.I):
+            t=a
+        else:
+            t=b if re.search(rule,title,re.I) else a
     return t
 
 
@@ -344,51 +346,51 @@ def hexes(c): return tuple(int(c[i:i+2],16) for i in (1,3,5))
 
 # 在两种十六进制颜色之间逐通道插值；t=0 取第一种颜色，t=1 取第二种。
 def blend(a,b,t):
- return tuple(round(v*(1-t)+w*t) for v,w in zip(hexes(a),hexes(b)))
+    return tuple(round(v*(1-t)+w*t) for v,w in zip(hexes(a),hexes(b)))
 
 # 架构插图：用叠放的多边形表示分层结构。以下插图函数都只画图，不处理文字。
 def arch(d,bg,a,s):
- for y in (64,87,110):
-  d.polygon([(320,y+4),(385,y-13),(434,y+4),(371,y+21)],outline=a if y==64 else s,width=2)
+    for y in (64,87,110):
+        d.polygon([(320,y+4),(385,y-13),(434,y+4),(371,y+21)],outline=a if y==64 else s,width=2)
 
 # 智能体插图：中心圆形节点向四个周边节点连线。
 def single_agent(d,bg,a,s):
- for x,y in [(340,63),(415,63),(340,120),(415,120)]:
-  d.line((378,90,x,y),fill=s,width=2)
-  d.ellipse((x-4,y-4,x+4,y+4),fill=s)
- d.ellipse((365,77,391,103),outline=a,width=3,fill=bg)
+    for x,y in [(340,63),(415,63),(340,120),(415,120)]:
+        d.line((378,90,x,y),fill=s,width=2)
+        d.ellipse((x-4,y-4,x+4,y+4),fill=s)
+    d.ellipse((365,77,391,103),outline=a,width=3,fill=bg)
 
 # 视觉插图：屏幕边框内画折线和圆点，模拟图片预览。
 def display(d,bg,a,s):
- d.rounded_rectangle((320,56,437,126),radius=8,outline=a,width=2)
- d.line([(327,112),(353,80),(376,99),(397,74),(430,109)],fill=s,width=3)
- d.ellipse((403,65,412,74),fill=a)
+    d.rounded_rectangle((320,56,437,126),radius=8,outline=a,width=2)
+    d.line([(327,112),(353,80),(376,99),(397,74),(430,109)],fill=s,width=3)
+    d.ellipse((403,65,412,74),fill=a)
 
 # 推理效率插图：用半圆表盘、刻度和指针表示速度。
 def speed(d,bg,a,s):
- d.arc((324,56,434,164),190,350,fill=a,width=3)
- d.line((379,110,416,71),fill=a,width=4);d.ellipse((375,106,383,114),fill=a)
- for x in range(336,425,20): d.line((x,128,x+8,128),fill=s,width=2)
+    d.arc((324,56,434,164),190,350,fill=a,width=3)
+    d.line((379,110,416,71),fill=a,width=4);d.ellipse((375,106,383,114),fill=a)
+    for x in range(336,425,20): d.line((x,128,x+8,128),fill=s,width=2)
 
 # 评测插图：用柱形和参考线表示对比结果。
 def benchmark(d,bg,a,s):
- d.line((321,122,439,122),fill=s,width=2)
- for i,h in enumerate((27,48,34,64)):
-  x=332+26*i; d.rectangle((x,121-h,x+15,121),fill=a if i==3 else s)
- d.line((322,67,439,67),fill=a,width=1)
+    d.line((321,122,439,122),fill=s,width=2)
+    for i,h in enumerate((27,48,34,64)):
+        x=332+26*i; d.rectangle((x,121-h,x+15,121),fill=a if i==3 else s)
+    d.line((322,67,439,67),fill=a,width=1)
 
 # 产品插图：模拟应用窗口、侧栏和内容区域。
 def product(d,bg,a,s):
- d.rounded_rectangle((318,55,439,128),radius=8,outline=a,width=3)
- d.line((319,76,438,76),fill=s,width=2)
- for x in (329,340,351): d.ellipse((x,63,x+4,67),fill=a)
- d.rounded_rectangle((332,88,373,113),radius=4,outline=s,width=2)
- d.line((387,93,421,93),fill=a,width=2);d.line((387,105,414,105),fill=s,width=2)
+    d.rounded_rectangle((318,55,439,128),radius=8,outline=a,width=3)
+    d.line((319,76,438,76),fill=s,width=2)
+    for x in (329,340,351): d.ellipse((x,63,x+4,67),fill=a)
+    d.rounded_rectangle((332,88,373,113),radius=4,outline=s,width=2)
+    d.line((387,93,421,93),fill=a,width=2);d.line((387,105,414,105),fill=s,width=2)
 
 # 医疗插图：画波形和标记点，形成心电图风格。
 def health(d,bg,a,s):
- d.line([(310,93),(335,93),(350,78),(366,111),(387,62),(400,93),(447,93)],fill=a,width=3,joint='curve')
- d.ellipse((437,85,453,101),outline=s,width=2)
+    d.line([(310,93),(335,93),(350,78),(366,111),(387,62),(400,93),(447,93)],fill=a,width=3,joint='curve')
+    d.ellipse((437,85,453,101),outline=s,width=2)
 
 # 把部分主题的图案名映射到独立绘图函数；其余图案在 _illustrate 中分支绘制。
 EXTRA=dict(arch=arch,single_agent=single_agent,display=display,speed=speed,benchmark=benchmark,product=product,health=health)
@@ -401,49 +403,49 @@ def _illustrate(image, kind, bg, ac):
     d = ImageDraw.Draw(layer)
     soft = blend(bg, ac, 0.56)
     if kind in EXTRA:
-     EXTRA[kind](d,bg,ac,soft)
+        EXTRA[kind](d,bg,ac,soft)
     elif kind=='multimodal':
-     for phase,col in [(0,ac),(1.2,soft)]:
-      pts=[(x,89+math.sin((x-304)/22+phase)*30*math.sin(math.pi*(x-303)/149)) for x in range(304,450)]
-      d.line(pts,fill=col,width=3)
+        for phase,col in [(0,ac),(1.2,soft)]:
+            pts=[(x,89+math.sin((x-304)/22+phase)*30*math.sin(math.pi*(x-303)/149)) for x in range(304,450)]
+            d.line(pts,fill=col,width=3)
     elif kind=='models':
-     nodes=[(307,96),(349,62),(349,120),(396,86),(438,60),(438,115)]
-     for p,q in [(0,1),(0,2),(1,3),(2,3),(3,4),(3,5),(4,5)]:
-      d.line((nodes[p],nodes[q]),fill=soft,width=2)
-     for x,y in nodes:d.ellipse((x-5,y-5,x+5,y+5),fill=ac)
+        nodes=[(307,96),(349,62),(349,120),(396,86),(438,60),(438,115)]
+        for p,q in [(0,1),(0,2),(1,3),(2,3),(3,4),(3,5),(4,5)]:
+            d.line((nodes[p],nodes[q]),fill=soft,width=2)
+        for x,y in nodes:d.ellipse((x-5,y-5,x+5,y+5),fill=ac)
     elif kind=='agents':
-     for x,y in [(303,70),(357,90),(410,54),(410,110)]:
-      d.rounded_rectangle((x,y,x+32,y+22),radius=5,outline=ac,width=2)
-     for path in [[(335,81),(346,81),(346,101),(357,101)],[(389,101),(400,101),(400,65),(410,65)],[(400,101),(400,121),(410,121)]]:
-      d.line(path,fill=soft,width=2)
+        for x,y in [(303,70),(357,90),(410,54),(410,110)]:
+            d.rounded_rectangle((x,y,x+32,y+22),radius=5,outline=ac,width=2)
+        for path in [[(335,81),(346,81),(346,101),(357,101)],[(389,101),(400,101),(400,65),(410,65)],[(400,101),(400,121),(410,121)]]:
+            d.line(path,fill=soft,width=2)
     elif kind=='coding':
-     for path in [[(345,65),(319,90),(345,115)],[(415,65),(441,90),(415,115)],[(392,60),(370,120)]]:
-      d.line(path,fill=ac,width=3,joint='curve')
+        for path in [[(345,65),(319,90),(345,115)],[(415,65),(441,90),(415,115)],[(392,60),(370,120)]]:
+            d.line(path,fill=ac,width=3,joint='curve')
     elif kind=='infra':
-     d.rounded_rectangle((344,58,414,124),radius=7,outline=ac,width=3)
-     d.rectangle((359,73,399,109),outline=soft,width=2)
-     for i in range(5):
-      x=352+i*13
-      d.line((x,47,x,58),fill=ac,width=2); d.line((x,124,x,135),fill=ac,width=2)
+        d.rounded_rectangle((344,58,414,124),radius=7,outline=ac,width=3)
+        d.rectangle((359,73,399,109),outline=soft,width=2)
+        for i in range(5):
+            x=352+i*13
+            d.line((x,47,x,58),fill=ac,width=2); d.line((x,124,x,135),fill=ac,width=2)
     elif kind=='trust':
-     d.line([(378,40),(424,58),(417,102),(403,124),(378,139),(353,124),(339,102),(332,58),(378,40)],fill=ac,width=3,joint='curve')
-     d.line([(355,87),(371,103),(402,72)],fill=soft,width=4,joint='curve')
+        d.line([(378,40),(424,58),(417,102),(403,124),(378,139),(353,124),(339,102),(332,58),(378,40)],fill=ac,width=3,joint='curve')
+        d.line([(355,87),(371,103),(402,72)],fill=soft,width=4,joint='curve')
     elif kind=='business':
-     for i,h in enumerate([24,41,34,59,74]):
-      x=313+i*26; d.rounded_rectangle((x,126-h,x+16,126),radius=3,fill=ac if i==4 else soft)
+        for i,h in enumerate([24,41,34,59,74]):
+            x=313+i*26; d.rounded_rectangle((x,126-h,x+16,126),radius=3,fill=ac if i==4 else soft)
     elif kind=='robotics':
-     pts=[(317,121),(350,77),(391,96),(421,60)]
-     d.line(pts,fill=soft,width=5,joint='curve')
-     for x,y in pts:d.ellipse((x-7,y-7,x+7,y+7),outline=ac,width=3,fill=bg)
-     d.line([(421,60),(438,68),(447,59)],fill=ac,width=2)
+        pts=[(317,121),(350,77),(391,96),(421,60)]
+        d.line(pts,fill=soft,width=5,joint='curve')
+        for x,y in pts:d.ellipse((x-7,y-7,x+7,y+7),outline=ac,width=3,fill=bg)
+        d.line([(421,60),(438,68),(447,59)],fill=ac,width=2)
     elif kind=='science':
-     pts=[(361,133),(361,101),(375,80),(375,54),(398,54),(398,80),(412,101),(412,133),(361,133)]
-     d.line(pts,fill=ac,width=3,joint='curve')
-     d.line((365,107,408,107),fill=soft,width=2)
-     d.ellipse((380,94,386,100),fill=ac);d.ellipse((394,113,401,120),fill=ac)
+        pts=[(361,133),(361,101),(375,80),(375,54),(398,54),(398,80),(412,101),(412,133),(361,133)]
+        d.line(pts,fill=ac,width=3,joint='curve')
+        d.line((365,107,408,107),fill=soft,width=2)
+        d.ellipse((380,94,386,100),fill=ac);d.ellipse((394,113,401,120),fill=ac)
     else:
-     for i,length in enumerate([96,124,69]):
-      d.rounded_rectangle((315,63+i*27,315+length,69+i*27),radius=3,fill=soft if i else ac)
+        for i,length in enumerate([96,124,69]):
+            d.rounded_rectangle((315,63+i*27,315+length,69+i*27),radius=3,fill=soft if i else ac)
     motif = layer.crop((295, 30, 456, 158)).resize((335, 245), Image.Resampling.LANCZOS)
     image.paste(motif, (532, 76), motif)
 
