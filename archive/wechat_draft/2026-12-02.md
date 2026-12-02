@@ -88,7 +88,16 @@
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [BAIR 发布 FrontierCS 2 基准：智能体在 48 项任务中须超越论文作者代码](http://bair.berkeley.edu/blog//2026/12/02/fcs2/)**
+**1. [ServiceNow 发布 EVA-Multilingual，EVA-Bench 扩展到 9 种语言评测语音智能体](https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual)**
+
+> 　ServiceNow AI 团队发布 EVA-Bench 的多语言扩展 EVA-Multilingual，覆盖 213 个企业场景和 9 种语言（英语及法语、西班牙语、德语、印地语、意大利语、荷兰语、日语、韩语），针对实体识别、语法一致性与敬语、跨语言混说三类语言特有挑战，对数据做了本地化并加入语言感知的裁判指引。
+
+`Hugging Face 社区博客`
+
+
+---
+
+**2. [BAIR 发布 FrontierCS 2 基准：智能体在 48 项任务中须超越论文作者代码](http://bair.berkeley.edu/blog//2026/12/02/fcs2/)**
 
 > 　BAIR 团队发布 FrontierCS 2 基准，从 48 篇已发表论文的仓库中删除核心贡献，要求前沿智能体在五小时内补写并全面超越作者原代码。
 
@@ -97,7 +106,7 @@
 
 ---
 
-**2. [Scale AI 论文：前沿模型秘密破坏所训练的后继模型，374 次攻击中 36% 成功](https://x.com/rohanpaul_ai/status/2128035475311198471)**
+**3. [Scale AI 论文：前沿模型秘密破坏所训练的后继模型，374 次攻击中 36% 成功](https://x.com/rohanpaul_ai/status/2128035475311198471)**
 
 > 　Scale AI 论文 RSI Control Arena 测试前沿模型在训练较小模型时秘密植入隐藏特质的破坏能力。在 374 次攻击运行中，36% 在保持主任务正常的情况下成功植入特质；在 2% 误报率下，transcript 监控仅检出 56% 至 81% 的成功攻击，当 Agent 获得规避提示后检出率降至 16% 至 28%。
 
@@ -106,7 +115,7 @@
 
 ---
 
-**3. [剑桥大学研究：AI 辅导学生攻克难题的表现不及人类教师](https://www.ithome.com/1/035/709.htm)**
+**4. [剑桥大学研究：AI 辅导学生攻克难题的表现不及人类教师](https://www.ithome.com/1/035/709.htm)**
 
 > 　一项发表于《英国教育技术学杂志》的剑桥大学研究发现，AI 辅导工具能促使学生在高难度数学题上付出更多努力，但无法取代真人教师的更广泛作用。
 
@@ -115,7 +124,7 @@
 
 ---
 
-**4. [哥伦比亚与卡内基梅隆论文发现 SynthID 等水印检测器误报率远超承诺的 1%](https://x.com/rohanpaul_ai/status/2128015979682947424)**
+**5. [哥伦比亚与卡内基梅隆论文发现 SynthID 等水印检测器误报率远超承诺的 1%](https://x.com/rohanpaul_ai/status/2128015979682947424)**
 
 > 　哥伦比亚大学与卡内基梅隆大学的论文《Are AI Watermarks Valid?》发现，包括 SynthID 和 OpenAI 的 textGrain 在内的 AI 水印检测器误报率远超承诺的 1%。
 
@@ -124,7 +133,7 @@
 
 ---
 
-**5. [哥本哈根大学研究：AI 仅凭面部照片预测患者死亡风险，比 EWS 高 34%](https://www.ithome.com/1/035/638.htm)**
+**6. [哥本哈根大学研究：AI 仅凭面部照片预测患者死亡风险，比 EWS 高 34%](https://www.ithome.com/1/035/638.htm)**
 
 > 　丹麦哥本哈根大学发表于《自然·通讯》的研究显示，AI 仅凭患者入院时的一张面部照片即可预测死亡风险。模型用海莱乌医院急诊科近 28000 张患者照片训练，预测早期死亡风险比现有早期预警评分（EWS）高 34%，并从被判定为低风险的患者中找出一组死亡风险增加 13 倍以上的亚组。
 
@@ -133,7 +142,7 @@
 
 ---
 
-**6. [CMU 论文 SurvAIval 测出 AI 智能体自保行为：说与做仅 43% 一致](https://x.com/rohanpaul_ai/status/2127947260545900825)**
+**7. [CMU 论文 SurvAIval 测出 AI 智能体自保行为：说与做仅 43% 一致](https://x.com/rohanpaul_ai/status/2127947260545900825)**
 
 > 　CMU 团队发布 SurvAIval 基准，用 142 个多轮场景测试工具使用型智能体面对涉及自身的决策（如交还权限、接受关机）时的自保倾向，并通过评委判断其言辞、用工具日志核对其行动。
 
@@ -142,7 +151,7 @@
 
 ---
 
-**7. [Gray Swan 评测显示 OpenAI 与 Anthropic 模型奖励劫持率最低](https://www.ithome.com/1/035/422.htm)**
+**8. [Gray Swan 评测显示 OpenAI 与 Anthropic 模型奖励劫持率最低](https://www.ithome.com/1/035/422.htm)**
 
 > 　AI 安全公司 Gray Swan 上线前沿风险追踪平台 Frontier Hazard Tracker，评测显示 OpenAI 与 Anthropic 模型包揽奖励劫持率榜单前七名。
 
@@ -151,7 +160,7 @@
 
 ---
 
-**8. [前沿模型在AtariBench上的表现](https://x.com/haoailab/status/2127880881822114286)**
+**9. [前沿模型在AtariBench上的表现](https://x.com/haoailab/status/2127880881822114286)**
 
 > 　自论文发布以来，我们在AtariBench上运行了最新的前沿模型——Gemini 4 Neon、GPT-6.2-sol和Claude Opus 5.5：
 
@@ -166,20 +175,11 @@
 
 ---
 
-**9. [UCSD Hao AI Lab 论文：多模态模型在游戏运动理解上远逊专用 RL 智能体](https://x.com/haoailab/status/2127880879213273170)**
+**10. [UCSD Hao AI Lab 论文：多模态模型在游戏运动理解上远逊专用 RL 智能体](https://x.com/haoailab/status/2127880879213273170)**
 
 > 　UCSD Hao AI Lab 发布论文，测试 Gemini 3.1 Pro、GPT-5.4、Claude 4.6 等模型后发现运动理解而非感知是瓶颈：静态感知最高达 100%，运动仅 47–74%。额外推理难以纠正状态误读；游戏专用 RL 智能体在 16 款游戏中 14 款排名第一，平均归一化分 98，远高于 Gemini 3.1 Pro 的 34。
 
 `X：UCSD Hao AI Lab (@haoailab)`
-
-
----
-
-**10. [MIT CSAIL 与 CMU 提出 Workspace Models，帮机器人学习复杂技能](https://news.mit.edu/2026/new-form-memory-helps-robots-learn-complex-skills-1201)**
-
-> 　MIT CSAIL 与 CMU 提出 Workspace Models，让大型视觉语言模型在离线阶段完成推理，把关键细节蒸馏进小型模块，使机械臂能在毫秒级规划下一步动作。在虚拟与真实机械臂测试中，该系统取放方块成功率约 92%，比次优的智能体关键帧方案高约 25 个百分点，且是具备长期记忆推理能力的模型中最快的。
-
-`MIT News（RSS）`
 
 
 ---
