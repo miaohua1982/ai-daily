@@ -394,7 +394,7 @@ def _text(item, *keys):
     return ""
 
 
-def generate_headline_cover(today: str, news: list[dict], papers: list[dict]) -> bytes:
+def _generate_previous_headline_cover(today: str, news: list[dict], papers: list[dict]) -> bytes:
     """Render the lead story, or the first titled paper when there is no story."""
     news_lead = next((item for item in news if _text(item, "title")), None)
     paper_lead = next((item for item in papers if _text(item, "title_zh", "title")), None)
@@ -458,3 +458,249 @@ def generate_headline_cover(today: str, news: list[dict], papers: list[dict]) ->
     output = io.BytesIO()
     image.save(output, format="PNG")
     return output.getvalue()
+
+
+# Editorial layout. The previous renderer remains available for drawing errors.
+_EDITORIAL_ACTION = r"正式发布|宣布开源|发布|开源|推出|上线|更新|公布|开放|收购|提出"
+_EDITORIAL_RELEASE = re.compile(
+    rf"(?P<action>[^，。！？；：,:;]{{1,72}}?(?:{_EDITORIAL_ACTION}))\s*"
+    r"(?P<name>[A-Za-z][A-Za-z0-9+./_\-]*(?: +[A-Za-z0-9][A-Za-z0-9+./_\-]*){0,6})"
+    r"(?=$|[\s，。！？；、：,:;（(\u3400-\u9fff])"
+)
+_EDITORIAL_CLAUSE = re.compile(r"[，；。！？：,:;!?](?![0-9])|\s+[|｜—–]\s+")
+_ELLIPSIS = re.compile(r"…|\.{3,}")
+_MODEL_ERRORS = (OSError, HTTPException, ValueError, TypeError, KeyError, IndexError, AttributeError)
+
+
+def _editorial_width(draw, value, font):
+    left, _, right, _ = draw.textbbox((0, 0), value, font=font)
+    return max(right - left, draw.textlength(value, font=font))
+
+
+def _editorial_font(draw, value, width, sizes, bold=True):
+    if not value or _ELLIPSIS.search(value):
+        return None
+    for size in sizes:
+        font = _font(size, bold)
+        if _editorial_width(draw, value, font) <= width:
+            return font
+    return None
+
+
+def _editorial_wrap(draw, title, width, sizes):
+    """Keep the entire chosen title; wrap at punctuation, spaces or CJK boundaries."""
+    if not title or len(title) > 500 or _ELLIPSIS.search(title):
+        return None
+    # Don't split numbers, words, or versions. Prefer natural punctuation/space breaks.
+    breaks = []
+    for i, (a, b) in enumerate(zip(title, title[1:]), 1):
+        if b in "，。！？；、：,.!?;:）】》”" or a in "（【《“":
+            continue
+        if a.isspace() or a in "，；：、":
+            breaks.append((i, 0))
+        elif not (a.isascii() and b.isascii()) and (
+            a.isalpha() and b.isalpha() and (not a.isascii() or not b.isascii())
+        ):
+            breaks.append((i, 1))
+    for size in sizes:
+        font = _font(size, True)
+        if _editorial_width(draw, title, font) <= width:
+            return (title,), font
+        # If the entire line is much wider than two text boxes, no cut can
+        # fit at this size. Leave a little slack for kerning and glyph bearings.
+        if draw.textlength(title, font=font) > 2 * width + size:
+            continue
+        candidates = []
+        for i, penalty in breaks:
+            lines = (title[:i].rstrip(), title[i:].lstrip())
+            if not all(lines):
+                continue
+            widths = [_editorial_width(draw, line, font) for line in lines]
+            if max(widths) <= width:
+                candidates.append(((penalty, abs(widths[0] - widths[1])), lines))
+        if candidates:
+            return min(candidates)[1], font
+    return None
+
+
+def _editorial_parts(draw, title, summary, width, is_paper):
+    sizes = (64, 58, 52, 46, 40, 35)
+    # Trailing ellipses in the feed are not a complete source title.
+    match = _EDITORIAL_RELEASE.match(title) if not is_paper else None
+    if match:
+        action, name = match.group("action").strip(), match.group("name").strip()
+        if not _ELLIPSIS.search(name):
+            name = name.rstrip(".")
+        action_font = _editorial_font(draw, action, width, (35, 31, 27, 23))
+        name_font = _editorial_font(draw, name, width, (85, 76, 66, 56, 46, 36))
+        if action_font and name_font:
+            # Prefer a purpose stated in the source summary; otherwise try the
+            # first complete detail clause in the original title.
+            purpose = re.search(r"(?:用于|旨在)([^，。；！？]{4,90})(?=[，。；！？]|$)", summary)
+            tail = title[match.end():]
+            detail = _EDITORIAL_CLAUSE.split(tail, maxsplit=1)[-1].strip() if tail[:1] in "，,：:；;" else ""
+            for value in (purpose.group(1).strip() if purpose else "", detail):
+                if re.search(r"[。；！？]$", value):
+                    value = value[:-1]
+                detail_font = _editorial_font(draw, value, width - 34, (23, 21, 19), False)
+                if detail_font:
+                    return (action, action_font), (name,), name_font, (value, detail_font), "original"
+            return (action, action_font), (name,), name_font, None, "original"
+
+    fitted = _editorial_wrap(draw, title, width, sizes)
+    if fitted:
+        lines, font = fitted
+        return None, lines, font, None, "original"
+
+    # A colon often separates a self-contained headline or named method from
+    # its detail. Prefer that full phrase over a model call when it fits.
+    clauses = [s.strip() for s in _EDITORIAL_CLAUSE.split(title) if s.strip()]
+    core = clauses[0] if len(clauses) > 1 else ""
+    if core and (re.search(_EDITORIAL_ACTION, core) or re.search(r"[：:]", title)):
+        fitted = _editorial_wrap(draw, core, width, sizes)
+        if fitted:
+            lines, font = fitted
+            return None, lines, font, None, "source_shortened"
+
+    print("[INFO] Daily cover rewrite: original_overflow", flush=True)
+    try:
+        response = _rewrite_cover_title(title, summary)
+        candidate = _valid_rewrite(response) if response is not None else None
+    except _MODEL_ERRORS as exc:
+        print(f"[WARN] Daily cover rewrite failed ({type(exc).__name__})", file=sys.stderr, flush=True)
+        candidate = None
+    if candidate:
+        # Keep the source as the authority for numeric claims, and check the
+        # actual ink width rather than hard-rejecting the prompt budget.
+        digits = r"\d+(?:[.,]\d+)*"
+        if set(re.findall(digits, " ".join(candidate))) <= set(re.findall(digits, title + " " + summary)):
+            for size in (*sizes, 32):
+                font = _font(size, True)
+                if all(_editorial_width(draw, line, font) <= width for line in candidate):
+                    return None, tuple(candidate), font, None, "rewritten"
+            widest = math.ceil(max(_editorial_width(draw, line, font) for line in candidate))
+            print(f"[WARN] Daily cover rewrite: rejected_pixel_width widest_px={widest} limit_px={width}",
+                  flush=True)
+        else:
+            print("[WARN] Daily cover rewrite: rejected_numbers_not_in_source", flush=True)
+
+    # Recover an intact source phrase, never a sliced fragment. When neither
+    # field offers one at a readable size, use a neutral label rather than
+    # attributing an unsupported claim to the lead story.
+    sentence = re.split(r"[。！？；]|(?<=[.!?])\s+", summary, maxsplit=1)[0].strip()
+    for value in (title, core, sentence):
+        fitted = _editorial_wrap(draw, value, width, (35, 32, 29, 26))
+        if fitted:
+            lines, font = fitted
+            return None, lines, font, None, "source_shortened"
+    return None, ("本期论文精选" if is_paper else "本期热点速览",), _font(64, True), None, "neutral"
+
+
+def _editorial_text(draw, x, top, text, font, color):
+    left, y0, _, y1 = draw.textbbox((0, 0), text, font=font)
+    draw.text((x - left, top - y0), text, font=font, fill=color)
+    return top + y1 - y0
+
+
+def _editorial_cells(draw, base, accent):
+    """Draw a low-contrast cell motif for cell research headlines."""
+    cells = ((744, 205, 112, 76), (744, 205, 50, 31), (599, 113, 28, 21),
+             (635, 319, 37, 23), (869, 305, 48, 31), (877, 112, 30, 21))
+    for j, (cx, cy, rx, ry) in enumerate(cells):
+        for i in range(9 if not j else 4):
+            points = []
+            for step in range(121):
+                t = math.tau * step / 120
+                r = 1 + 0.105 * math.sin(3 * t + 1 + i * 0.12) + 0.04 * math.cos(5 * t + j)
+                points.append((cx + (rx + 2.4 * i) * r * math.cos(t) + 12 * math.sin(t),
+                               cy + (ry + 1.8 * i) * r * math.sin(t)))
+            draw.line(points, fill=blend(base, accent, 0.25 - 0.015 * i))
+    for i in range(68):
+        x, y = 545 + (i * 97) % 345, 100 + (i * 137) % 261
+        r = 1 + (i % 11 == 0)
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=blend(base, accent, 0.22))
+
+
+def _render_editorial_cover(today, news, papers, title, summary, tag, is_paper):
+    day = date.fromisoformat(today)
+    key = _topic(title, summary, tag)
+    base, accent, label, motif = PALETTES[key]
+    if is_paper:
+        label = f"论文精选 · {label}" if key != "other" else "论文精选"
+    elif key == "other":
+        label = "今日头条"
+    print(f"[INFO] Daily cover theme: {key}")
+
+    cells = bool(re.search(r"细胞|\bCellGemma\b|\bcell responses?\b", title, re.I))
+    if cells:
+        base, accent = "#16464A", "#91EAC4"
+    dark, white = "#09131E", "#F1F7F8"
+    image = Image.new("RGB", (COVER_W, COVER_H), dark)
+    draw = ImageDraw.Draw(image)
+    # A dark left text zone and a subdued, theme-specific illustration at right.
+    for x in range(COVER_W):
+        strength = (x / (COVER_W - 1)) ** 1.7
+        draw.line((x, 0, x, COVER_H), fill=blend(dark, base, 0.2 + 0.8 * strength))
+    if cells:
+        _editorial_cells(draw, base, accent)
+    else:
+        _illustrate(image, motif, base, "#" + "".join(f"{n:02x}" for n in blend(base, accent, 0.36)))
+    draw = ImageDraw.Draw(image)
+    left, right = 54, COVER_W - 54
+    _editorial_text(draw, left, 36, "AI DAILY", _font(20, True), white)
+    draw.line((151, 34, 151, 58), fill=blend(base, accent, 0.4))
+    _editorial_text(draw, 166, 37, f"{day.month} 月 {day.day} 日", _font(17), "#C4D3DA")
+    counts, counts_font = f"{len(news)} 条热点 · {len(papers)} 篇论文", _font(16)
+    cw = math.ceil(_editorial_width(draw, counts, counts_font))
+    _, cy0, _, cy1 = draw.textbbox((0, 0), counts, font=counts_font)
+    draw.rounded_rectangle((right - cw - 28, 26, right, 64), radius=19,
+                           fill=blend(base, accent, 0.11), outline=blend(base, accent, 0.35))
+    _editorial_text(draw, right - cw - 14, 45 - (cy1 - cy0) // 2, counts, counts_font, white)
+    draw.line((left, 88, right, 88), fill=blend(base, accent, 0.38))
+    _editorial_text(draw, left, 111, label, _font(17, True), accent)
+
+    action, lines, title_font, detail, result = _editorial_parts(
+        draw, title, summary, COVER_W - 215, is_paper
+    )
+    if action:
+        action_bottom = _editorial_text(draw, left, 149, action[0], action[1], white)
+        y = max(198, action_bottom + 12)
+    else:
+        y = 171 if len(lines) == 1 else 153
+    for i, line in enumerate(lines):
+        y = _editorial_text(draw, left, y, line, title_font, accent if i == 0 else white) + 12
+    if detail and y <= 310:
+        y = max(y + 5, 306)
+        draw.line((left, y + 9, left + 21, y + 9), fill=accent)
+        _editorial_text(draw, left + 34, y, detail[0], detail[1], white)
+
+    output = io.BytesIO()
+    image.save(output, format="PNG")
+    print(f"[INFO] Daily cover title: {result}")
+    print("[INFO] Daily cover layout: editorial")
+    return output.getvalue()
+
+
+def generate_headline_cover(today: str, news: list[dict], papers: list[dict]) -> bytes:
+    """Render the editorial layout, falling back to the previous headline cover."""
+    news_lead = next((item for item in news if _text(item, "title")), None)
+    paper_lead = next((item for item in papers if _text(item, "title_zh", "title")), None)
+    lead = news_lead or paper_lead
+    if lead is None:
+        raise ValueError("No titled item for headline cover")
+    date.fromisoformat(today)
+    is_paper = news_lead is None
+    if is_paper:
+        title = _text(lead, "title_zh", "title")
+        summary = _text(lead, "summary_zh", "summary", "description")
+    else:
+        title = _text(lead, "title")
+        summary = _text(lead, "summary", "description")
+    category = _text(lead, "category")
+    tag = {"ai-models": "模型发布/更新", "industry": "行业动态"}.get(category, category)
+    try:
+        return _render_editorial_cover(today, news, papers, title, summary, tag, is_paper)
+    except (OSError, ValueError, TypeError, RuntimeError, OverflowError) as exc:
+        print(f"[WARN] Editorial cover failed ({type(exc).__name__}); using previous headline cover",
+              file=sys.stderr, flush=True)
+        return _generate_previous_headline_cover(today, news, papers)

@@ -4,7 +4,7 @@
 # 原因：远端新增 16 个编辑主题和通用兜底，需要验证分类、排版及真实 PNG 输出。
 # 全部离线：不调用模型或网络，图片仅在内存/pytest 临时目录生成。
 # ======================================================================
-"""Headline cover 的主题语义、输入选择、排版边界和图像契约。"""
+"""新版封面与旧版回退的主题、排版及 PNG 契约（离线）。"""
 import hashlib
 import importlib
 import io
@@ -52,7 +52,7 @@ def test_all_themes_classify_and_render(theme, title):
     content = h.generate_headline_cover('2026-11-30', [{'title':title}], [])
     assert_png(content)
     with Image.open(io.BytesIO(content)) as image:
-        assert image.getpixel((0, 0)) == h.hexes(h.PALETTES[theme][0])
+        assert image.getpixel((899, 0)) == h.hexes(h.PALETTES[theme][0])
         # 右侧必须真的绘制图形，不能只有单色背景。
         assert len(image.crop((532, 76, 867, 321)).getcolors(335 * 245)) > 10
 
@@ -109,10 +109,10 @@ def drawing_spy(monkeypatch):
 def test_lead_selection_and_chinese_preference(drawing_spy, news, papers, expected_title, expected_label):
     assert_png(h.generate_headline_cover('2026-11-30', news, papers))
     # 标题允许分两行绘制；应断言合并后的文字完整，而非强求单次绘制。
-    assert expected_title == ''.join(drawing_spy[3:-1])
+    assert expected_title == ''.join(drawing_spy[4:])
     assert expected_label in drawing_spy
     assert f'{len(news)} 条热点 · {len(papers)} 篇论文' in drawing_spy
-    assert '11.30' in drawing_spy
+    assert '11 月 30 日' in drawing_spy
 
 
 @pytest.mark.parametrize('news,papers', [([], []), ([{'title':'  '}], []), ([], [{'title_zh':'','title':None}])])
@@ -145,21 +145,21 @@ def test_colon_keeps_the_full_title_in_large_type(drawing_spy, monkeypatch):
     rewrite = Mock()
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     h.generate_headline_cover('2026-11-30', [{'title':'六个汉字标题：正文细节'}], [])
-    assert ''.join(drawing_spy[3:-1]) == '六个汉字标题：正文细节'
-    assert drawing_spy[-1] == '今日头条'
+    assert ''.join(drawing_spy[4:]) == '六个汉字标题：正文细节'
+    assert '今日头条' in drawing_spy
     rewrite.assert_not_called()
 
 
 LONG_TITLE = '字节 Seed 发布 Seed Audio 1.5，支持视频参考、音频分轨与 6 分钟长生成'
 
 
-def test_long_title_uses_fitting_rewrite_once(drawing_spy, monkeypatch):
+def test_previous_long_title_uses_fitting_rewrite_once(drawing_spy, monkeypatch):
     summary = '支持音频分轨，单次生成最长 6 分钟。'
     lines = ['字节 Seed Audio 1.5', '分轨生成，最长6分钟']
     rewrite = Mock(return_value=lines)
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     lead = {'title': LONG_TITLE, 'summary': summary}
-    assert_png(h.generate_headline_cover('2026-12-01', [lead], []))
+    assert_png(h._generate_previous_headline_cover('2026-12-01', [lead], []))
     assert drawing_spy[3:-1] == lines
     assert drawing_spy[-1] == '语音与音频'
     assert lead['title'] == LONG_TITLE
@@ -170,21 +170,21 @@ def test_long_title_uses_fitting_rewrite_once(drawing_spy, monkeypatch):
     None, {'title': '错误结构'}, ['一行', '两行', '三行'], ['标题…'],
     ['字' * 12], ['W' * 20], TimeoutError('request timed out'),
 ])
-def test_invalid_or_unfitting_rewrite_uses_original_with_ellipsis(drawing_spy, monkeypatch, response):
+def test_previous_invalid_or_unfitting_rewrite_uses_original_with_ellipsis(drawing_spy, monkeypatch, response):
     rewrite = Mock(side_effect=response) if isinstance(response, Exception) else Mock(return_value=response)
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
-    assert_png(h.generate_headline_cover('2026-12-01', [{'title': LONG_TITLE}], []))
+    assert_png(h._generate_previous_headline_cover('2026-12-01', [{'title': LONG_TITLE}], []))
     assert drawing_spy[3].startswith('字节 Seed')
     assert drawing_spy[-2].endswith('…')
     assert drawing_spy[-1] == '语音与音频'
     rewrite.assert_called_once()
 
 
-def test_over_prompt_budget_is_accepted_when_pixel_width_fits(drawing_spy, monkeypatch, capsys):
+def test_previous_over_prompt_budget_is_accepted_when_pixel_width_fits(drawing_spy, monkeypatch, capsys):
     candidate = ['语音模型新增分轨功能']
     rewrite = Mock(return_value=candidate)
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
-    assert_png(h.generate_headline_cover('2026-12-01', [{'title': LONG_TITLE}], []))
+    assert_png(h._generate_previous_headline_cover('2026-12-01', [{'title': LONG_TITLE}], []))
     assert drawing_spy[3:-1] == candidate
     assert 'over_prompt_budget line=1 units=20 target=18' in capsys.readouterr().out
     rewrite.assert_called_once()
@@ -279,3 +279,78 @@ def test_summary_language_and_category_normalization(monkeypatch, paper):
     else:
         h.generate_headline_cover('2026-11-30', [{'title':'模型标题', 'description':'备用摘要', 'category':'ai-models'}], [])
         classify.assert_called_once_with('模型标题', '备用摘要', '模型发布/更新')
+
+
+def test_editorial_cellgemma_uses_full_product_name_and_source_purpose(drawing_spy, monkeypatch):
+    lead = {
+        'title': 'Google DeepMind 开源 CellGemma 细胞响应预测模型',
+        'summary': 'Google DeepMind 发布 CellGemma，用于预测人类细胞对候选治疗的响应。',
+        'category': 'ai-models',
+    }
+    before = lead.copy()
+    rewrite = Mock(side_effect=AssertionError('known product should not call the model'))
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    assert_png(h.generate_headline_cover('2026-12-02', [lead], [{}] * 3))
+    assert drawing_spy == ['AI DAILY', '12 月 2 日', '1 条热点 · 3 篇论文', '模型发布',
+                           'Google DeepMind 开源', 'CellGemma', '预测人类细胞对候选治疗的响应']
+    assert lead == before
+    rewrite.assert_not_called()
+
+
+def test_editorial_preserves_product_version_and_drops_long_detail(drawing_spy, monkeypatch):
+    rewrite = Mock()
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    title = '字节 Seed 发布 Seed Audio 1.5，' + '支持视频参考与音频分轨生成' * 50
+    assert_png(h.generate_headline_cover('2026-12-02', [{'title': title}], []))
+    assert drawing_spy[-2:] == ['字节 Seed 发布', 'Seed Audio 1.5']
+    rewrite.assert_not_called()
+
+
+def test_editorial_wrap_keeps_words_and_entire_title():
+    draw = ImageDraw.Draw(Image.new('RGB', (900, 380)))
+    title = 'Understanding shared experts across AI model layers'
+    font = h._font(35, True)
+    width = max(h._editorial_width(draw, part, font)
+                for part in ('Understanding shared experts', 'across AI model layers'))
+    lines, fitted_font = h._editorial_wrap(draw, title, width, (35,))
+    assert len(lines) == 2
+    assert ' '.join(lines) == title
+    assert all(h._editorial_width(draw, line, fitted_font) <= width for line in lines)
+
+
+VERY_LONG_PAPER = '超长论文题目用于考察不同训练策略在共享专家池中的影响' * 10
+PAPER_SUMMARY = '这项研究比较共享专家池里的训练策略。后续结果见摘要。'
+
+
+@pytest.mark.parametrize('response,expected,mode', [
+    (['共享专家池影响训练策略'], '共享专家池影响训练策略', 'rewritten'),
+    (['W' * 150], '这项研究比较共享专家池里的训练策略', 'source_shortened'),
+    (['标题…'], '这项研究比较共享专家池里的训练策略', 'source_shortened'),
+    (['性能提升99倍'], '这项研究比较共享专家池里的训练策略', 'source_shortened'),
+    ({'title': '错误结构'}, '这项研究比较共享专家池里的训练策略', 'source_shortened'),
+    (None, '这项研究比较共享专家池里的训练策略', 'source_shortened'),
+    (TimeoutError('simulated timeout'), '这项研究比较共享专家池里的训练策略', 'source_shortened'),
+])
+def test_editorial_model_is_called_once_and_fallback_has_no_ellipsis(
+        drawing_spy, monkeypatch, capsys, response, expected, mode):
+    rewrite = Mock(side_effect=response) if isinstance(response, Exception) else Mock(return_value=response)
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    paper = {'title': 'English fallback', 'title_zh': VERY_LONG_PAPER, 'summary_zh': PAPER_SUMMARY}
+    assert_png(h.generate_headline_cover('2026-12-02', [], [paper]))
+    assert drawing_spy[-1] == expected
+    assert not any('…' in value or '...' in value for value in drawing_spy)
+    assert f'Daily cover title: {mode}' in capsys.readouterr().out
+    rewrite.assert_called_once_with(VERY_LONG_PAPER, PAPER_SUMMARY)
+
+
+def test_editorial_uses_neutral_label_instead_of_inventing_a_claim(drawing_spy, monkeypatch):
+    monkeypatch.setattr(h, '_rewrite_cover_title', Mock(return_value=None))
+    assert_png(h.generate_headline_cover('2026-12-02', [], [{'title_zh': VERY_LONG_PAPER}]))
+    assert drawing_spy[-1] == '本期论文精选'
+
+
+def test_editorial_render_failure_preserves_previous_png(monkeypatch):
+    args = ('2026-12-02', [{'title': '短标题'}], [])
+    expected = h._generate_previous_headline_cover(*args)
+    monkeypatch.setattr(h, '_render_editorial_cover', Mock(side_effect=RuntimeError('drawing failure')))
+    assert h.generate_headline_cover(*args) == expected
