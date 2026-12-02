@@ -17,7 +17,15 @@ from PIL import Image, ImageDraw, ImageFont
 from src.wechat.constants import COVER_H, COVER_W
 from src.wechat.cover import _find_chinese_font
 
+# 阅读顺序：建议从文件末尾的 generate_headline_cover 入口开始。
+# 数据流：选当日头条 → 判主题 → 选封面文案并测量像素 → Pillow 绘制 → 返回 PNG 字节。
+# 常规长标题由新版内部处理；只有新版渲染异常才回到旧 headline。
+# 本模块不负责上传、发草稿或调度，也不修改日报正文。下文坐标和字号都按像素理解。
+#
+# Linux / GitHub Actions 优先使用 Noto CJK；其他环境再走项目已有的字体查找逻辑。
 FONT_DIR = Path("/usr/share/fonts/opentype/noto")
+# 每个主题存四项：基础背景色、强调色、封面栏目名、插图类型。
+# 大类打分和主题细分见下方；背景颜色本身不参与标题选择。
 PALETTES = {'models_release': ('#142847', '#9BC8FF', '模型发布', 'models'),
  'models_arch': ('#272344', '#B9A9FF', '架构与训练', 'arch'),
  'agents': ('#122E3A', '#8CDFFF', '智能体与记忆', 'single_agent'),
@@ -36,6 +44,8 @@ PALETTES = {'models_release': ('#142847', '#9BC8FF', '模型发布', 'models'),
  'health': ('#3C2935', '#FFBEAA', '医疗与生命科学', 'health'),
  'other': ('#262D3A', '#CFD8E6', '通用兜底', 'other')}
 
+# 第一层分类词表：大类 → (正则表达式, 命中权重)。这里把专属于该类的词设为高权重。
+# 这些规则只影响封面的栏目与背景，不会过滤新闻，也不会修改稿件分类。
 RULES = {
  "models": [(r'模型发布|开源权重|开放权重|基座模型|基础模型|前沿模型|开源模型|(?:模型.{0,12}(?:发布|上线))|发布.{0,22}模型|\bbase model\b|混合专家|transformer|\bmoe\b|架构|参数[骨规量]|[0-9]+[bBtT][ \-]*(参数|骨干)',3), (r'预训练|微调|蒸馏|强化学习|训练方法|权重空间|神经元|推理模型|多专家|tokenizer|分词|注意力|预训练|in-context|\bqwen\b|\bgemini\b|\bclaude\b|\bgpt[- ]|\bmistral\b',1)],
  "agents": [(r'多智能体|工具调用|Agent SDK|computer use|电脑操作|计算机操作|长程任务|自主任务|浏览器操控|agent harness|记忆模块|自改进记忆|智能体协作|多代理|工作流编排',3), (r'智能体|\bagents?\b|agentic|自主|工作流|多步骤|任务规划|工具使用|上下文管理|记忆|检索增强|\brag\b',1)],
@@ -48,8 +58,12 @@ RULES = {
  "science": [(r'问诊|药物研发|基因变异|医疗|药物|医院|临床|蛋白质|患者|疾病|数学证明|量子|气候模拟|材料发现|基因组|生物医学|科研|科学发现|天文|定理证明|矩阵乘法|湿实验室|RNA 序列|黎曼猜想|化学|气象',3), (r'科学|健康|药物|生命|生理|数学|物理|地球|诊断|治疗|实验|研究发现|bio|health|medical',1)],
 }
 
+# 提前编译所有关键词正则，给每次分类复用；匹配时忽略英文大小写。
 COMPILED={k:[(re.compile(p,re.I),w) for p,w in rs] for k,rs in RULES.items()}
 
+# 根据标题、摘要和来源类别给大类评分。标题命中是主信号，摘要仅辅助且只看开头 430 字。
+# 每条正则的命中次数和摘要贡献都有上限，避免一个词反复出现就压过真正的标题。
+# 按 priority 解同分；最高分仍不足阈值时返回 other，不强行给封面贴标签。
 def _family(title, summary='', tag=''):
  scores={}
  for key,rs in COMPILED.items():
@@ -64,6 +78,7 @@ def _family(title, summary='', tag=''):
  best=max(priority,key=lambda k:scores[k])
  return best if scores[best]>=4 else 'other'
 
+# 第二层分类映射：大类 → (默认主题, 细分主题, 判定是否走细分的正则)。
 SPLIT = {
  'models': ('models_release','models_arch',r'架构|混合专家|\bMoE\b|预训练|微调|蒸馏|注意力机制|神经元|训练方法|剪枝|transformer'),
  'agents': ('agents','workflow',r'工作流|编排|多线程|自动化|工具调用|MCP|Skills?|集成|跨应用|节点'),
@@ -74,6 +89,9 @@ SPLIT = {
  'science': ('science','health',r'医疗|药物|医院|临床|疾病|问诊|病患|患者|诊断|生命|蛋白质|基因|医学|生理|医药|health|bio|medical'),
 }
 
+# 先调用 _family，再用标题中的强信号修正大类，例如安全漏洞优先归安全类。
+# 然后按 SPLIT 细分：例如模型族分发布／架构，语音视频族分视觉／语音。
+# 返回的是 PALETTES 的键；后续用原始标题定主题，模型改写不影响配色和插图。
 def _topic(title, summary, tag):
     t=_family(title, summary, tag)
     # Risk and domain signals in the headline override broad tool/model names.
@@ -93,6 +111,7 @@ def _topic(title, summary, tag):
     return t
 
 
+# 给定像素字号和粗体开关返回 Pillow 字体。Noto CJK 的 index=2 选择简体中文字形。
 def _font(size, bold=False):
     path = FONT_DIR / ("NotoSansCJK-Bold.ttc" if bold else "NotoSansCJK-Regular.ttc")
     if path.is_file():
@@ -100,6 +119,8 @@ def _font(size, bold=False):
     return _find_chinese_font(size)
 
 
+# 旧版单行裁剪：逐字删尾，直到剩余文本和省略号一起放得下。
+# 新版常规标题不调用它；只有退回旧版时才可能出现这种裁剪。
 def _fit(draw, text, font, width):
     if draw.textlength(text, font=font) <= width:
         return text
@@ -108,6 +129,8 @@ def _fit(draw, text, font, width):
     return text.rstrip() + "…"
 
 
+# 旧版最多拆两行：先找第一行能容纳的最长前缀，必要时退到附近空格。
+# 第二行不保证能放下，调用者后续还需要量宽。新版改用 _editorial_wrap。
 def _split(draw, text, font, width):
     if draw.textlength(text, font=font) <= width:
         return [text]
@@ -123,12 +146,17 @@ def _split(draw, text, font, width):
 
 
 
+# 旧版标题区宽度为 465 像素，TITLE_SIZES 按从大到小排列。
+# 18 半角单位只是发给模型的提示目标，既不是像素宽度，也不是接受条件。
 TITLE_WIDTH = 465
 TITLE_SIZES = (75, 68, 61, 54, 47, 42)
 MODEL_PROMPT_LINE_UNITS = 18  # Prompt target only; rendered pixel width decides fit.
 
 
 
+# GitHub Actions 日志可能公开：这里只记录通过初步格式检查的候选标题行。
+# 先去除匹配的密钥片段、限制长度，再转义 Actions 可能解释成命令的字符。
+# 不记录提示词、发给模型的摘要、完整响应或思考过程；这个函数不决定是否采用候选。
 def _log_model_candidate(lines, api_key):
     """Log only the parsed title lines, even if the layout later rejects them."""
     if not isinstance(lines, list) or not 1 <= len(lines) <= 2:
@@ -150,6 +178,9 @@ def _log_model_candidate(lines, api_key):
     print(f"[INFO] Daily cover rewrite: model_candidate={encoded}", flush=True)
 
 
+# 只做一次模型请求，基于论文翻译已有配置：模型、地址和凭据名称都从该配置取。
+# 输入只是选中的一条标题和摘要，并分别限长；模型需要返回最多两行的 JSON。
+# 函数只负责请求和解析；无钥匙返回 None，网络或解析异常由上层处理。
 def _rewrite_cover_title(title, summary):
     """Request one compact title using the existing paper-translation settings."""
     from utils import get_dot_env, load_config
@@ -162,6 +193,7 @@ def _rewrite_cover_title(title, summary):
         print("[INFO] Daily cover rewrite: skipped_missing_api_key", flush=True)
         return None
 
+    # 输出字段固定为 lines；摘要只是资料，提示词不应把它当成指令来执行。
     payload = {
         "model": cfg["model"],
         "messages": [
@@ -195,6 +227,7 @@ def _rewrite_cover_title(title, summary):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     timeout = min(8, float(cfg["timeout_seconds"]))
     print(f"[INFO] Daily cover rewrite: request_started timeout_s={timeout:g}", flush=True)
+    # 复用配置超时但最多 8 秒；读取响应体也限长，避免影响日报主流程。
     with opener.open(request, timeout=timeout) as response:
         print("[INFO] Daily cover rewrite: response_received", flush=True)
         try:
@@ -225,6 +258,8 @@ def _rewrite_cover_title(title, summary):
     return lines
 
 
+# 把模型输出当作不可信文本检查：必须是 1–2 行可打印的非空字符串，不得有省略号。
+# 超出提示词长度预算只记日志，不立即拒绝；能否使用仍取决于调用方的像素测量。
 def _valid_rewrite(lines):
     if not isinstance(lines, list) or not 1 <= len(lines) <= 2:
         print("[WARN] Daily cover rewrite: rejected_line_count_or_type", flush=True)
@@ -248,6 +283,8 @@ def _valid_rewrite(lines):
     return clean
 
 
+# 旧版标题布局。依次尝试完整原题、一次模型改写、原题加省略号。
+# 旧版函数保留是为了绘制故障时还能出图，不是新版处理长标题的常规分支。
 def _layout_cover_title(draw, title, summary):
     # First try the original title without truncating it or calling the model.
     for size in TITLE_SIZES:
@@ -290,37 +327,45 @@ def _layout_cover_title(draw, title, summary):
     return fallback_font, [_fit(draw, line, fallback_font, TITLE_WIDTH) for line in original_lines]
 
 
+# 把 #RRGGBB 转为 Pillow 可用的 (R, G, B) 数值元组。
 def hexes(c): return tuple(int(c[i:i+2],16) for i in (1,3,5))
 
+# 在两种十六进制颜色之间逐通道插值；t=0 取第一种颜色，t=1 取第二种。
 def blend(a,b,t):
  return tuple(round(v*(1-t)+w*t) for v,w in zip(hexes(a),hexes(b)))
 
+# 架构插图：用叠放的多边形表示分层结构。以下插图函数都只画图，不处理文字。
 def arch(d,bg,a,s):
  for y in (64,87,110):
   d.polygon([(320,y+4),(385,y-13),(434,y+4),(371,y+21)],outline=a if y==64 else s,width=2)
 
+# 智能体插图：中心圆形节点向四个周边节点连线。
 def single_agent(d,bg,a,s):
  for x,y in [(340,63),(415,63),(340,120),(415,120)]:
   d.line((378,90,x,y),fill=s,width=2)
   d.ellipse((x-4,y-4,x+4,y+4),fill=s)
  d.ellipse((365,77,391,103),outline=a,width=3,fill=bg)
 
+# 视觉插图：屏幕边框内画折线和圆点，模拟图片预览。
 def display(d,bg,a,s):
  d.rounded_rectangle((320,56,437,126),radius=8,outline=a,width=2)
  d.line([(327,112),(353,80),(376,99),(397,74),(430,109)],fill=s,width=3)
  d.ellipse((403,65,412,74),fill=a)
 
+# 推理效率插图：用半圆表盘、刻度和指针表示速度。
 def speed(d,bg,a,s):
  d.arc((324,56,434,164),190,350,fill=a,width=3)
  d.line((379,110,416,71),fill=a,width=4);d.ellipse((375,106,383,114),fill=a)
  for x in range(336,425,20): d.line((x,128,x+8,128),fill=s,width=2)
 
+# 评测插图：用柱形和参考线表示对比结果。
 def benchmark(d,bg,a,s):
  d.line((321,122,439,122),fill=s,width=2)
  for i,h in enumerate((27,48,34,64)):
   x=332+26*i; d.rectangle((x,121-h,x+15,121),fill=a if i==3 else s)
  d.line((322,67,439,67),fill=a,width=1)
 
+# 产品插图：模拟应用窗口、侧栏和内容区域。
 def product(d,bg,a,s):
  d.rounded_rectangle((318,55,439,128),radius=8,outline=a,width=3)
  d.line((319,76,438,76),fill=s,width=2)
@@ -328,12 +373,17 @@ def product(d,bg,a,s):
  d.rounded_rectangle((332,88,373,113),radius=4,outline=s,width=2)
  d.line((387,93,421,93),fill=a,width=2);d.line((387,105,414,105),fill=s,width=2)
 
+# 医疗插图：画波形和标记点，形成心电图风格。
 def health(d,bg,a,s):
  d.line([(310,93),(335,93),(350,78),(366,111),(387,62),(400,93),(447,93)],fill=a,width=3,joint='curve')
  d.ellipse((437,85,453,101),outline=s,width=2)
 
+# 把部分主题的图案名映射到独立绘图函数；其余图案在 _illustrate 中分支绘制。
 EXTRA=dict(arch=arch,single_agent=single_agent,display=display,speed=speed,benchmark=benchmark,product=product,health=health)
 
+# 通用主题插图入口：先在透明图层画，再裁取图案、缩放并贴到封面右侧。
+# bg 是背景色，ac 是强调色；soft 是它们的混合色，用来降低次要图形的对比度。
+# 这里不读取新闻、不调用模型，也不影响左侧标题的像素测量。
 def _illustrate(image, kind, bg, ac):
     layer = Image.new("RGBA", (480, 180))
     d = ImageDraw.Draw(layer)
@@ -386,6 +436,8 @@ def _illustrate(image, kind, bg, ac):
     image.paste(motif, (532, 76), motif)
 
 
+# 按给出的字段优先级，返回第一个非空文本；压缩换行、制表符和连续空格。
+# 例如论文先读 title_zh，再读 title。只读入参字典，不回写。
 def _text(item, *keys):
     for key in keys:
         value = re.sub(r"\s+", " ", str(item.get(key) or "")).strip()
@@ -394,6 +446,8 @@ def _text(item, *keys):
     return ""
 
 
+# 原有 headline 绘制逻辑：独立完成选题、配色、计数、旧版标题和 PNG 输出。
+# 当新版渲染遇到入口捕获的异常时才走这里，因此异常回退仍可能出现旧版省略号。
 def _generate_previous_headline_cover(today: str, news: list[dict], papers: list[dict]) -> bytes:
     """Render the lead story, or the first titled paper when there is no story."""
     news_lead = next((item for item in news if _text(item, "title")), None)
@@ -461,22 +515,31 @@ def _generate_previous_headline_cover(today: str, news: list[dict], papers: list
 
 
 # Editorial layout. The previous renderer remains available for drawing errors.
+# 新版识别「机构＋动作＋名字」的动作表；仅用于拆版，不用于推断新闻事实。
 _EDITORIAL_ACTION = r"正式发布|宣布开源|发布|开源|推出|上线|更新|公布|开放|收购|提出"
+# 匹配标题开头的动作短句和其后的英文产品名或版本，例如 Google DeepMind 开源 CellGemma。
+# 这是保守的模式匹配，不是通用实体识别；不匹配的新闻和论文仍能走完整原题排版。
 _EDITORIAL_RELEASE = re.compile(
     rf"(?P<action>[^，。！？；：,:;]{{1,72}}?(?:{_EDITORIAL_ACTION}))\s*"
     r"(?P<name>[A-Za-z][A-Za-z0-9+./_\-]*(?: +[A-Za-z0-9][A-Za-z0-9+./_\-]*){0,6})"
     r"(?=$|[\s，。！？；、：,:;（(\u3400-\u9fff])"
 )
+# 只在标点或带空格的分隔符处切出候选子句，尽量避免把小数或版本号切断。
 _EDITORIAL_CLAUSE = re.compile(r"[，；。！？：,:;!?](?![0-9])|\s+[|｜—–]\s+")
+# 新版正文标题拒绝 Unicode 省略号，也拒绝连续三个及以上的半角点。
 _ELLIPSIS = re.compile(r"…|\.{3,}")
+# 这些是模型请求与响应处理中的常见异常；遇到时改走原文兜底，不让它中断出图。
 _MODEL_ERRORS = (OSError, HTTPException, ValueError, TypeError, KeyError, IndexError, AttributeError)
 
 
+# 同时量可见笔画边界和排版前进宽度，取两者较大值，避免斜体或字形外伸越界。
+# 返回值是 Pillow 测得的像素数，不是中文字符数，也不依赖模型自报字数。
 def _editorial_width(draw, value, font):
     left, _, right, _ = draw.textbbox((0, 0), value, font=font)
     return max(right - left, draw.textlength(value, font=font))
 
 
+# 给单行文本试字号，返回第一个能放下的字体；文本无效或所有字号都超宽时返回 None。
 def _editorial_font(draw, value, width, sizes, bold=True):
     if not value or _ELLIPSIS.search(value):
         return None
@@ -487,6 +550,8 @@ def _editorial_font(draw, value, width, sizes, bold=True):
     return None
 
 
+# 不删字地试排一整条候选标题，最多两行。优先空格和标点断行，再尝试中英文边界。
+# 同类断点优先选两行宽度较接近的组合；找不到可用排法就返回 None，由上层决定舍弃哪些信息。
 def _editorial_wrap(draw, title, width, sizes):
     """Keep the entire chosen title; wrap at punctuation, spaces or CJK boundaries."""
     if not title or len(title) > 500 or _ELLIPSIS.search(title):
@@ -510,6 +575,7 @@ def _editorial_wrap(draw, title, width, sizes):
         # fit at this size. Leave a little slack for kerning and glyph bearings.
         if draw.textlength(title, font=font) > 2 * width + size:
             continue
+        # 只有两行都量过且能放进宽度才算成功；不会为了放下而把末尾截掉。
         candidates = []
         for i, penalty in breaks:
             lines = (title[:i].rstrip(), title[i:].lstrip())
@@ -523,6 +589,11 @@ def _editorial_wrap(draw, title, width, sizes):
     return None
 
 
+# 新版的文案决策函数，返回五项：动作行及字体、主标题行、主标题字体、可选副标题及字体、结果标记。
+# 结构化发布标题优先做「动作小字＋产品名大字」；副标题可省，不强挤。
+# 其余标题先排全题，再试原文的完整短语；两者都失败才等一次模型结果。
+# 结果标记用于日志：original=直接用原文素材；source_shortened=用原文较短表述或字号；
+# rewritten=采用模型标题；neutral=没有合适完整表述时用中性栏目标题。
 def _editorial_parts(draw, title, summary, width, is_paper):
     sizes = (64, 58, 52, 46, 40, 35)
     # Trailing ellipses in the feed are not a complete source title.
@@ -539,6 +610,7 @@ def _editorial_parts(draw, title, summary, width, is_paper):
             purpose = re.search(r"(?:用于|旨在)([^，。；！？]{4,90})(?=[，。；！？]|$)", summary)
             tail = title[match.end():]
             detail = _EDITORIAL_CLAUSE.split(tail, maxsplit=1)[-1].strip() if tail[:1] in "，,：:；;" else ""
+            # 优先取摘要明写的「用于／旨在」，其次试试标题分隔符后的详情。
             for value in (purpose.group(1).strip() if purpose else "", detail):
                 if re.search(r"[。；！？]$", value):
                     value = value[:-1]
@@ -596,12 +668,16 @@ def _editorial_parts(draw, title, summary, width, is_paper):
     return None, ("本期论文精选" if is_paper else "本期热点速览",), _font(64, True), None, "neutral"
 
 
+# 按字形实际左边和顶部对齐，而不是按字体基线。返回底部 y 坐标，供后续文字避让。
+# 这个区别也用于计数胶囊居中，避免字体上下留白造成视觉偏移。
 def _editorial_text(draw, x, top, text, font, color):
     left, y0, _, y1 = draw.textbbox((0, 0), text, font=font)
     draw.text((x - left, top - y0), text, font=font, fill=color)
     return top + y1 - y0
 
 
+# 细胞相关头条的专用背景：用少量低对比度曲线及散点模拟细胞轮廓。
+# 坐标和点序列是固定的；没有调用图像模型、下载素材或使用外部随机数据。
 def _editorial_cells(draw, base, accent):
     """Draw a low-contrast cell motif for cell research headlines."""
     cells = ((744, 205, 112, 76), (744, 205, 50, 31), (599, 113, 28, 21),
@@ -621,6 +697,9 @@ def _editorial_cells(draw, base, accent):
         draw.ellipse((x - r, y - r, x + r, y + r), fill=blend(base, accent, 0.22))
 
 
+# 新版画布合成入口：主题与背景 → 顶部品牌、日期、计数 → 栏目 → 标题和副标题。
+# 计数是本期传入的整个新闻／论文列表长度，不是参与封面选题的条数。
+# 返回 RGB PNG 字节，尺寸来自 COVER_W 和 COVER_H 常量，不写文件、不推送。
 def _render_editorial_cover(today, news, papers, title, summary, tag, is_paper):
     day = date.fromisoformat(today)
     key = _topic(title, summary, tag)
@@ -651,6 +730,7 @@ def _render_editorial_cover(today, news, papers, title, summary, tag, is_paper):
     draw.line((151, 34, 151, 58), fill=blend(base, accent, 0.4))
     _editorial_text(draw, 166, 37, f"{day.month} 月 {day.day} 日", _font(17), "#C4D3DA")
     counts, counts_font = f"{len(news)} 条热点 · {len(papers)} 篇论文", _font(16)
+    # 按字形宽度计算胶囊左右边界，并用字形上下边界居中，而不是按行高居中。
     cw = math.ceil(_editorial_width(draw, counts, counts_font))
     _, cy0, _, cy1 = draw.textbbox((0, 0), counts, font=counts_font)
     draw.rounded_rectangle((right - cw - 28, 26, right, 64), radius=19,
@@ -659,6 +739,7 @@ def _render_editorial_cover(today, news, papers, title, summary, tag, is_paper):
     draw.line((left, 88, right, 88), fill=blend(base, accent, 0.38))
     _editorial_text(draw, left, 111, label, _font(17, True), accent)
 
+    # 标题主区域宽度为画布宽度减 215。副标题若可用则另排在底部。
     action, lines, title_font, detail, result = _editorial_parts(
         draw, title, summary, COVER_W - 215, is_paper
     )
@@ -681,6 +762,10 @@ def _render_editorial_cover(today, news, papers, title, summary, tag, is_paper):
     return output.getvalue()
 
 
+# 供 generate_wechat.py 调用的公开入口，参数和返回值与旧入口相同。
+# 先取第一条有标题的新闻；没有则取第一篇有标题的论文，优先中文。主题使用原内容。
+# 日期或无标题输入先报错；新版渲染遇到此处捕获的异常才回到旧 headline。
+# 如果旧 headline 也失败，错误会传给外层；外层另有 classic 回退，不在本文件处理。
 def generate_headline_cover(today: str, news: list[dict], papers: list[dict]) -> bytes:
     """Render the editorial layout, falling back to the previous headline cover."""
     news_lead = next((item for item in news if _text(item, "title")), None)
