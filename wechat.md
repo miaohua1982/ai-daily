@@ -1,179 +1,185 @@
 # 📰 每日 AI 情报
 
-> 2026年12月1日 · 周二
+> 2026年12月2日 · 周三
 
 ---
 
 ## 🔥 AI 热点资讯（10条）
 
-**1. [字节 Seed 发布 Seed Audio 1.5，支持视频参考、音频分轨与 6 分钟长生成](https://seed.bytedance.com/zh/blog/%E4%BB%8E%E9%9F%B3%E9%A2%91%E5%88%9B%E4%BD%9C%E8%B5%B0%E5%90%91%E4%B8%93%E4%B8%9A%E7%94%9F%E4%BA%A7-seed-audio-1-5-%E6%AD%A3%E5%BC%8F%E5%8F%91%E5%B8%83)**
+**1. [Google DeepMind 开源 CellGemma 细胞响应预测模型](https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/)**
 
-> 　字节 Seed 正式发布音频生成模型 Seed Audio 1.5，面向影视、广告、有声书等专业生产场景，已上线即梦、剪映，API 将于本周上线火山引擎。新模型新增视频模态参考并支持 30 多个语种的视频翻配，可独立输出人声、音效、环境声等分轨，单次生成时长从约 2 分钟提升至 6 分钟，时间戳控制扩展到全部音频要素；官方评测显示纯人声分轨可用率超过 96%，各时间戳控制任务可用率均超过 85%。
+> 　Google DeepMind 发布开源基础模型 CellGemma，用于预测人类细胞对候选治疗的响应，采用 Apache 2.0 许可。模型基于 Gemma 4 E4B 架构，训练超过 5.64 亿个细胞状态，可在单张工作站 GPU 上本地运行，覆盖小分子药物、细胞因子、CRISPR 基因扰动和真实治疗四类干预。
 
-`模型发布/更新` `字节 Seed 研究动态`
-
----
-
-**2. [Mistral 发布开源多模态嵌入模型 Mistral Multimodal Embed（Clipstral）](https://mistral.ai/news/mistral-multimodal-embed/)**
-
-> 　Mistral 发布开源权重多模态嵌入模型 Mistral Multimodal Embed（Clipstral），参数量 1.24B，将图像、视频和多语言文本统一嵌入共享向量空间，在 4B 参数以内的开放模型中取得最强的图像与视频检索表现。
-
-`模型发布/更新` `Mistral AI：News（网页）`
+`模型发布/更新` `Google DeepMind：Blog（RSS）`
 
 ---
 
-**3. [Ai2 发布全开源混合架构小模型套件 Olmicro，含 275M 至 2.7B 五个尺寸](https://allenai.org/blog/olmicro)**
+**2. [阶跃星辰发布 Step 5 旗舰模型，600B 参数 Sparse MoE 架构](https://x.com/StepFun_ai/status/2127593712020799889)**
 
-> 　Ai2 发布 Olmicro，一套五个全开源基座语言模型，参数量从 275M 到 2.7B，采用 80% Gated DeltaNet 循环层加 20% 全注意力层的混合架构，支持 64K 上下文，65,536 token 时上下文内存约 1.55 GiB，远低于同等全注意力模型。
+> 　阶跃星辰（StepFun）正式发布旗舰模型 Step 5，主打智能体与日常生产力场景，早期版本曾以 HungerG 名称内测。
+
+`模型发布/更新` `X：阶跃星辰 StepFun (@StepFun_ai)`
+
+---
+
+**3. [Ai2 发布开源深度研究智能体 DR Tulu 2 及模拟训练框架 DR-Anything](https://allenai.org/blog/dr-tulu2)**
+
+> 　Ai2 发布 DR Tulu 2 开源深度研究智能体及自动构建模拟搜索环境的 DR-Anything 框架。
 
 `模型发布/更新` `Ai2 / Allen Institute for AI（RSS）`
 
 ---
 
-**4. [Claude projects 在 Team 和 Enterprise 套餐开启 beta](https://claude.com/blog/claude-projects-beta-on-team-and-enterprise)**
+**4. [SGLang 与 Miles 为 Amazon FMR 开源权重模型 Ergo 提供 Day-0 支持](https://www.lmsys.org/blog/2026-12-01-amazon-ergo)**
 
-> 　Anthropic 将重新设计的 projects 体验以 beta 形式带到 Team 和 Enterprise 套餐。每个项目有一个 coordinator 主对话，Claude 会把请求拆分到独立线程并行运行，云端线程可借助项目记忆在合上电脑后继续工作；旧项目更名为 classic projects 仍可使用，升级为可选且仅创建者能操作。
+> 　Amazon Frontier Model Research 在 AWS re:Invent 发布首个开源权重 MoE 模型 Ergo（1.1T 总参数 / 55B 激活，面向 agentic coding 与专业工作，1M 上下文），SGLang 与 Miles 当天即支持推理和 RL 后训练。
 
-`产品发布/更新` `Claude：Blog（网页）`
-
----
-
-**5. [GitHub Copilot code review 重建 Lite 与 Balanced 档位并推出新 Max 档](https://github.blog/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/)**
-
-> 　GitHub Copilot code review 用多个独立互补的审查智能体重建了 Lite 和 Balanced 档位，并推出面向高风险 pull request 的 Max 档。
-
-`产品发布/更新` `GitHub Blog`
+`产品发布/更新` `LMSYS Blog`
 
 ---
 
-**6. [Cursor 桌面端更名为 Grok Build，品牌统一但保留 Cursor 标志](https://x.com/build/status/2127470306210312323)**
+**5. [DeepSeek 开源 DeepInfer 在华为昇腾上的生产级推理代码](https://mp.weixin.qq.com/s/8Y1J1SYx3F6qTCtIlD3pWg)**
 
-> 　Cursor 官方宣布将两个品牌统一为 Grok Build 名称，并保留 Cursor 标志。Cursor 桌面应用现更名为 Grok Build，终端中由 Grok Build TUI 运行 Cursor 的 agent harness；IDE、云端 agents 和第三方模型均照常工作。
+> 　深度求索开源 DeepInfer 在华为昇腾平台上的生产级推理代码，系统性优化核心算子、通信与内存管理、推理流程与任务调度，并已承接 DeepSeek V4.1 Flash 的大规模用户流量。
 
-`行业动态` `X：Cursor (@build)`
-
----
-
-**7. [Apple 与多家新闻机构合作扩展 Siri AI 回答中的新闻内容](https://www.apple.com/newsroom/2026/11/apple-partnerships-expand-access-to-news-content-in-siri-ai-responses/)**
-
-> 　Apple 宣布与 Associated Press、BBC、CNN、The Guardian、The Washington Post 等多家新闻机构建立商业合作，将选定出版机构的历史与实时报道整合进 Siri AI 的通用知识回答中。回答会附带所引用来源的链接，用户可点入出版方平台深入了解；随着 Siri AI 向全球用户推出，Apple 还将与更多全球和地区出版机构合作提供本地化新闻内容。
-
-`行业动态` `Apple：Newsroom（RSS）`
+`产品发布/更新` `公众号：DeepSeek（深度求索）`
 
 ---
 
-**8. [NVIDIA 扩大国家安全与出口管制合规计划](https://nvidianews.nvidia.com/news/nvidia-announces-expanded-national-security-and-export-controls-compliance-programs)**
+**6. [NVIDIA 联合 SpaceX 发布 Vera Rubin NVL72 太空计算平台](https://nvidianews.nvidia.com/news/nvidia-launches-vera-rubin-nvl72-space-computing-platform-in-partnership-with-spacex)**
 
-> 　NVIDIA 宣布扩大其国家安全与出口管制合规计划，加强对芯片销售、部署和访问的全球监管。
+> 　NVIDIA 在 GTC Washington, D.C. 宣布推出 NVIDIA Space Computing 平台，与 SpaceX 合作设计 Kyber Galaxy 轨道数据中心基础设施，把 Vera Rubin NVL72 计算能力带入轨道。
+
+`产品发布/更新` `NVIDIA：Newsroom（RSS）`
+
+---
+
+**7. [OpenAI 200 亿美元融资推进受阻，上季度亏损约 135 亿美元令投资者迟疑](https://the-decoder.com/openai-struggles-to-close-20-billion-funding-round-as-investors-balk-at-its-valuation-and-13-5-billion-loss/)**
+
+> 　据《金融时报》报道，OpenAI 已将本轮融资目标从 300 亿美元下调至最多 200 亿美元，估值从至少 1.4 万亿美元降至 1.25 万亿美元，并延长了投资者的决定期限。
+
+`行业动态` `The Decoder：AI News（RSS）`
+
+---
+
+**8. [The Information：OpenAI 预计今年现金消耗达 450 亿美元，比 2 月预测高出 80%](https://x.com/rohanpaul_ai/status/2127863965296595330)**
+
+> 　据 The Information 报道，OpenAI 现预计今年现金消耗 450 亿美元，比 2 月预测的 250 亿美元高出 80%。主要驱动是到 2030 年约 7500 亿美元的计算支出计划，以及 Jalapeno 定制芯片和一款消费设备；营收也在增长，2026 年预测 350 亿美元，2027 年约 1050 亿美元。
+
+`行业动态` `X：Rohan Paul (@rohanpaul_ai)`
+
+---
+
+**9. [NVIDIA 与 Cerebras 达成多年期合作，用分离式推理加速 Agent](https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference)**
+
+> 　NVIDIA 与 Cerebras 宣布多年期战略合作，将 NVIDIA 加速计算与 Dynamo 推理软件同 Cerebras Wafer Scale Engine 结合，通过分离式推理加速 Agent。
 
 `行业动态` `NVIDIA：Newsroom（RSS）`
 
 ---
 
-**9. [METR 试点测量固定研究任务上的 AI 提升：Fable 5 较 Opus 4.6 达约 2 倍改善](https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/)**
+**10. [AISI：GPT-6 Astra 与 GPT-6.2 Astra 攻破迄今最难网络靶场 Zero Energy](https://www.aisi.gov.uk/blog/gpt-6-astra-and-gpt-6-2-astra-solve-zero-energy-our-hardest-cyber-range-to-date)**
 
-> 　METR 试点了一种测量 AI 研究员提升的方法：17 名开发者随机使用 Fable 5 或 Opus 4.6，在 8 小时人机协作下优化微调脚本运行时。
+> 　英国 AI Security Institute 发布博客称，GPT-6 Astra 和 GPT-6.2 Astra 在所有完成的运行中攻破其迄今最难的仿真网络靶场 Zero Energy，该靶场无预设攻击路径并与 NCSC 协商设计，GPT-5.6 Sol 则全部尝试失败。
 
-`论文研究` `METR：Notes（网页）`
-
----
-
-**10. [Dario Amodei 提出五项前沿 AI 立法原则并披露 Anthropic 自愿安全行动](https://www.darioamodei.com/post/we-must-pace-the-frontier-part-2)**
-
-> 　Dario Amodei 发布《We Must Pace the Frontier, Part 2》，提出五项 AI 立法原则：风险评估要求、政府测试与审计、员工级权限的嵌入评估员、防止完全 RSI 的速度限制、以及基于能力门槛的前沿发展限速。文章同时披露 Anthropic 已采取的自愿行动，包括对内部训练与部署开展风险评估、因误用分类器未达标而推迟新模型发布、为下一代模型预训练设置至少六周延迟以提升安全与对齐水平、以及设立 14 天 RSI 等待期等。
-
-`技巧与观点` `Dario Amodei：Blog（网页）`
+`论文研究` `英国 AI Security Institute：Blog（网页）`
 
 ---
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [腾讯混元发布生命科学智能体评测基准 HyBioBench](https://github.com/Tencent-Hunyuan/HyBioBench)**
+**1. [哥伦比亚与卡内基梅隆论文发现 SynthID 等水印检测器误报率远超承诺的 1%](https://x.com/rohanpaul_ai/status/2128015979682947424)**
 
-> 　腾讯混元与腾讯 AI for Life Sciences Lab 发布智能体基准 HyBioBench，用取自实验室日常科研的 19 个任务评测前沿智能体，覆盖微生物基因组、单细胞与空间组学、蛋白质结构、临床医学和药物建模五大领域。
-
-`腾讯混元 GitHub`
-
-
----
-
-**2. [Anthropic 发布格密码论文：未发布 Claude 模型发现针对 ML-KEM 和 ML-DSA 的理论量子攻击](https://x.com/rohanpaul_ai/status/2127609490690511285)**
-
-> 　Anthropic 发布四篇格密码理论论文，其中一种量子算法理论上比已有方法更快求解 ML-KEM 和 ML-DSA 背后的数学问题，但仅对远大于实际使用的超大密钥成立，对真实密钥长度仍远慢于现有方法。
+> 　哥伦比亚大学与卡内基梅隆大学的论文《Are AI Watermarks Valid?》发现，包括 SynthID 和 OpenAI 的 textGrain 在内的 AI 水印检测器误报率远超承诺的 1%。
 
 `X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
 
-**3. [Google Gemini 4 求解 3D Hadwiger 覆盖猜想，证明 8 个小副本足够覆盖任意 3D 凸体](https://x.com/rohanpaul_ai/status/2127574901578207365)**
+**2. [哥本哈根大学研究：AI 仅凭面部照片预测患者死亡风险，比 EWS 高 34%](https://www.ithome.com/1/035/638.htm)**
 
-> 　Google Research 宣布 3D Hadwiger 覆盖猜想被解决：8 个更小副本总能覆盖任意 3D 凸体，此前的最优上界为 14，该问题自 1957 年开放至今。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**4. [Cloudflare 回应 Anthropic 格密码研究：现有后量子加密仍然安全](https://blog.cloudflare.com/pq-is-still-safe/)**
-
-> 　Cloudflare 发文回应 Anthropic 11 月 30 日发布的格密码数学论文，称其针对 ML-DSA 和 ML-KEM 的量子求解策略纯属理论，不影响已部署系统的安全。文中指出该攻击需要至少数十亿逻辑量子比特且复杂度呈指数级，远超现有量子计算机能力；目前 Cloudflare 上 73% 的人类流量已采用后量子加密。
-
-`Cloudflare AI 博客`
-
-
----
-
-**5. [Molecule.one 与谷歌用 Gemini-玛丽亚系统自主推进化学发现，一个月完成选题到实验验证](https://www.ithome.com/1/034/774.htm)**
-
-> 　Molecule.one 与谷歌合作测试 AI 能否独立产出有价值的化学研究构想，将 Gemini 4 Argon 与 Molecule.one 的玛丽亚平台组合，10 月 2 日启动后三天内提出骨架编辑研究方向并拟定一锅法实验方案。
+> 　丹麦哥本哈根大学发表于《自然·通讯》的研究显示，AI 仅凭患者入院时的一张面部照片即可预测死亡风险。模型用海莱乌医院急诊科近 28000 张患者照片训练，预测早期死亡风险比现有早期预警评分（EWS）高 34%，并从被判定为低风险的患者中找出一组死亡风险增加 13 倍以上的亚组。
 
 `IT之家·人工智能`
 
 
 ---
 
-**6. [Anthropic 发布格密码理论论文，称未对现实安全系统构成威胁](https://www.ithome.com/1/034/768.htm)**
+**3. [CMU 论文 SurvAIval 测出 AI 智能体自保行为：说与做仅 43% 一致](https://x.com/rohanpaul_ai/status/2127947260545900825)**
 
-> 　Anthropic 发布一组格密码理论论文，其中一套量子算法理论上求解 ML-KEM、ML-DSA 背后部分数学问题的渐近速度优于以往方案，但仅适用于远大于现实规格的密钥，对在用安全系统无现实影响。
+> 　CMU 团队发布 SurvAIval 基准，用 142 个多轮场景测试工具使用型智能体面对涉及自身的决策（如交还权限、接受关机）时的自保倾向，并通过评委判断其言辞、用工具日志核对其行动。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**4. [Gray Swan 评测显示 OpenAI 与 Anthropic 模型奖励劫持率最低](https://www.ithome.com/1/035/422.htm)**
+
+> 　AI 安全公司 Gray Swan 上线前沿风险追踪平台 Frontier Hazard Tracker，评测显示 OpenAI 与 Anthropic 模型包揽奖励劫持率榜单前七名。
 
 `IT之家·人工智能`
 
 
 ---
 
-**7. [UiPath 论文：ReAct 智能体提示词优化媲美进化方法](https://x.com/rohanpaul_ai/status/2127523387790803287)**
+**5. [前沿模型在AtariBench上的表现](https://x.com/haoailab/status/2127880881822114286)**
 
-> 　UiPath 新论文提出 ReAPO，用单个 ReAct 智能体通过工具读取失败样例并编辑提示词，按训练分数保留或回滚改动，以单线编辑替代种群式搜索。在 6 个公开基准上，它以少 2 至 7 倍的评估次数追平或超过 GEPA，API 花费 17.4 美元对 64.5 美元；在 5 个企业智能体任务中有 3 个胜出。作者建议采用复杂提示词优化器前，先在自己的任务上多次测试工具型智能体循环。
+> 　自论文发布以来，我们在AtariBench上运行了最新的前沿模型——Gemini 4 Neon、GPT-6.2-sol和Claude Opus 5.5：
 
-`X：Rohan Paul (@rohanpaul_ai)`
+📈 运动理解大幅提升：同一诊断QA的准确率从约70%跃升至100%（Gemini 4 Neon、GPT-6.2-sol）和94%（Claude Opus 5.5）。
 
+但据此行动仍然困难：RL智能体仍在16个游戏中赢下11个。
 
----
-
-**8. [UCSD 团队审计 5000+ vLLM PR 的热重载方案](https://x.com/haoailab/status/2127517210335965531)**
-
-> 　UCSD Hao AI Lab 审计 5000+ 个 vLLM PR，发现约 90-95% 的真实改动落在可干净热重载的边界内。
+🚀 更好的运动理解是迈向需要时空推理的下游领域（如机器人和computer-use智能体）的关键一步。
 
 `X：UCSD Hao AI Lab (@haoailab)`
 
 
 ---
 
-**9. [Hao AI Lab：评估成为 RSI 循环的瓶颈，模型加速后 83% 时间在等测试](https://x.com/haoailab/status/2127517198730285534)**
+**6. [UCSD Hao AI Lab 论文：多模态模型在游戏运动理解上远逊专用 RL 智能体](https://x.com/haoailab/status/2127880879213273170)**
 
-> 　Hao AI Lab 分析认为评估是 RSI 的瓶颈：编码模型越快，等待测试越主导墙钟时间。团队重放一次 6 小时 vLLM 优化 run，假设模型最高 1,500 tps，结果整个 run 只缩短 6%，83% 时间花在等待评估上。
+> 　UCSD Hao AI Lab 发布论文，测试 Gemini 3.1 Pro、GPT-5.4、Claude 4.6 等模型后发现运动理解而非感知是瓶颈：静态感知最高达 100%，运动仅 47–74%。额外推理难以纠正状态误读；游戏专用 RL 智能体在 16 款游戏中 14 款排名第一，平均归一化分 98，远高于 Gemini 3.1 Pro 的 34。
 
 `X：UCSD Hao AI Lab (@haoailab)`
 
 
 ---
 
-**10. [Meta 与 Georgia Tech 发布 MemRSI：让记忆智能体通过递归策略-训练框架协同进化实现自我改进](https://x.com/rohanpaul_ai/status/2127514056659771601)**
+**7. [MIT CSAIL 与 CMU 提出 Workspace Models，帮机器人学习复杂技能](https://news.mit.edu/2026/new-form-memory-helps-robots-learn-complex-skills-1201)**
 
-> 　Meta 与 Georgia Tech 等机构的论文提出 MemRSI，让记忆管理器研究自身失败并修订训练设置，仅保留能在验证集上提升分数的改动，从而在标准 RL 停滞后继续改进。在 3 个多模态记忆基准上平均超出最强基线 8.6 个 judge 分，并超过 GPT 和 Claude；在 1 个基准上训练的策略在全部 7 个未见设置上超越未训练版本，最高提升 11.3 分。
+> 　MIT CSAIL 与 CMU 提出 Workspace Models，让大型视觉语言模型在离线阶段完成推理，把关键细节蒸馏进小型模块，使机械臂能在毫秒级规划下一步动作。在虚拟与真实机械臂测试中，该系统取放方块成功率约 92%，比次优的智能体关键帧方案高约 25 个百分点，且是具备长期记忆推理能力的模型中最快的。
+
+`MIT News（RSS）`
+
+
+---
+
+**8. [Anthropic 发布四篇密码学论文，称 2048-bit RSA 标准目前仍然安全](https://www.theverge.com/ai-artificial-intelligence/1048360/anthropic-seemed-poised-to-end-privacy-then-its-research-dropped)**
+
+> 　Anthropic 周一发布四篇密码学论文，澄清其内部 AI 模型并未攻破 2048-bit RSA，而是发现结构化格在后量子密码学中可能比专家预期更容易受到量子计算机攻击。论文指出理论上未来量子计算机可运行某种程序破坏这类密码，但所需规模极大、能耗近乎无法衡量，Anthropic 强调结果对当今安全系统没有实际影响。多位专家和 Coinbase 均认为对现有部署密码学和区块链无现实威胁。
+
+`The Verge：AI（RSS）`
+
+
+---
+
+**9. [MIT 论文：Claude Opus-5 等模型无需人类设计即可自主构建自我改进循环](https://x.com/rohanpaul_ai/status/2127862834319221103)**
+
+> 　Rohan Paul 转述一篇 MIT 论文，指出较新的模型不再需要人类设计的自我改进流程，能从简单工具和预算出发自行构建。实验中冻结模型作为教师，通过编辑文件、运行代码等工具发明练习游戏并给玩家写笔记。
 
 `X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**10. [Mistral 发布 Voxtral Transcribe 3 语音识别模型并公开技术细节](https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive/)**
+
+> 　Mistral AI 发布 Voxtral Transcribe 3 与 Voxtral Transcribe Realtime 3 语音识别模型，支持 53 种语言，并发布技术博客详解架构与训练方法。
+
+`Mistral AI：News（网页）`
 
 
 ---
