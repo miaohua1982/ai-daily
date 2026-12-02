@@ -61,18 +61,16 @@ RULES = {
 # 提前编译所有关键词正则，给每次分类复用；匹配时忽略英文大小写。
 COMPILED={k:[(re.compile(p,re.I),w) for p,w in rs] for k,rs in RULES.items()}
 
-# 根据标题、摘要和来源类别给大类评分。标题命中是主信号，摘要仅辅助且只看开头 430 字。
+# 只根据标题和摘要给大类评分，不读取上游 category。标题命中是主信号，摘要仅辅助且只看开头 430 字。
 # 每条正则的命中次数和摘要贡献都有上限，避免一个词反复出现就压过真正的标题。
 # 按 priority 解同分；最高分仍不足阈值时返回 other，不强行给封面贴标签。
-def _family(title, summary='', tag=''):
+def _family(title, summary=''):
  scores={}
  for key,rs in COMPILED.items():
   # Cap topic evidence from summaries so a broad mention does not outrank the title.
   t=sum(min(3,len(list(p.finditer(title))))*w for p,w in rs)
   s=sum(min(2,len(list(p.finditer(summary[:430]))))*w for p,w in rs)
   scores[key]=3*t+min(6,s)*0.7
- if tag=='模型发布/更新': scores['models']+=5
- if tag=='行业动态': scores['business']+=1.5
  # More specific concepts take precedence on equal evidence (e.g. humanoid agent).
  priority=['robotics','science','multimodal','coding','trust','infra','agents','models','business']
  best=max(priority,key=lambda k:scores[k])
@@ -92,8 +90,8 @@ SPLIT = {
 # 先调用 _family，再用标题中的强信号修正大类，例如安全漏洞优先归安全类。
 # 然后按 SPLIT 细分：例如模型族分发布／架构，语音视频族分视觉／语音。
 # 返回的是 PALETTES 的键；后续用原始标题定主题，模型改写不影响配色和插图。
-def _topic(title, summary, tag):
-    t=_family(title, summary, tag)
+def _topic(title, summary):
+    t=_family(title, summary)
     # Risk and domain signals in the headline override broad tool/model names.
     if re.search(r'漏洞|窃取.{0,10}凭据|恶意软件|供应链风险|起诉.{0,16}轻生',title,re.I):
      t='trust'
@@ -463,10 +461,7 @@ def _generate_previous_headline_cover(today: str, news: list[dict], papers: list
     else:
         title = _text(lead, "title")
         summary = _text(lead, "summary", "description")
-    tag = {"ai-models": "模型发布/更新", "industry": "行业动态"}.get(
-        _text(lead, "category"), _text(lead, "category")
-    )
-    key = _topic(title, summary, tag)
+    key = _topic(title, summary)
     bg, accent, label, motif = PALETTES[key]
     if is_paper:
         label = f"论文精选 · {label}" if key != "other" else "论文精选"
@@ -700,9 +695,9 @@ def _editorial_cells(draw, base, accent):
 # 新版画布合成入口：主题与背景 → 顶部品牌、日期、计数 → 栏目 → 标题和副标题。
 # 计数是本期传入的整个新闻／论文列表长度，不是参与封面选题的条数。
 # 返回 RGB PNG 字节，尺寸来自 COVER_W 和 COVER_H 常量，不写文件、不推送。
-def _render_editorial_cover(today, news, papers, title, summary, tag, is_paper):
+def _render_editorial_cover(today, news, papers, title, summary, is_paper):
     day = date.fromisoformat(today)
-    key = _topic(title, summary, tag)
+    key = _topic(title, summary)
     base, accent, label, motif = PALETTES[key]
     if is_paper:
         label = f"论文精选 · {label}" if key != "other" else "论文精选"
@@ -781,10 +776,8 @@ def generate_headline_cover(today: str, news: list[dict], papers: list[dict]) ->
     else:
         title = _text(lead, "title")
         summary = _text(lead, "summary", "description")
-    category = _text(lead, "category")
-    tag = {"ai-models": "模型发布/更新", "industry": "行业动态"}.get(category, category)
     try:
-        return _render_editorial_cover(today, news, papers, title, summary, tag, is_paper)
+        return _render_editorial_cover(today, news, papers, title, summary, is_paper)
     except (OSError, ValueError, TypeError, RuntimeError, OverflowError) as exc:
         print(f"[WARN] Editorial cover failed ({type(exc).__name__}); using previous headline cover",
               file=sys.stderr, flush=True)

@@ -48,7 +48,7 @@ def assert_png(content):
 
 @pytest.mark.parametrize('theme,title', THEMES)
 def test_all_themes_classify_and_render(theme, title):
-    assert h._topic(title, '', '') == theme
+    assert h._topic(title, '') == theme
     content = h.generate_headline_cover('2026-11-30', [{'title':title}], [])
     assert_png(content)
     with Image.open(io.BytesIO(content)) as image:
@@ -63,17 +63,26 @@ def test_theme_registry_and_motifs_are_complete():
     assert len({palette[3] for palette in h.PALETTES.values()}) == 17
 
 
-@pytest.mark.parametrize('title,summary,tag,expected', [
-    ('机器人发现供应链风险漏洞', '', '', 'security'),
-    ('基准评测语音安全', '', '', 'security'),
-    ('临床医疗药物研发中的语音', '', '', 'health'),
-    ('工具资讯', '', '模型发布/更新', 'models_arch'),
-    ('公司动态', '', '行业动态', 'industry'),
-    ('机器人控制', '融资' * 500, '', 'robotics'),
-    ('今日简报', ' ' * 431 + '语音模型', '', 'other'),
+@pytest.mark.parametrize('title,summary,expected', [
+    ('机器人发现供应链风险漏洞', '', 'security'),
+    ('基准评测语音安全', '', 'security'),
+    ('临床医疗药物研发中的语音', '', 'health'),
+    ('工具资讯', '', 'other'),
+    ('公司动态', '', 'other'),
+    ('机器人控制', '融资' * 500, 'robotics'),
+    ('今日简报', ' ' * 431 + '语音模型', 'other'),
 ])
-def test_specific_signals_summary_caps_and_category_tags(title, summary, tag, expected):
-    assert h._topic(title, summary, tag) == expected
+def test_specific_signals_and_summary_caps(title, summary, expected):
+    assert h._topic(title, summary) == expected
+
+
+@pytest.mark.parametrize('renderer', [h.generate_headline_cover, h._generate_previous_headline_cover])
+@pytest.mark.parametrize('title', ['工具资讯', '公司动态', '机械臂具身智能'])
+def test_cover_does_not_use_source_category(renderer, title):
+    args = ('2026-12-02', [{'title': title}], [])
+    original = renderer(*args)
+    for category in ('ai-models', '模型发布/更新', 'industry', '行业动态', '产品发布/更新', '论文研究'):
+        assert renderer('2026-12-02', [{'title': title, 'category': category}], []) == original
 
 
 def test_text_normalization():
@@ -270,15 +279,15 @@ def test_color_blending_endpoints():
 
 
 @pytest.mark.parametrize('paper', [False, True])
-def test_summary_language_and_category_normalization(monkeypatch, paper):
+def test_summary_language_and_description_fallback(monkeypatch, paper):
     classify = Mock(return_value='other')
     monkeypatch.setattr(h, '_topic', classify)
     if paper:
         h.generate_headline_cover('2026-11-30', [], [{'title':'English', 'title_zh':'中文标题', 'summary':'English summary', 'summary_zh':'中文摘要'}])
-        classify.assert_called_once_with('中文标题', '中文摘要', '')
+        classify.assert_called_once_with('中文标题', '中文摘要')
     else:
         h.generate_headline_cover('2026-11-30', [{'title':'模型标题', 'description':'备用摘要', 'category':'ai-models'}], [])
-        classify.assert_called_once_with('模型标题', '备用摘要', '模型发布/更新')
+        classify.assert_called_once_with('模型标题', '备用摘要')
 
 
 def test_editorial_cellgemma_uses_full_product_name_and_source_purpose(drawing_spy, monkeypatch):
@@ -291,7 +300,7 @@ def test_editorial_cellgemma_uses_full_product_name_and_source_purpose(drawing_s
     rewrite = Mock(side_effect=AssertionError('known product should not call the model'))
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     assert_png(h.generate_headline_cover('2026-12-02', [lead], [{}] * 3))
-    assert drawing_spy == ['AI DAILY', '12 月 2 日', '1 条热点 · 3 篇论文', '模型发布',
+    assert drawing_spy == ['AI DAILY', '12 月 2 日', '1 条热点 · 3 篇论文', '今日头条',
                            'Google DeepMind 开源', 'CellGemma', '预测人类细胞对候选治疗的响应']
     assert lead == before
     rewrite.assert_not_called()
