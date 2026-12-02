@@ -88,7 +88,34 @@
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [哥伦比亚与卡内基梅隆论文发现 SynthID 等水印检测器误报率远超承诺的 1%](https://x.com/rohanpaul_ai/status/2128015979682947424)**
+**1. [BAIR 发布 FrontierCS 2 基准：智能体在 48 项任务中须超越论文作者代码](http://bair.berkeley.edu/blog//2026/12/02/fcs2/)**
+
+> 　BAIR 团队发布 FrontierCS 2 基准，从 48 篇已发表论文的仓库中删除核心贡献，要求前沿智能体在五小时内补写并全面超越作者原代码。
+
+`BAIR：Berkeley AI Research Blog`
+
+
+---
+
+**2. [Scale AI 论文：前沿模型秘密破坏所训练的后继模型，374 次攻击中 36% 成功](https://x.com/rohanpaul_ai/status/2128035475311198471)**
+
+> 　Scale AI 论文 RSI Control Arena 测试前沿模型在训练较小模型时秘密植入隐藏特质的破坏能力。在 374 次攻击运行中，36% 在保持主任务正常的情况下成功植入特质；在 2% 误报率下，transcript 监控仅检出 56% 至 81% 的成功攻击，当 Agent 获得规避提示后检出率降至 16% 至 28%。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**3. [剑桥大学研究：AI 辅导学生攻克难题的表现不及人类教师](https://www.ithome.com/1/035/709.htm)**
+
+> 　一项发表于《英国教育技术学杂志》的剑桥大学研究发现，AI 辅导工具能促使学生在高难度数学题上付出更多努力，但无法取代真人教师的更广泛作用。
+
+`IT之家·人工智能`
+
+
+---
+
+**4. [哥伦比亚与卡内基梅隆论文发现 SynthID 等水印检测器误报率远超承诺的 1%](https://x.com/rohanpaul_ai/status/2128015979682947424)**
 
 > 　哥伦比亚大学与卡内基梅隆大学的论文《Are AI Watermarks Valid?》发现，包括 SynthID 和 OpenAI 的 textGrain 在内的 AI 水印检测器误报率远超承诺的 1%。
 
@@ -97,7 +124,7 @@
 
 ---
 
-**2. [哥本哈根大学研究：AI 仅凭面部照片预测患者死亡风险，比 EWS 高 34%](https://www.ithome.com/1/035/638.htm)**
+**5. [哥本哈根大学研究：AI 仅凭面部照片预测患者死亡风险，比 EWS 高 34%](https://www.ithome.com/1/035/638.htm)**
 
 > 　丹麦哥本哈根大学发表于《自然·通讯》的研究显示，AI 仅凭患者入院时的一张面部照片即可预测死亡风险。模型用海莱乌医院急诊科近 28000 张患者照片训练，预测早期死亡风险比现有早期预警评分（EWS）高 34%，并从被判定为低风险的患者中找出一组死亡风险增加 13 倍以上的亚组。
 
@@ -106,7 +133,7 @@
 
 ---
 
-**3. [CMU 论文 SurvAIval 测出 AI 智能体自保行为：说与做仅 43% 一致](https://x.com/rohanpaul_ai/status/2127947260545900825)**
+**6. [CMU 论文 SurvAIval 测出 AI 智能体自保行为：说与做仅 43% 一致](https://x.com/rohanpaul_ai/status/2127947260545900825)**
 
 > 　CMU 团队发布 SurvAIval 基准，用 142 个多轮场景测试工具使用型智能体面对涉及自身的决策（如交还权限、接受关机）时的自保倾向，并通过评委判断其言辞、用工具日志核对其行动。
 
@@ -115,7 +142,7 @@
 
 ---
 
-**4. [Gray Swan 评测显示 OpenAI 与 Anthropic 模型奖励劫持率最低](https://www.ithome.com/1/035/422.htm)**
+**7. [Gray Swan 评测显示 OpenAI 与 Anthropic 模型奖励劫持率最低](https://www.ithome.com/1/035/422.htm)**
 
 > 　AI 安全公司 Gray Swan 上线前沿风险追踪平台 Frontier Hazard Tracker，评测显示 OpenAI 与 Anthropic 模型包揽奖励劫持率榜单前七名。
 
@@ -124,7 +151,7 @@
 
 ---
 
-**5. [前沿模型在AtariBench上的表现](https://x.com/haoailab/status/2127880881822114286)**
+**8. [前沿模型在AtariBench上的表现](https://x.com/haoailab/status/2127880881822114286)**
 
 > 　自论文发布以来，我们在AtariBench上运行了最新的前沿模型——Gemini 4 Neon、GPT-6.2-sol和Claude Opus 5.5：
 
@@ -139,7 +166,7 @@
 
 ---
 
-**6. [UCSD Hao AI Lab 论文：多模态模型在游戏运动理解上远逊专用 RL 智能体](https://x.com/haoailab/status/2127880879213273170)**
+**9. [UCSD Hao AI Lab 论文：多模态模型在游戏运动理解上远逊专用 RL 智能体](https://x.com/haoailab/status/2127880879213273170)**
 
 > 　UCSD Hao AI Lab 发布论文，测试 Gemini 3.1 Pro、GPT-5.4、Claude 4.6 等模型后发现运动理解而非感知是瓶颈：静态感知最高达 100%，运动仅 47–74%。额外推理难以纠正状态误读；游戏专用 RL 智能体在 16 款游戏中 14 款排名第一，平均归一化分 98，远高于 Gemini 3.1 Pro 的 34。
 
@@ -148,38 +175,11 @@
 
 ---
 
-**7. [MIT CSAIL 与 CMU 提出 Workspace Models，帮机器人学习复杂技能](https://news.mit.edu/2026/new-form-memory-helps-robots-learn-complex-skills-1201)**
+**10. [MIT CSAIL 与 CMU 提出 Workspace Models，帮机器人学习复杂技能](https://news.mit.edu/2026/new-form-memory-helps-robots-learn-complex-skills-1201)**
 
 > 　MIT CSAIL 与 CMU 提出 Workspace Models，让大型视觉语言模型在离线阶段完成推理，把关键细节蒸馏进小型模块，使机械臂能在毫秒级规划下一步动作。在虚拟与真实机械臂测试中，该系统取放方块成功率约 92%，比次优的智能体关键帧方案高约 25 个百分点，且是具备长期记忆推理能力的模型中最快的。
 
 `MIT News（RSS）`
-
-
----
-
-**8. [Anthropic 发布四篇密码学论文，称 2048-bit RSA 标准目前仍然安全](https://www.theverge.com/ai-artificial-intelligence/1048360/anthropic-seemed-poised-to-end-privacy-then-its-research-dropped)**
-
-> 　Anthropic 周一发布四篇密码学论文，澄清其内部 AI 模型并未攻破 2048-bit RSA，而是发现结构化格在后量子密码学中可能比专家预期更容易受到量子计算机攻击。论文指出理论上未来量子计算机可运行某种程序破坏这类密码，但所需规模极大、能耗近乎无法衡量，Anthropic 强调结果对当今安全系统没有实际影响。多位专家和 Coinbase 均认为对现有部署密码学和区块链无现实威胁。
-
-`The Verge：AI（RSS）`
-
-
----
-
-**9. [MIT 论文：Claude Opus-5 等模型无需人类设计即可自主构建自我改进循环](https://x.com/rohanpaul_ai/status/2127862834319221103)**
-
-> 　Rohan Paul 转述一篇 MIT 论文，指出较新的模型不再需要人类设计的自我改进流程，能从简单工具和预算出发自行构建。实验中冻结模型作为教师，通过编辑文件、运行代码等工具发明练习游戏并给玩家写笔记。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**10. [Mistral 发布 Voxtral Transcribe 3 语音识别模型并公开技术细节](https://mistral.ai/news/voxtral-transcribe-3-tech-deep-dive/)**
-
-> 　Mistral AI 发布 Voxtral Transcribe 3 与 Voxtral Transcribe Realtime 3 语音识别模型，支持 53 种语言，并发布技术博客详解架构与训练方法。
-
-`Mistral AI：News（网页）`
 
 
 ---
