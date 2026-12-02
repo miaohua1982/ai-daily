@@ -64,17 +64,26 @@ COMPILED={k:[(re.compile(p,re.I),w) for p,w in rs] for k,rs in RULES.items()}
 # 只根据标题和摘要给大类评分，不读取上游 category。标题命中是主信号，摘要仅辅助且只看开头 430 字。
 # 每条正则的命中次数和摘要贡献都有上限，避免一个词反复出现就压过真正的标题。
 # 按 priority 解同分；最高分仍不足阈值时返回 other，不强行给封面贴标签。
+# 例：标题只命中一次权重 3 的「机械臂」，此类标题分就是 3 × 3 = 9，
+# 即使原始新闻的 category 写成「行业动态」，也不会加到商业类或改写任何类别。
+# 这里只返回大类键（例如 robotics），最终栏目名在 _topic() 和 PALETTES 中确定。
 def _family(title, summary=''):
- scores={}
- for key,rs in COMPILED.items():
-  # Cap topic evidence from summaries so a broad mention does not outrank the title.
-  t=sum(min(3,len(list(p.finditer(title))))*w for p,w in rs)
-  s=sum(min(2,len(list(p.finditer(summary[:430]))))*w for p,w in rs)
-  scores[key]=3*t+min(6,s)*0.7
- # More specific concepts take precedence on equal evidence (e.g. humanoid agent).
- priority=['robotics','science','multimodal','coding','trust','infra','agents','models','business']
- best=max(priority,key=lambda k:scores[k])
- return best if scores[best]>=4 else 'other'
+    scores={}
+    # 逐个大类独立计算：某个词同时命中不同大类时，每类各自累计，最后再比较。
+    for key,rs in COMPILED.items():
+        # Cap topic evidence from summaries so a broad mention does not outrank the title.
+        # t 是每条正则的「标题命中次数 × 权重」之和；每条正则最多记 3 次。
+        t=sum(min(3,len(list(p.finditer(title))))*w for p,w in rs)
+        # s 同理，但每条正则最多记 2 次，且只看摘要前 430 个字符。
+        s=sum(min(2,len(list(p.finditer(summary[:430]))))*w for p,w in rs)
+        # 最终分 = 标题原始分 × 3 + min(6, 摘要原始分) × 0.7。
+        # 例如标题原始分 1、摘要原始分 2，合计 4.4；摘要项最多贡献 4.2 分。
+        scores[key]=3*t+min(6,s)*0.7
+    # More specific concepts take precedence on equal evidence (e.g. humanoid agent).
+    priority=['robotics','science','multimodal','coding','trust','infra','agents','models','business']
+    # max 遇到同分时保留 priority 中靠前的一类；4 分门槛只对最高分检查。
+    best=max(priority,key=lambda k:scores[k])
+    return best if scores[best]>=4 else 'other'
 
 # 第二层分类映射：大类 → (默认主题, 细分主题, 判定是否走细分的正则)。
 SPLIT = {
@@ -90,6 +99,9 @@ SPLIT = {
 # 先调用 _family，再用标题中的强信号修正大类，例如安全漏洞优先归安全类。
 # 然后按 SPLIT 细分：例如模型族分发布／架构，语音视频族分视觉／语音。
 # 返回的是 PALETTES 的键；后续用原始标题定主题，模型改写不影响配色和插图。
+# 例：_family() 判为 multimodal，标题有「音频」时选 voice，否则通常选 vision。
+# 不在 SPLIT 的大类直接返回；例如 robotics 自己就是可用的最终主题。
+# 这里的强信号和细分判断都只读原标题，与外部接口的 category 无关。
 def _topic(title, summary):
     t=_family(title, summary)
     # Risk and domain signals in the headline override broad tool/model names.
@@ -97,6 +109,8 @@ def _topic(title, summary):
      t='trust'
     if re.search(r'语音|全双工|Sage-Interaction',title,re.I) and t not in {'trust','science'}:
      t='multimodal'
+    # 只有部分大类需要细分。正则 rule 只匹配标题，不回头用摘要决定细分。
+    # 模型类没有发布动作时归「架构与训练」；融资、财报等商业事件优先保留「产业与商业」。
     if t in SPLIT:
      a,b,rule=SPLIT[t]
      # Industry reporting should remain industry even if it discusses an app.
@@ -592,6 +606,8 @@ def _editorial_wrap(draw, title, width, sizes):
 def _editorial_parts(draw, title, summary, width, is_paper):
     sizes = (64, 58, 52, 46, 40, 35)
     # Trailing ellipses in the feed are not a complete source title.
+    # 第 1 路：新闻试拆动作与产品名，分别量宽；论文不尝试套这个发布句式。
+    # 例如「Google DeepMind 开源 CellGemma …」会把动作和 CellGemma 分开排。
     match = _EDITORIAL_RELEASE.match(title) if not is_paper else None
     if match:
         action, name = match.group("action").strip(), match.group("name").strip()
@@ -614,6 +630,7 @@ def _editorial_parts(draw, title, summary, width, is_paper):
                     return (action, action_font), (name,), name_font, (value, detail_font), "original"
             return (action, action_font), (name,), name_font, None, "original"
 
+    # 第 2 路：不适合拆产品名时，尝试保留完整原题，优先用大字号，必要时换行。
     fitted = _editorial_wrap(draw, title, width, sizes)
     if fitted:
         lines, font = fitted
@@ -621,6 +638,8 @@ def _editorial_parts(draw, title, summary, width, is_paper):
 
     # A colon often separates a self-contained headline or named method from
     # its detail. Prefer that full phrase over a model call when it fits.
+    # 第 3 路：完整原题放不下，试取首个带明确动作的子句，或冒号前的题名。
+    # 这是挑一个完整语义片段，不是按字符数硬截一段。
     clauses = [s.strip() for s in _EDITORIAL_CLAUSE.split(title) if s.strip()]
     core = clauses[0] if len(clauses) > 1 else ""
     if core and (re.search(_EDITORIAL_ACTION, core) or re.search(r"[：:]", title)):
@@ -630,6 +649,7 @@ def _editorial_parts(draw, title, summary, width, is_paper):
             return None, lines, font, None, "source_shortened"
 
     print("[INFO] Daily cover rewrite: original_overflow", flush=True)
+    # 第 4 路：到这里才调用一次 DeepSeek；请求或校验失败继续走本地兜底。
     try:
         response = _rewrite_cover_title(title, summary)
         candidate = _valid_rewrite(response) if response is not None else None
@@ -639,6 +659,7 @@ def _editorial_parts(draw, title, summary, width, is_paper):
     if candidate:
         # Keep the source as the authority for numeric claims, and check the
         # actual ink width rather than hard-rejecting the prompt budget.
+        # 这里仅防止出现原文没有的数字，不是完整的事实核验，也没有核对数字和单位是否搭配正确。
         digits = r"\d+(?:[.,]\d+)*"
         if set(re.findall(digits, " ".join(candidate))) <= set(re.findall(digits, title + " " + summary)):
             for size in (*sizes, 32):
@@ -654,6 +675,8 @@ def _editorial_parts(draw, title, summary, width, is_paper):
     # Recover an intact source phrase, never a sliced fragment. When neither
     # field offers one at a readable size, use a neutral label rather than
     # attributing an unsupported claim to the lead story.
+    # 第 5 路：模型没给出可用结果，依次试原题、首个子句、摘要首句，允许更小字号。
+    # 如果都排不下，用中性栏目名；此时仍留在新版，不加省略号，也不退回旧版绘图。
     sentence = re.split(r"[。！？；]|(?<=[.!?])\s+", summary, maxsplit=1)[0].strip()
     for value in (title, core, sentence):
         fitted = _editorial_wrap(draw, value, width, (35, 32, 29, 26))
@@ -745,6 +768,7 @@ def _render_editorial_cover(today, news, papers, title, summary, is_paper):
         y = 171 if len(lines) == 1 else 153
     for i, line in enumerate(lines):
         y = _editorial_text(draw, left, y, line, title_font, accent if i == 0 else white) + 12
+    # 副标题是可选元素：先保证主题与主标题，主标题绘制后空间不够就不画副标题。
     if detail and y <= 310:
         y = max(y + 5, 306)
         draw.line((left, y + 9, left + 21, y + 9), fill=accent)
@@ -763,6 +787,8 @@ def _render_editorial_cover(today, news, papers, title, summary, is_paper):
 # 如果旧 headline 也失败，错误会传给外层；外层另有 classic 回退，不在本文件处理。
 def generate_headline_cover(today: str, news: list[dict], papers: list[dict]) -> bytes:
     """Render the editorial layout, falling back to the previous headline cover."""
+    # 按传入列表顺序跳过空标题，不在绘图阶段重新排序。
+    # 输入校验在 try 外：日期不合法或没有可用标题，不靠旧版渲染掩盖。
     news_lead = next((item for item in news if _text(item, "title")), None)
     paper_lead = next((item for item in papers if _text(item, "title_zh", "title")), None)
     lead = news_lead or paper_lead
