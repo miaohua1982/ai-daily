@@ -65,27 +65,38 @@ COMPILED={k:[(re.compile(p,re.I),w) for p,w in rs] for k,rs in RULES.items()}
 
 # 只根据标题和摘要给大类评分，不读取上游 category。标题命中是主信号，摘要仅辅助且只看开头 430 字。
 # 每条正则的命中次数和摘要贡献都有上限，避免一个词反复出现就压过真正的标题。
-# 按 priority 解同分；最高分仍不足阈值时返回 other，不强行给封面贴标签。
+# 按 tie_break_order 解同分；最高分仍不足阈值时返回 other，不强行给封面贴标签。
 # 例：标题只命中一次权重 3 的「机械臂」，此类标题分就是 3 × 3 = 9，
 # 即使原始新闻的 category 写成「行业动态」，也不会加到商业类或改写任何类别。
 # 这里只返回大类键（例如 robotics），最终栏目名在 _topic() 和 PALETTES 中确定。
 def _family(title, summary=''):
-    scores={}
+    scores_by_family = {}
     # 逐个大类独立计算：某个词同时命中不同大类时，每类各自累计，最后再比较。
-    for key,rs in COMPILED.items():
+    for family_key, weighted_patterns in COMPILED.items():
         # Cap topic evidence from summaries so a broad mention does not outrank the title.
-        # t 是每条正则的「标题命中次数 × 权重」之和；每条正则最多记 3 次。
-        t=sum(min(3,len(list(p.finditer(title))))*w for p,w in rs)
-        # s 同理，但每条正则最多记 2 次，且只看摘要前 430 个字符。
-        s=sum(min(2,len(list(p.finditer(summary[:430]))))*w for p,w in rs)
+        # 标题原始分是每条正则的「标题命中次数 × 权重」之和；每条正则最多记 3 次。
+        title_match_score = sum(
+            min(3, len(list(pattern.finditer(title)))) * weight
+            for pattern, weight in weighted_patterns
+        )
+        # 摘要原始分同理，但每条正则最多记 2 次，且只看摘要前 430 个字符。
+        summary_match_score = sum(
+            min(2, len(list(pattern.finditer(summary[:430])))) * weight
+            for pattern, weight in weighted_patterns
+        )
         # 最终分 = 标题原始分 × 3 + min(6, 摘要原始分) × 0.7。
         # 例如标题原始分 1、摘要原始分 2，合计 4.4；摘要项最多贡献 4.2 分。
-        scores[key]=3*t+min(6,s)*0.7
+        scores_by_family[family_key] = 3 * title_match_score + min(6, summary_match_score) * 0.7
     # More specific concepts take precedence on equal evidence (e.g. humanoid agent).
-    priority=['robotics','science','multimodal','coding','trust','infra','agents','models','business']
-    # max 遇到同分时保留 priority 中靠前的一类；4 分门槛只对最高分检查。
-    best=max(priority,key=lambda k:scores[k])
-    return best if scores[best]>=4 else 'other'
+    tie_break_order = [
+        'robotics', 'science', 'multimodal', 'coding', 'trust',
+        'infra', 'agents', 'models', 'business',
+    ]
+    # max 遇到同分时保留 tie_break_order 中靠前的一类；4 分门槛只对最高分检查。
+    best_family = max(
+        tie_break_order, key=lambda candidate_family: scores_by_family[candidate_family]
+    )
+    return best_family if scores_by_family[best_family] >= 4 else 'other'
 
 # 第二层分类映射：大类 → (默认主题, 细分主题, 判定是否走细分的正则)。
 SPLIT = {
@@ -105,24 +116,24 @@ SPLIT = {
 # 不在 SPLIT 的大类直接返回；例如 robotics 自己就是可用的最终主题。
 # 这里的强信号和细分判断都只读原标题，与外部接口的 category 无关。
 def _topic(title, summary):
-    t=_family(title, summary)
+    selected_theme = _family(title, summary)
     # Risk and domain signals in the headline override broad tool/model names.
-    if re.search(r'漏洞|窃取.{0,10}凭据|恶意软件|供应链风险|起诉.{0,16}轻生',title,re.I):
-        t='trust'
-    if re.search(r'语音|全双工|Sage-Interaction',title,re.I) and t not in {'trust','science'}:
-        t='multimodal'
-    # 只有部分大类需要细分。正则 rule 只匹配标题，不回头用摘要决定细分。
+    if re.search(r'漏洞|窃取.{0,10}凭据|恶意软件|供应链风险|起诉.{0,16}轻生', title, re.I):
+        selected_theme = 'trust'
+    if re.search(r'语音|全双工|Sage-Interaction', title, re.I) and selected_theme not in {'trust', 'science'}:
+        selected_theme = 'multimodal'
+    # 只有部分大类需要细分。细分正则 specific_topic_pattern 只匹配标题，不回头用摘要决定细分。
     # 模型类没有发布动作时归「架构与训练」；融资、财报等商业事件优先保留「产业与商业」。
-    if t in SPLIT:
-        a,b,rule=SPLIT[t]
+    if selected_theme in SPLIT:
+        default_topic, specific_topic, specific_topic_pattern = SPLIT[selected_theme]
         # Industry reporting should remain industry even if it discusses an app.
-        if t=='models' and not re.search(r'发布|推出|开放|开源|上线|更新|权重可用',title,re.I):
-            t=b
-        elif t=='business' and re.search(r'收购|融资|财报|营收|监管|裁员|董事会|上市|IPO|市值|起诉|劳动市场|耗电',title,re.I):
-            t=a
+        if selected_theme == 'models' and not re.search(r'发布|推出|开放|开源|上线|更新|权重可用', title, re.I):
+            selected_theme = specific_topic
+        elif selected_theme == 'business' and re.search(r'收购|融资|财报|营收|监管|裁员|董事会|上市|IPO|市值|起诉|劳动市场|耗电', title, re.I):
+            selected_theme = default_topic
         else:
-            t=b if re.search(rule,title,re.I) else a
-    return t
+            selected_theme = specific_topic if re.search(specific_topic_pattern, title, re.I) else default_topic
+    return selected_theme
 
 
 # 给定像素字号和粗体开关返回 Pillow 字体。Noto CJK 的 index=2 选择简体中文字形。
