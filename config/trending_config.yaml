@@ -7,7 +7,7 @@ newsnow:
   # 自建 NewsNow 实例后，替换为：
   # api_url: "https://your-newsnow.example.com/api/s"
 
-  # source 分组：同一分组内做语义去重（不同 source 可能报道同一条新闻）
+  # 来源分组仅用于归类，不限制去重范围。启用语义去重后，所有来源的条目合并后统一去重，可跨组识别同一热点。
   source_groups:
     - name: 综合热榜
       sources: [weibo, toutiao]
