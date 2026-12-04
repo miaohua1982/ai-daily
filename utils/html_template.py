@@ -1286,10 +1286,11 @@ WECHAT_COLOR_PALETTE = [
     ("#3b82f6", "#dbeafe"),  # 天空蓝(背景加深一档, 提升微信端可见度)
 ]
 
+# 【S1 安全修复｜2026-12-04】页脚链接由渲染层校验并转义，无效 URL 时传纯文字。
 WECHAT_FOOT_SECTION = """\
 <section style="margin:20px 15px 16px;height:1px;background:#e5e7eb"></section>
 <section style="padding:0 15px 30px">
   <p style="text-align:center;font-size:12px;color:#9ca3af;line-height:1.8">
-    由 <a href="{repo_url}" style="color:#10b981;text-decoration:none">ai-daily</a> 自动生成 · 仅供学习参考
+    由 {repo_link} 自动生成 · 仅供学习参考
   </p>
 </section>"""

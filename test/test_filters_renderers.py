@@ -119,10 +119,16 @@ def test_wechat_item_variants(item,url,summary,show,button):
     for fn in (w._wechat_build_news_item,w._wechat_md_news_item):
         text=fn(1,value)
         assert item['title'] in text
-        if url:assert 'https://example.org/p' in text
+        # 【S1 测试适配｜2026-12-04】HTML 拒绝无协议链接，Markdown 保持原行为。
+        if url and (fn is w._wechat_md_news_item or url.startswith('https://')):
+            assert 'https://example.org/p' in text
+        elif fn is w._wechat_build_news_item:
+            assert '<a ' not in text
     for fn in (w._wechat_build_paper_item,w._wechat_md_paper_item):
         text=fn(1,value,show,button)
-        assert ('🔗 arXiv:' in text)==bool(button and url)
+        # 【S1 测试适配】周报 HTML 只为校验通过的地址显示底部链接。
+        valid_url = bool(url) if fn is w._wechat_md_paper_item else url.startswith('https://')
+        assert ('🔗 arXiv:' in text)==bool(button and valid_url)
         assert item['title'] in text
 
 @pytest.mark.parametrize('news,papers',[(False,False),(True,False),(False,True),(True,True)])

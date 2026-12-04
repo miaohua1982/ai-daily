@@ -6,7 +6,11 @@ wechat/renderer — 微信公众号草稿 HTML 渲染（组合 news + papers）�
 纯模版留在 utils。
 """
 
-from utils import esc_html as _esc_html
+import ipaddress
+import re
+from urllib.parse import urlsplit
+
+from utils import esc_html as _esc_html, esc_attr as _esc_attr
 from utils.html_template import (
     WECHAT_HEAD_SECTION,
     WECHAT_NEWS_HEADER,
@@ -16,6 +20,49 @@ from utils.html_template import (
     WECHAT_COLOR_PALETTE,
     WECHAT_FOOT_SECTION,
 )
+
+
+# 【S1 安全修复｜2026-12-04】先验证原始 URL，再按 HTML 属性上下文转义。
+# urlsplit 会忽略部分控制字符，因此必须先检查；无效地址仅展示标题，不自动补协议。
+def _safe_http_url(value) -> str:
+    if not isinstance(value, str) or not value:
+        return ""
+    if any(ch.isspace() or ord(ch) < 32 or 127 <= ord(ch) <= 159 for ch in value):
+        return ""
+    if any(ch in value for ch in '\'"<>\\'):
+        return ""
+    # 拒绝编码后的控制字符，避免其他客户端解码后出现不一致的 URL 解释。
+    if re.search(r"%(?:0[0-9a-f]|1[0-9a-f]|7f)", value, re.I):
+        return ""
+    try:
+        parsed = urlsplit(value)
+        if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+            return ""
+        if parsed.username is not None or parsed.password is not None:
+            return ""
+        host = parsed.hostname
+        if not host or parsed.netloc.endswith(":"):
+            return ""
+        # 访问 port 属性会检查非数字端口及 0..65535 范围。
+        if parsed.port is not None and parsed.port == 0:
+            return ""
+        # 【S1 安全修复】IPv6 右括号后只能跟端口，拒绝解析器会忽略的多余主机片段。
+        if ":" in host and not re.fullmatch(r"\[[^\]]+\](?::[0-9]+)?", parsed.netloc):
+            return ""
+        if ":" in host or re.fullmatch(r"[0-9.]+", host):
+            ipaddress.ip_address(host)
+        else:
+            ascii_host = host.encode("idna").decode("ascii")
+            if ascii_host.endswith("."):
+                ascii_host = ascii_host[:-1]
+            if len(ascii_host) > 253 or not all(
+                re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label, re.I)
+                for label in ascii_host.split(".")
+            ):
+                return ""
+    except (ValueError, UnicodeError):
+        return ""
+    return value
 
 
 def _wechat_format_date_cn(date_str: str) -> str:
@@ -44,9 +91,9 @@ def _wechat_build_news_item(i: int, it: dict) -> str:
     summary = _esc_html(it.get("summary") or it.get("description") or "")
     source = _esc_html(it.get("sourceName") or it.get("source") or "来源")
     section = _esc_html(it.get("category", "tips"))
-    url = (it.get("sourceUrl") or it.get("url") or "").strip()
-    if url and not url.startswith(("http://", "https://")):
-        url = "https://" + url.lstrip("/")
+    # 【S1 安全修复】只把合法 HTTP(S) 地址写入链接，并单独转义 href。
+    url = _safe_http_url(it.get("sourceUrl") or it.get("url") or "")
+    url_attr = _esc_attr(url)
 
     # Cycle through 4-color palette
     accent, bg = WECHAT_COLOR_PALETTE[(i - 1) % len(WECHAT_COLOR_PALETTE)]
@@ -54,7 +101,7 @@ def _wechat_build_news_item(i: int, it: dict) -> str:
     # 方案A: 链接只包标题文字, 避免整卡 <a> 包块级 section 在微信内链场景被剥离 background
     title_strong = '<strong style="color:#111827;font-size:15px;font-weight:700">'
     if url:
-        title_block = f'{title_strong}<a href="{url}" style="color:inherit;text-decoration:none">{title}</a></strong>'
+        title_block = f'{title_strong}<a href="{url_attr}" rel="noopener noreferrer" style="color:inherit;text-decoration:none">{title}</a></strong>'
     else:
         title_block = f'{title_strong}{title}</strong>'
 
@@ -80,9 +127,9 @@ def _wechat_build_paper_item(i: int, it: dict, show_source: bool = True, link_bu
     title = _esc_html(it.get("title_zh") or it.get("title", ""))
     summary = _esc_html(it.get("summary_zh") or it.get("summary") or it.get("description") or "")
     source = _esc_html(it.get("source") or "arXiv")
-    url = (it.get("url") or "").strip()
-    if url and not url.startswith(("http://", "https://")):
-        url = "https://" + url.lstrip("/")
+    # 【S1 安全修复】日报标题和周报底部链接共用校验结果。
+    url = _safe_http_url(it.get("url") or "")
+    url_attr = _esc_attr(url)
 
     # Cycle through 4-color palette
     accent, bg = WECHAT_COLOR_PALETTE[(i - 1) % len(WECHAT_COLOR_PALETTE)]
@@ -90,7 +137,7 @@ def _wechat_build_paper_item(i: int, it: dict, show_source: bool = True, link_bu
     # 方案A: 链接只包标题文字, 避免整卡 <a> 包块级 section 在微信内链场景被剥离 background
     title_strong = '<strong style="color:#111827;font-size:15px;font-weight:700">'
     if url:
-        title_block = f'{title_strong}<a href="{url}" style="color:inherit;text-decoration:none">{title}</a></strong>'
+        title_block = f'{title_strong}<a href="{url_attr}" rel="noopener noreferrer" style="color:inherit;text-decoration:none">{title}</a></strong>'
     else:
         title_block = f'{title_strong}{title}</strong>'
 
@@ -112,7 +159,7 @@ def _wechat_build_paper_item(i: int, it: dict, show_source: bool = True, link_bu
         link_button_line = (
             f'<section style="margin:8px 0 0;font-size:11px;color:#2563eb;'
             f'line-height:1.5;word-break:break-all">'
-            f'🔗 arXiv: <a href="{url}" style="color:#2563eb;'
+            f'🔗 arXiv: <a href="{url_attr}" rel="noopener noreferrer" style="color:#2563eb;'
             f'text-decoration:none;word-break:break-all">{url_esc}</a></section>'
         )
     else:
@@ -258,13 +305,18 @@ def render_wechat_html(
     """
     display = _wechat_format_date_cn(date_str)
 
+    # 【点击修复｜2026-12-04】hover/active 只改变阴影，不移动卡片或改变边框宽度。
+    # 避免按下、松开期间标题位置变化，导致浏览器取消正文链接的鼠标点击。
     css = (
         '<style>'
-        '.ai-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08);border-left-width:5px}'
-        '.ai-card:active{transform:translateY(0);box-shadow:0 3px 10px rgba(0,0,0,.06)}'
+        '.ai-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.08)}'
+        '.ai-card:active{box-shadow:0 3px 10px rgba(0,0,0,.06)}'
         '</style>'
     )
-    parts = [css, WECHAT_HEAD_SECTION.format(display_date=display, main_title=main_title)]
+    # 【S1 安全修复】标题、日期及栏目属于文本上下文，不能作为 HTML 直接插入。
+    parts = [css, WECHAT_HEAD_SECTION.format(
+        display_date=_esc_html(display), main_title=_esc_html(main_title)
+    )]
 
     # ── AI News ──
     if news:
@@ -274,11 +326,18 @@ def render_wechat_html(
 
     # ── AI Papers ──
     if papers:
-        parts.append(WECHAT_PAPERS_HEADER.format(count=len(papers), papers_label=papers_label))
+        parts.append(WECHAT_PAPERS_HEADER.format(count=len(papers), papers_label=_esc_html(papers_label)))
         for i, it in enumerate(papers, 1):
             parts.append(_wechat_build_paper_item(i, it, show_paper_source, paper_link_button))
 
-    parts.append(WECHAT_FOOT_SECTION.format(repo_url=repo_url))
+    # 【S1 安全修复】无效站点地址回退为纯文字，避免产生危险或损坏的页脚链接。
+    safe_repo_url = _safe_http_url(repo_url)
+    repo_link = (
+        f'<a href="{_esc_attr(safe_repo_url)}" rel="noopener noreferrer" '
+        'style="color:#10b981;text-decoration:none">ai-daily</a>'
+        if safe_repo_url else "ai-daily"
+    )
+    parts.append(WECHAT_FOOT_SECTION.format(repo_link=repo_link))
     return "\n".join(parts)
 
 
@@ -296,7 +355,8 @@ def wrap_wechat_html_doc(html_fragment: str, date_str: str, doc_title: str = "�
         '<html lang="zh-CN">\n'
         "<head>\n"
         '<meta charset="utf-8">\n'
-        f"<title>{doc_title} {date_str}</title>\n"
+        # 【S1 安全修复】防止通过 </title> 跳出文档标题；正文片段仍保留合法 HTML。
+        f"<title>{_esc_html(doc_title)} {_esc_html(date_str)}</title>\n"
         "</head>\n"
         "<body>\n"
         f"{html_fragment}\n"
