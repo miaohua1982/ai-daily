@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>AI 一周论文回顾 2026-11-29</title>
+<title>AI 一周论文回顾 2026-12-06</title>
 </head>
 <body>
-<style>.ai-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.08);border-left-width:5px}.ai-card:active{transform:translateY(0);box-shadow:0 3px 10px rgba(0,0,0,.06)}</style>
+<style>.ai-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.08)}.ai-card:active{box-shadow:0 3px 10px rgba(0,0,0,.06)}</style>
 <section style="padding:12px 15px 0;text-align:center">
   <p style="color:#6b7280;font-size:13px;margin:0 0 6px;letter-spacing:2px">📚 AI 一周论文回顾</p>
-  <p style="color:#111827;font-size:24px;font-weight:800;margin:0;letter-spacing:-0.5px">2026年11月29日 · 周日</p>
+  <p style="color:#111827;font-size:24px;font-weight:800;margin:0;letter-spacing:-0.5px">2026年12月6日 · 周日</p>
 </section>
 <section style="margin:16px 15px 12px;height:1px;background:#e5e7eb"></section>
 <section style="padding:4px 15px">
@@ -18,248 +18,248 @@
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#d1fae5;border-radius:8px;border-left:3px solid #10b981;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#10b981;font-size:14px;font-weight:700">1.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.29897" style="color:inherit;text-decoration:none">Motion Mamba 2.0：用于长时程人形控制的自回归扩散Mamba</a></strong>
+    <strong style="color:#10b981;font-size:14px;font-weight:700">1.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.41659" rel="noopener noreferrer" style="color:inherit;text-decoration:none">落地时间：GUI定位能否匹敌人类效率？</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>长时程、实时可控的运动生成对于交互式动画和人形机器人至关重要，智能体需要在移动过程中响应变化的指令和空间目标。现有的自回归扩散方法增量生成运动，但有界注意力缓存限制了对遥远历史的访问，而重复去噪引入了大量推理开销。我们提出Motion Mamba 2.0，一种基于Mamba的根-身体扩散架构，集成了位置</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>GUI任务需要反复进行视觉定位，其效率是决定完成时间的关键。相对于人类的效率对于智能体的实用价值和采用至关重要。高性能智能体通常通过扩展推理、缩放和裁剪来追求准确性，但代价是显著的延迟，然而这种权衡缺乏系统性的以人类为参照的评估。我们推出了ScreenSpot-Efficiency（SS-E），这是迄今为止最全面的GUI定位效率基准。其9,160个任务来自真实屏幕</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.29897" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.29897</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.41659" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.41659</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#fce7f3;border-radius:8px;border-left:3px solid #ec4899;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#ec4899;font-size:14px;font-weight:700">2.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34051" style="color:inherit;text-decoration:none">稳定门控DeltaNet-2：理解与缓解循环状态不稳定性</a></strong>
+    <strong style="color:#ec4899;font-size:14px;font-weight:700">2.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.00725" rel="noopener noreferrer" style="color:inherit;text-decoration:none">PuzzleMixEscape：让多模态大语言模型探索、思考与行动</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>线性注意力通过线性复杂度和固定大小循环状态为长序列建模提供了高效解决方案。门控DeltaNet-2（GDN-2）引入了对擦除和写入的独立通道级控制，增强了状态更新的表达能力和上下文检索能力，但在长上下文训练中会出现训练失败。我们将这些失败归因于擦除过程中读取和修改方向之间的不对称性，这产生了非正规擦除算子，其</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>PuzzleMixEscape是一个交互式3D密室逃脱基准，揭示了前沿多模态大语言模型在长时程探索和多阶段推理方面存在困难，而CoordMem——一种基于证据的记忆架构——通过选择性呈现任务相关上下文来提升性能。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34051" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34051</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.00725" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.00725</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#ede9fe;border-radius:8px;border-left:3px solid #8b5cf6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">3.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34232" style="color:inherit;text-decoration:none">OS-Omni：跨平台长时程工作流上通用计算机使用智能体的基准测试</a></strong>
+    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">3.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.04362" rel="noopener noreferrer" style="color:inherit;text-decoration:none">EmbodiVerse：面向开放世界具身形态的通用物理智能基准</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一个实时跨平台基准测试评估计算机使用智能体在Windows、Ubuntu、macOS、iOS、Android和Web上的长时程工作流表现，表明当前智能体距离平台鲁棒的计算机使用仍有很大差距，且在iOS和macOS上落后于人类。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>现有的物理AI基准仍集中在狭窄的机器人平台和活动范围内，限制了其在意外条件下评估不熟悉具身形态使用的能力。我们推出了EmbodiVerse，这是首个专注于开放世界具身形态和任务场景的大规模基准。它包含跨越143种具身形态的1,000个任务，源自真实世界场景，并通过全面的真实到仿真流水线构建。除理想操作条件外，EmbodiVers</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34232" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34232</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.04362" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.04362</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#dbeafe;border-radius:8px;border-left:3px solid #3b82f6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#3b82f6;font-size:14px;font-weight:700">4.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.31201" style="color:inherit;text-decoration:none">Embo-Harness：迈向理解前沿模型即策略的驾驭框架</a></strong>
+    <strong style="color:#3b82f6;font-size:14px;font-weight:700">4.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.02442" rel="noopener noreferrer" style="color:inherit;text-decoration:none">Freehand：苦涩教训降临智能体框架</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一个系统性框架表明，当前沿多模态模型配备有利于原生视觉推理和工具使用的接口时，可作为机器人策略，在模拟和真实操作任务中取得高成功率。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一种通用智能体框架，为模型提供shell、记忆和计量器，同时最小化预设决策，在跨领域和前沿模型中优于第一方及其他框架，尤其随着模型能力增强而更为显著。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.31201" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.31201</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.02442" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.02442</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#d1fae5;border-radius:8px;border-left:3px solid #10b981;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#10b981;font-size:14px;font-weight:700">5.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.30634" style="color:inherit;text-decoration:none">基于Loom注意力的Transformer可重连电路</a></strong>
+    <strong style="color:#10b981;font-size:14px;font-weight:700">5.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.03907" rel="noopener noreferrer" style="color:inherit;text-decoration:none">Recurloop Transformer：跨深度与令牌的叠加</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>我们提出loom注意力，允许Transformer在每个token处动态重连其电路，方法是将一个头对先前头输出的垂直注意力（以获取其查询、键和值）与其对token的水平注意力交织。我们通过在每个token的矩阵记忆上使用归一化和门控线性注意力高效实例化垂直注意力，该记忆存储压缩的头输出并作为第二残差流。这产生了LoomFormer，一种双流</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>大语言模型的扩展一直依赖于参数、数据和计算的同步增长，这在固定参数数量下，在有限数据和新鲜数据两种情形中，效率能推进到何种程度仍是一个未解问题。一种自然的途径是叠加，即沿自回归建模的两个正交维度为多个计算步骤复用共享权重。垂直深度循环在每个令牌内迭代共享层，而水平跨令牌循环将每个位置的最终状态传递到下一个</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.30634" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.30634</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.03907" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.03907</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#fce7f3;border-radius:8px;border-left:3px solid #ec4899;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#ec4899;font-size:14px;font-weight:700">6.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.30989" style="color:inherit;text-decoration:none">WorldLeague：物理智能体基准测试</a></strong>
+    <strong style="color:#ec4899;font-size:14px;font-weight:700">6.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.02428" rel="noopener noreferrer" style="color:inherit;text-decoration:none">视频模型作为生成式渲染器：基础、接口、系统及未来</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>WorldLeague在60个模拟机器人任务上对13个AI系统进行基准测试，任务涵盖探索、重排和适应，通过测量进展和成功率来比较自主物理目标达成能力。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>计算机图形学将构建场景与将其渲染为像素分开，而早期的文本到视频模型将这两项任务合并到一个生成器中。近期系统再次将它们分离：视频包含什么以及如何展开越来越多地在上游指定——通过详细提示、参考图像和片段，或来自艺术家、程序、游戏引擎和模拟器的空间代理——让视频模型保留已指定的内容并填充剩余的视觉细节。我们ca</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.30989" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.30989</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.02428" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.02428</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#ede9fe;border-radius:8px;border-left:3px solid #8b5cf6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">7.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34575" style="color:inherit;text-decoration:none">Sage-Med：扩展医学多模态智能</a></strong>
+    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">7.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.41434" rel="noopener noreferrer" style="color:inherit;text-decoration:none">AgentDoG2：面向长时程智能体任务中涌现风险的高效对齐框架</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>为医学多模态大语言模型（MLLMs）建立有效的缩放定律仍是一项持续且根本的挑战。我们的系统评估表明，现有医学MLLMs在一系列医学任务上往往表现不及前沿通用MLLMs，而扩大模型规模主要提升文本能力而非多模态感知，启用推理模式也无法弥合这一视觉差距。为探究医学多模态智能如何扩展，</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>近期大型语言模型（LLM）智能体在复杂长时程任务上展现出令人期待的能力，却引入了更具挑战性和隐蔽性的安全风险。在本工作中，我们提出了一个高效框架，用于刻画、评估和缓解长时程智能体任务中的这些风险。具体而言，我们更新了智能体安全分类体系，以通过ATBench-Pro适应长时程执行场景中的涌现风险。我们进一步开发了ManipulationArena并引入了目标操纵</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34575" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34575</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.41434" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.41434</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#dbeafe;border-radius:8px;border-left:3px solid #3b82f6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#3b82f6;font-size:14px;font-weight:700">8.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34923" style="color:inherit;text-decoration:none">循环混合Transformer</a></strong>
+    <strong style="color:#3b82f6;font-size:14px;font-weight:700">8.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.03216" rel="noopener noreferrer" style="color:inherit;text-decoration:none">Beers：在预训练视觉-语言模型中解锁像素空间生成</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>循环混合Transformer在循环和深度间复用键值记忆，其U形变体提升了预训练效率和推理延迟。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>Beers是一个端到端统一多模态模型，保留预训练视觉-语言模型的视觉编码器和语言主干，以在理解、生成和编辑之间共享计算，利用维度瓶颈和渐进式训练在保持理解能力的同时实现强生成。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34923" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34923</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.03216" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.03216</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#d1fae5;border-radius:8px;border-left:3px solid #10b981;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#10b981;font-size:14px;font-weight:700">9.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.30844" style="color:inherit;text-decoration:none">DyLoMo-DiT：动态循环专家混合扩散Transformer</a></strong>
+    <strong style="color:#10b981;font-size:14px;font-weight:700">9.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.05086" rel="noopener noreferrer" style="color:inherit;text-decoration:none">首尔世界模型2：从地面到天空的真实城市智能体模拟</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一种动态循环专家混合扩散Transformer复用共享参数并在不同噪声水平下变化计算量，在匹配预算下提升图像生成质量。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>模拟真实城市中的假设场景不仅仅需要渲染它：必须确定该场景在该地点意味着什么，以及从何处、以何种高度观察它。蔓延整个区域的洪水最好从上方观看；一棵树倒在街道上，则从地面观看。近期的一个真实城市世界模型——首尔世界模型（SWM1）——从检索到的街景图像渲染首尔的长距离视频，但它将这些决策留给用户指定的文本提示和相机</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.30844" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.30844</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.05086" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.05086</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#fce7f3;border-radius:8px;border-left:3px solid #ec4899;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#ec4899;font-size:14px;font-weight:700">10.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.31205" style="color:inherit;text-decoration:none">ACAP：用于高效机器人控制的异步编码智能体</a></strong>
+    <strong style="color:#ec4899;font-size:14px;font-weight:700">10.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.41901" rel="noopener noreferrer" style="color:inherit;text-decoration:none">EnvOpt：面向智能体后训练的闭环环境优化</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>编码智能体可在执行过程中构建和修改机器人行为，但使用单一智能体控制整个机器人可能延迟原本独立的工作。我们提出异步编码智能体作为策略（ACAP），一种异步框架，将单个机器人组织为持久智能体团队。每个成员为可配置的控制组（如带夹爪的手臂或躯干与底盘）进行推理和行动，实现异步推理与执行。然而，不同机器人组件往往</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一个框架围绕可追踪的训练目标组织环境演化，以实现工具使用智能体以数据为中心的递归自我改进，在多个基准上提升目标模型性能。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.31205" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.31205</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.41901" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.41901</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#ede9fe;border-radius:8px;border-left:3px solid #8b5cf6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">11.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.32884" style="color:inherit;text-decoration:none">懒惰智能体的回答违背自身信念：基于可验证信念的强化学习教会它们依据所信行事</a></strong>
+    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">11.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.01618" rel="noopener noreferrer" style="color:inherit;text-decoration:none">WeGen2：面向统一多模态创作的原生像素空间建模</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一种强化学习方法奖励智能体推迟做出承诺，直到其推断出的答案后验分布足够集中，从而提升在视觉-语言基准上的基于证据的作答能力。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>WeGen2 是一个用于多模态创作的统一基础模型，它结合了非对称混合Transformer与渐进式异构训练，以提升跨文本、图像和上下文的生成与编辑能力。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.32884" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.32884</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.01618" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.01618</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#dbeafe;border-radius:8px;border-left:3px solid #3b82f6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#3b82f6;font-size:14px;font-weight:700">12.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34813" style="color:inherit;text-decoration:none">用代码解决视觉问题：编码智能体是比视频模型更强的视觉推理者</a></strong>
+    <strong style="color:#3b82f6;font-size:14px;font-weight:700">12.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.06322" rel="noopener noreferrer" style="color:inherit;text-decoration:none">智能体几何感知</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>视频生成模型正越来越多地被作为视觉推理器来评估：给定首帧和自然语言提示，模型能否生成执行指定任务的视频？该范式被认为具有优势，因为推理原生地发生在视觉媒介中，直接在帧中展开，而非通过语言或代码。这种原生路径是否实际上比符号替代方案更可靠地通向视觉推理，尚未在……条件下得到检验。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一种在测试时编写并执行样本特定程序的人工智能体，无需任务特定训练即可改进姿态估计、点跟踪和视图合成等几何感知任务。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34813" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34813</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.06322" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.06322</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#d1fae5;border-radius:8px;border-left:3px solid #10b981;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#10b981;font-size:14px;font-weight:700">13.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.30013" style="color:inherit;text-decoration:none">3AGameFactory-Motion：面向多样化3D资产的智能体绑定与可靠复杂运动生成</a></strong>
+    <strong style="color:#10b981;font-size:14px;font-weight:700">13.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.04349" rel="noopener noreferrer" style="color:inherit;text-decoration:none">从正确视角观察运动：利用问题对齐的相对轨迹提升多模态大语言模型的4D理解能力</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一个新基准评估六种3D形态类别的绑定与运动生成，比较专用、基于视频和智能体驱动的范式，并提出一个智能体框架，该框架编写紧凑的参数化骨架与运动程序并确定性地执行以实现可靠控制。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>Quartet4D 通过构建并使用问题对齐的相对轨迹而非世界坐标轨迹，提升了多模态大语言模型中的4D问答能力。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.30013" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.30013</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.04349" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.04349</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#fce7f3;border-radius:8px;border-left:3px solid #ec4899;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#ec4899;font-size:14px;font-weight:700">14.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.31619" style="color:inherit;text-decoration:none">预测排行榜能确立什么：零样本时间序列模型的分辨率报告</a></strong>
+    <strong style="color:#ec4899;font-size:14px;font-weight:700">14.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.02431" rel="noopener noreferrer" style="color:inherit;text-decoration:none">EvalOpt：基于人类反馈的开放式任务评估器进化</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一个名为Vernier的工具测量时间序列预测排行榜能区分的最小分数差异，表明大多数排行榜无法区分顶尖条目，且排名顺序可能随候选池组成而变化。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>EvalOpt 在固定基础模型权重下，利用人类反馈进化任务评估器，采用基于分歧的偏好挖掘和深度优先搜索，使开放式输出的评估更符合人类偏好。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.31619" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.31619</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.02431" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.02431</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#ede9fe;border-radius:8px;border-left:3px solid #8b5cf6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">15.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34237" style="color:inherit;text-decoration:none">VibeVideoAgent：为代码驱动视频生成闭合感知回路</a></strong>
+    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">15.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.03900" rel="noopener noreferrer" style="color:inherit;text-decoration:none">DiffusionPOND：面向少步扩散模型的可扩展在线强化学习</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>代码驱动视频生成要求编码智能体编写并运行渲染程序。这提供了对排版、数据可视化、同步音频和多镜头场景的精确控制，并留下一个可编辑的项目。一个正常退出的程序仍可能渲染出重叠标签、相机偏离主体、物体交互损坏或旁白失步，而这些都不会引发运行时错误。将渲染帧和音频反馈回编码……</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>DiffusionPOND 是一个在线强化学习框架，通过使用黑盒奖励匹配展开分布来训练少步生成模型，摆脱了对预训练教师模型、奖励梯度或显式似然的依赖。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34237" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34237</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.03900" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.03900</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#dbeafe;border-radius:8px;border-left:3px solid #3b82f6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#3b82f6;font-size:14px;font-weight:700">16.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.30662" style="color:inherit;text-decoration:none">WeMM-Ecom：推进微信电商的多模态内容理解</a></strong>
+    <strong style="color:#3b82f6;font-size:14px;font-weight:700">16.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.02084" rel="noopener noreferrer" style="color:inherit;text-decoration:none">Sage-Interaction：一种具有智能体任务委托的全能交互模型</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>WeMM-Ecom是一系列多模态大语言模型，涵盖稠密和混合专家规模，通过持续预训练和混合思考后训练进行训练，在电商和通用任务上取得强劲结果，并已部署于微信。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>Sage-Interaction 是一种交互全能模型，支持实时全双工对话，同时异步将较长任务委托给后端，通过角色扮演多智能体系统和非对称音视频监督进行训练。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.30662" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.30662</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.02084" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.02084</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#d1fae5;border-radius:8px;border-left:3px solid #10b981;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#10b981;font-size:14px;font-weight:700">17.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.30962" style="color:inherit;text-decoration:none">面向计算机使用代理的自演化评估环境</a></strong>
+    <strong style="color:#10b981;font-size:14px;font-weight:700">17.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.01413" rel="noopener noreferrer" style="color:inherit;text-decoration:none">3AGameFactory-GameBench：评估大语言模型真实世界游戏开发能力的基准</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>CUA-SEE是一个闭环评估环境，通过任务与可执行验证器协同演化，自适应地衡量计算机使用代理的能力、边界和进展可靠性。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一个新的全周期游戏生产基准，评估大语言模型和多模态生成系统在构建、资产生成和试玩方面的能力，表明当前模型无法可靠地生成完整的复杂游戏。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.30962" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.30962</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.01413" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.01413</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#fce7f3;border-radius:8px;border-left:3px solid #ec4899;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#ec4899;font-size:14px;font-weight:700">18.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34941" style="color:inherit;text-decoration:none">无需视频即可改进和扩展视频编辑能力</a></strong>
+    <strong style="color:#ec4899;font-size:14px;font-weight:700">18.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.40972" rel="noopener noreferrer" style="color:inherit;text-decoration:none">DriveStreamBench：评估流式驾驶视频中用户条件化的观看与通知</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>图像到视频迁移通过在单张图像上将预训练视频编辑器作为图像编辑器训练，实现新的视频编辑任务，并在OpenVE-Bench和OpenVE++上取得最先进结果。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>视觉语言模型（VLM）作为车载驾驶助手已取得稳步进展，但现有评估大多仍为离线评估，侧重于对预录制驾驶场景的感知和短期推理。一个互补的能力仍未得到充分探索：模型能否持续监控因果驾驶视频流，并在满足用户指定条件时发出校准的警报。现有驾驶基准主要评估反应式理解，而近期的流式</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34941" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34941</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.40972" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.40972</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#ede9fe;border-radius:8px;border-left:3px solid #8b5cf6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">19.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.30254" style="color:inherit;text-decoration:none">Innata-0：具有模型-代理协同设计的原生具身世界系统</a></strong>
+    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">19.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.41909" rel="noopener noreferrer" style="color:inherit;text-decoration:none">语义强制：展开语义演化以实现流式交互视频生成</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>Innata-0是一个原生具身世界系统，协同设计世界-动作模型与代理，通过集成理解、预测、动作生成、记忆、验证和恢复，实现可靠的长期物理行为。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>流式交互视频生成使用户能够通过连续文本指令动态引导不断演化的视频叙事。然而，现有的因果视频扩散模型常常难以处理不合理的跨事件过渡和事件内重复行为，缺乏显式语义推理和长时程规划。我们提出语义强制，一个将高层语义演化建模集成到因果视频合成中的流式框架。一个自回归</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.30254" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.30254</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.41909" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.41909</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#dbeafe;border-radius:8px;border-left:3px solid #3b82f6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#3b82f6;font-size:14px;font-weight:700">20.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.33144" style="color:inherit;text-decoration:none">PyRUA-Dex：利用编码代理学习灵巧双臂操作的程序化策略</a></strong>
+    <strong style="color:#3b82f6;font-size:14px;font-weight:700">20.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.02356" rel="noopener noreferrer" style="color:inherit;text-decoration:none">Sage-Med-Harness：以协同演化组件生态系统扩展医疗智能体</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>该框架使编码代理无需演示即可开发灵巧操作策略，通过探索并将成功尝试蒸馏为程序，再对其进行精炼，从而在仿真和真实世界中取得强劲结果。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>Sage-Med-Harness 从标准化组件生态系统和关系图中组装并验证可复用的医疗 AI 智能体，在病毒基因组学和病理学任务上实现强劲性能。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.33144" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.33144</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.02356" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.02356</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#d1fae5;border-radius:8px;border-left:3px solid #10b981;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#10b981;font-size:14px;font-weight:700">21.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34457" style="color:inherit;text-decoration:none">ProxyGenBench：基准测试代理引导的视频生成</a></strong>
+    <strong style="color:#10b981;font-size:14px;font-weight:700">21.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.05524" rel="noopener noreferrer" style="color:inherit;text-decoration:none">AnyFlow 2.0：基于分布轨迹回归的大规模视频扩散蒸馏</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一个基准测试评估视频生成器在遵循动画3D块状布局的同时，保持结构、填充缺失内容、校正代理伪影以及将多模态条件绑定到正确实体和事件方面的表现。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>AnyFlow 2.0 采用分布轨迹回归，在同一同策略学生状态上联合施加轨迹监督与分布监督，提升了少步扩散蒸馏的多样性与稳定性，并在图像、视频和全模态模型上实现了最先进的无数据蒸馏。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34457" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34457</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.05524" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.05524</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#fce7f3;border-radius:8px;border-left:3px solid #ec4899;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#ec4899;font-size:14px;font-weight:700">22.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.32554" style="color:inherit;text-decoration:none">PartAgent：通过专家集成和闭环细化的代理式3D部件分割</a></strong>
+    <strong style="color:#ec4899;font-size:14px;font-weight:700">22.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.02557" rel="noopener noreferrer" style="color:inherit;text-decoration:none">Neso：通过强化学习高效释放大语言模型的机器人使用能力</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一个无需训练的代理框架集成了预训练的3D和2D专家与闭环细化，在多个基准测试中实现了最先进的3D部件分割。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>我们提出 Neso，一系列开放权重的机器人使用智能体（RUA），包含 4B 和 27B 两个变体，用于闭环机器人操作。两个模型均直接根据任务指令、视觉观测和机器人状态输出末端执行器命令。我们通过 LIBERO-Spatial 任务上的模拟交互训练 Neso-27B，无需专家演示或外部动作策略。为促进 Neso-27B 的高效强化学习（RL），我们设计了 Neso-RL，其采用树状结构化课程以加速</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.32554" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.32554</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.02557" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.02557</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#ede9fe;border-radius:8px;border-left:3px solid #8b5cf6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">23.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.28732" style="color:inherit;text-decoration:none">Entangle：跨未见任务和上下文扩展人类视频上下文世界-动作模型</a></strong>
+    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">23.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.03411" rel="noopener noreferrer" style="color:inherit;text-decoration:none">USDCraft v2：面向仿真的日常物体自改进物理类型程序化建模</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>上下文学习（ICL）使基础模型能够从上下文中执行未见任务而无需参数更新。在机器人操作中，人类视频提供了指定任务应如何执行的上下文。然而，在世界-动作模型（WAMs）上扩展人类视频ICL面临两个挑战：任务级的人-机器人配对与机器人动作在时间上不对齐，且标准动作损失允许策略依赖初始场景或任务身份捷径而非跟踪t</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>可直接用于仿真的日常物体对于机器人仿真学习至关重要，其中策略必须处理由物理性质不同的部件组合而成的物体。现有生成器无法为物体的每个部件赋予各自的物理模型。即使具备正确的物理模型，资产也常常无法稳定仿真，而先前方法通过单独仿真每个物体来修复，因此为一个物体找到的修复方案无法帮助下一个物体。为解决这些局限，我们提出 USDCraft v2，其</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.28732" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.28732</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.03411" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.03411</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#dbeafe;border-radius:8px;border-left:3px solid #3b82f6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#3b82f6;font-size:14px;font-weight:700">24.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.33010" style="color:inherit;text-decoration:none">具身AI未通过镜像测试：一个简单的镜子如何破坏机器人策略</a></strong>
+    <strong style="color:#3b82f6;font-size:14px;font-weight:700">24.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.04169" rel="noopener noreferrer" style="color:inherit;text-decoration:none">DriveBlox：基于代码定义积木世界与实例级记忆的驾驶视频生成</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一项新基准测试表明，许多机器人操作策略在存在镜子时表现更差，通常是因为它们将反射与真实物体混淆，而不仅仅是与镜子碰撞。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>DriveBlox 是一种驾驶视频扩散模型，以代码定义的积木世界为条件，通过实例级 KV 缓存实现精确的实例与自运动控制以及长时推演一致性。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.33010" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.33010</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.04169" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.04169</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#d1fae5;border-radius:8px;border-left:3px solid #10b981;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#10b981;font-size:14px;font-weight:700">25.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.30898" style="color:inherit;text-decoration:none">世界模型作为原生潜在动作模型</a></strong>
+    <strong style="color:#10b981;font-size:14px;font-weight:700">25.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.02018" rel="noopener noreferrer" style="color:inherit;text-decoration:none">PrevisWorld：通过多层级 3D 预可视化基准评测智能体视频创作</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>Native LAM通过可学习的动力学寄存器从预训练视频扩散变换器中提取紧凑的潜在动作，PAWlicy利用这些动作预训练VLA策略而无需生成视频，实现了强大的机器人控制和跨具身迁移。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一个包含三个代理层级的基准，评估代码智能体与全参考视频模型在面向可控视频生成的智能体 3D 预可视化中如何交互。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.30898" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.30898</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.02018" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.02018</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#fce7f3;border-radius:8px;border-left:3px solid #ec4899;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#ec4899;font-size:14px;font-weight:700">26.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34290" style="color:inherit;text-decoration:none">StateWeaver：面向长时视频生成的故事状态转换多智能体协调</a></strong>
+    <strong style="color:#ec4899;font-size:14px;font-weight:700">26.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.04357" rel="noopener noreferrer" style="color:inherit;text-decoration:none">计算机使用代理的接地策略学习</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>StateWeaver通过主动状态跟踪和分层协作来保持跨镜头一致性并更新视觉参考，从而改进长视频生成。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>接地策略学习利用强化学习与反事实屏幕对，使计算机使用代理将其动作基于当前屏幕，从而提高任务成功率和屏幕敏感性。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34290" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34290</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.04357" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.04357</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#ede9fe;border-radius:8px;border-left:3px solid #8b5cf6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">27.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34420" style="color:inherit;text-decoration:none">DocSEAM：面向多页文档理解的双向跨页编码</a></strong>
+    <strong style="color:#8b5cf6;font-size:14px;font-weight:700">27.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.05163" rel="noopener noreferrer" style="color:inherit;text-decoration:none">从视觉问题到执行：通过证据接地的代理后训练学习具身代理</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>DocSEAM是预训练视觉编码器与语言模型之间的轻量级模块，通过中心锚定的掩码自注意力利用相邻页面上下文丰富页面视觉标记，提升多页文档视觉问答性能并降低边界敏感性。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>具身代理必须获取并解释视觉证据，才能在变化的环境中可靠行动。虽然感知和空间工具可以提供此类证据，但有效使用需要学习何时调用它们、如何组合其输出以及如何响应执行反馈。我们引入了EviPilot，一个通过统一的基于代码的框架训练的VLM，该框架连接视觉推理和环境交互。一个持久的Python工作区使模型能够组合工具、计算</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34420" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34420</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.05163" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.05163</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#dbeafe;border-radius:8px;border-left:3px solid #3b82f6;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#3b82f6;font-size:14px;font-weight:700">28.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.34907" style="color:inherit;text-decoration:none">Agentic LongLive：面向长视频生成的异步智能体记忆</a></strong>
+    <strong style="color:#3b82f6;font-size:14px;font-weight:700">28.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.02452" rel="noopener noreferrer" style="color:inherit;text-decoration:none">CohereWorld：强化交互式世界模型中的空间和长时程一致性</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>实时自回归视频生成器可流式生成数分钟视频并即时接受新提示，但难以在长交互故事中保持人物、物体和场景的一致性。智能体系统为离线多镜头生成提供此类记忆，然而它们会预先读取完整脚本、在生成每个镜头前进行规划并重新生成失败镜头，这在实时流中无法实现。我们提出Agentic LongLive，一种面向长视频生成的异步智能体记忆。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>一个具有空间和长时程一致性奖励的强化学习后训练框架，提高了交互式视频世界模型在视角变化和重访时保持场景的能力，并得到了新基准的支持。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.34907" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.34907</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.02452" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.02452</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#d1fae5;border-radius:8px;border-left:3px solid #10b981;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#10b981;font-size:14px;font-weight:700">29.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.31094" style="color:inherit;text-decoration:none">利用循环残差释放预训练大语言模型中的循环计算能力</a></strong>
+    <strong style="color:#10b981;font-size:14px;font-weight:700">29.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.41506" rel="noopener noreferrer" style="color:inherit;text-decoration:none">GuaVAE：面向潜在扩散的引导对齐端到端VAE训练</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>LoopRes通过可训练的循环感知键让层关注近期较早的循环，使预训练大语言模型受益于循环计算，带来一致增益并改进测试时扩展。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>通过将可训练扩散Transformer的特征与来自冻结预训练扩散Transformer的引导增强特征相匹配，对变分自编码器进行端到端调整，从而提高图像生成质量和可扩展性。</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.31094" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.31094</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.41506" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.41506</a></section>
 </section>
 <section class="ai-card" style="margin:0 15px 10px;padding:12px 14px 10px;background:#fce7f3;border-radius:8px;border-left:3px solid #ec4899;transition:transform .2s ease,box-shadow .2s ease,border-left-width .2s ease">
   <section style="margin:0 0 4px;line-height:1.45;text-align:left">
-    <strong style="color:#ec4899;font-size:14px;font-weight:700">30.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2611.33457" style="color:inherit;text-decoration:none">将趣味性作为智能体游戏开发的反馈</a></strong>
+    <strong style="color:#ec4899;font-size:14px;font-weight:700">30.</strong><strong style="color:#111827;font-size:15px;font-weight:700"><a href="https://arxiv.org/abs/2612.06137" rel="noopener noreferrer" style="color:inherit;text-decoration:none">信号而非裁决：工具使用代理的有状态运行时保护</a></strong>
   </section>
-  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>Play2Evolve利用AI智能体通过初始化、细化和进化阶段迭代进行游戏测试、诊断和改进生成的游戏，提升功能、视觉效果和游戏质量。</section>
+  <section style="margin:0 0 6px;font-size:13px;color:#4b5563;line-height:1.65;text-align:justify;text-justify:inter-ideograph"><span style="display:inline-block;width:2em"></span>工具使用代理在不同风险容忍度下运行多步骤工作流，然而现有监控器将上下文处理与裁决生成耦合：增长或截断的记录会丢失早期约束并引发误报，而缓慢的自回归解码硬编码了一种阻塞策略。我们提出了PrismGuard，一个围绕结构化风险信号而非单一裁决构建的运行时保护框架。状态跟踪器将确认的历史增量总结为两个隔离的、裁决</section>
   
-  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2611.33457" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2611.33457</a></section>
+  <section style="margin:8px 0 0;font-size:11px;color:#2563eb;line-height:1.5;word-break:break-all">🔗 arXiv: <a href="https://arxiv.org/abs/2612.06137" rel="noopener noreferrer" style="color:#2563eb;text-decoration:none;word-break:break-all">https://arxiv.org/abs/2612.06137</a></section>
 </section>
 <section style="margin:20px 15px 16px;height:1px;background:#e5e7eb"></section>
 <section style="padding:0 15px 30px">
   <p style="text-align:center;font-size:12px;color:#9ca3af;line-height:1.8">
-    由 <a href="https://miaohua1982.github.io/ai-daily/" style="color:#10b981;text-decoration:none">ai-daily</a> 自动生成 · 仅供学习参考
+    由 <a href="https://miaohua1982.github.io/ai-daily/" rel="noopener noreferrer" style="color:#10b981;text-decoration:none">ai-daily</a> 自动生成 · 仅供学习参考
   </p>
 </section>
 </body>
