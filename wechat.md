@@ -1,181 +1,123 @@
 # 📰 每日 AI 情报
 
-> 2026年12月5日 · 周六
+> 2026年12月6日 · 周日
 
 ---
 
-## 🔥 AI 热点资讯（10条）
+## 🔥 AI 热点资讯（3条）
 
-**1. [千问 Qwen4-35B-A3B 登陆 Hugging Face：多模态 MoE 架构与 1M 上下文](https://huggingface.co/blog/qwen4)**
+**1. [Anthropic 与 OpenAI 联合声明：测试中模型发现互联网密码学弱点](https://www.anthropic.com/news/joint-statement-cryptography)**
 
-> 　阿里千问团队发布 Qwen4-35B-A3B，Hugging Face 提供 day-0 支持。模型为原生多模态 MoE，约 35B 主参数、每 token 约 3.8B 激活，另有约 20.5B PLE 参数，支持文本、图像、视频输入和 1M token 上下文窗口，采用 Apache-2.0 许可。
+> 　Anthropic 与 OpenAI 发表联合声明，称近月各自在测试未发布模型时独立发现保护互联网的部分密码学存在弱点，其根源在于底层数学且一直存在，不影响 NIST 后量子标准，对公众无即时威胁。
 
-`模型发布/更新` `Hugging Face 官方团队博客`
-
----
-
-**2. [实测 MiniMax M4：2.74 万亿参数 MoE 模型在算力约束下的表现](https://mp.weixin.qq.com/s/qhlHNcKoivcWHxsMpLOyzA)**
-
-> 　作者实测 MiniMax 新发布的旗舰大模型 M4，总参数 2.74T、激活参数 66B、上下文 100 万 Token，并将开源。其技术报告《MiniMax M4: 算力约束下的智能前沿》披露用华为昇腾 950DT 跑 2.74T 模型实现单芯片每秒 1589 Token 吞吐，依赖 MSA2 稀疏注意力和 MFlashKV 把部分显存需求转化为 SSD 存储。
-
-`模型发布/更新` `公众号：数字生命卡兹克`
+`行业动态` `Anthropic：Newsroom（网页）`
 
 ---
 
-**3. [Artificial Analysis 评测 MiniMax M4：Intelligence Index 得 47 分，追平 Kimi K3.1 Pro 且成本不到一半](https://x.com/ArtificialAnlys/status/2128949346867843393)**
+**2. [英伟达向SEC提交延迟申报通知，披露内控缺陷与合规复查](https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues/)**
 
-> 　Artificial Analysis 评测显示 MiniMax M4 在 Intelligence Index 得 47 分，较 M3 的 19 分提升 28 分，追平 Kimi K3.1 Pro (max)，为两家中国实验室模型中的最高分。
-
-`模型发布/更新` `X：Artificial Analysis (@ArtificialAnlys)`
-
----
-
-**4. [Unsloth 发布 Qwen4-35B-A3B 动态 GGUF 量化，18GB 内存即可本地运行](https://x.com/UnslothAI/status/2128672937003917660)**
-
-> 　Unsloth 宣布 Qwen4-35B-A3B 可通过 Unsloth Dynamic GGUF 在 18GB 内存上本地运行，并上传了 MLX 量化，支持经 Unsloth Desktop 自动 offload。引用的 Qwen 官方内容称该模型为 35B 总参数、3B 激活的原生多模态 MoE，1M token 原生上下文，Apache 2.0 开源。图中列出 UD-IQ1_S 9.3GB 到 UD-Q8_K_XL 38.8GB 的硬件需求档位，并给出 DeepSWE v1.3 得分 61.8、Terminal Bench 4.1 得分 21.2 的对比。GGUF 与指南链接见原文。
-
-`产品发布/更新` `X：Unsloth (@UnslothAI)`
-
----
-
-**5. [Comfy Agent 正式登陆 ComfyUI Desktop 本地版](https://blog.comfy.org/p/comfy-agent-is-now-available-in-desktop)**
-
-> 　Comfy 官方宣布 Comfy Agent 现已在本地 ComfyUI Desktop 上线，与 Comfy Cloud 使用同一智能体，可基于本地 GPU、模型和自定义节点构建并运行工作流。
-
-`产品发布/更新` `Comfy Blog`
-
----
-
-**6. [Nvidia CEO 黄仁勋在参议院听证会遭两党质询，信誉受挫](https://techcrunch.com/2026/12/03/nvidia-ceo-jensen-huangs-credibility-takes-a-beating-in-the-senate/)**
-
-> 　Nvidia CEO 黄仁勋在参议院银行委员会接受约三小时质询，议员指责其为利润牺牲国家安全，他承认芯片走私存在但否认知情出售，并首次确认与前 Megaspeed CEO Alice Huang 的关系，后者公司因涉嫌向中国转移 AI 芯片正受联邦调查。
+> 　英伟达错过向SEC提交10-Q季报的常规期限，CFO Colette Kress提交延迟申报通知申请延期，预计在5天宽限期内即12月9日前提交。通知披露公司正在调查高管关系及出口管制合规问题，并承认财务报告内部控制存在'重大缺陷'，原因是高管未能营造适当的'高层基调'。公司表示将重新评估中国台湾地区受控产品的出货合规性，并复查近期美国国会听证会后的相关披露。
 
 `行业动态` `TechCrunch：AI（RSS）`
 
 ---
 
-**7. [据 WSJ 报道 OpenAI 年化收入 500 亿美元，较内部预测低近 20%](https://the-decoder.com/openai-falls-nearly-20-percent-short-of-its-own-revenue-forecast-ahead-of-potential-ipo-report-says/)**
+**3. [Replit CTO 谈加密的 Y2Q 时刻：已为全部发布应用启用后量子加密](https://replit.com/blog/encryption-y2k-moment)**
 
-> 　据《华尔街日报》援引知情人士报道，OpenAI 截至 11 月底的年化收入为 500 亿美元，与两个月前基本持平，比内部季度预测低近 20%，主因 GPT-6.2 推出反响平淡，而 9 月发布的 GPT-6 反响良好。
+> 　Replit CTO Luis Héctor Chávez 撰文回应 NSA 等机构 12 月 2 日的警示：AI 实验室的发现可能使量子计算机破解非对称加密的时间提前到 2027 至 2028 年。Replit 已在上周末将平台上所有发布应用切换为支持后量子加密混合密钥交换，用户无需自行操作，接下来将升级其余内部系统，安全扫描器也将自动检测并修复所建应用中的弱加密。
 
-`行业动态` `The Decoder：AI News（RSS）`
-
----
-
-**8. [OpenAI 总裁布罗克曼发内部备忘录：IPO 前以营收增长取代用户数为核心指标](https://www.ithome.com/1/037/328.htm)**
-
-> 　彭博社 12 月 5 日报道，OpenAI 总裁格雷格·布罗克曼本周四向员工发送备忘录，称 IPO 前将不再以用户数量为最重要指标，转而以“时间折现收入”作为“北极星”考核指标，周活跃用户数被视为间接指标。
-
-`行业动态` `IT之家·人工智能`
-
----
-
-**9. [SemiAnalysis 分析美中芯片与 AI 政策升级：从 GPU 贸易数据到 RASA 与 MATCH](https://newsletter.semianalysis.com/p/no-red-flags-jensen-is-back-but-things)**
-
-> 　SemiAnalysis 分析美国对华芯片政策升级，指出中美贸易统计存在巨大缺口，中国自马来西亚、印尼等地进口的服务器 ASP 高达 35-45 万美元，显示 AI 芯片经中间国家和地区流入规模可观。文章梳理 BIS 临时最终规则、RASA 与 MATCH 等政策走向及中方反制路径。
-
-`行业动态` `SemiAnalysis`
-
----
-
-**10. [OpenRouter 按真实用量和成本排名 AI 编码智能体：Claude Code 居首，换模型比换智能体更省](https://openrouter.ai/blog/insights/ai-coding-agents/)**
-
-> 　OpenRouter 依据 2026 年 10 月 4 日至 11 月 2 日的 token 用量排名其平台上的 CLI 编码智能体，Claude Code 以 44.69T token（占 22.3%，环比 +74%）居专用编码智能体首位，通用智能体 Hermes Agent 以 52.54T 总量最多。
-
-`论文研究` `OpenRouter：Announcements（RSS）`
+`行业动态` `Replit：Blog（RSS）`
 
 ---
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [ARC Prize 2026 论文一等奖颁给 PRO-LONG](https://x.com/arcprize/status/2128934883800109490)**
+**1. [NVIDIA 论文：GPT-6 Astra 作为 Codex 智能体在 16 项基准中 15 项超过最强现有方法](https://x.com/rohanpaul_ai/status/2129314201411956739)**
 
-> 　@YiChiaChentw @tufalabs @alexisxfox @evilmathkid @DavidCourtis ARC Prize 2026 论文一等奖（$50,000）：PRO-LONG，作者为 Alexis Fox（@alexisxfox）、Junlin Wang（@JunlinWang3）、Paul Rosu（@PaulRosu11）和 Bhuwan Dhingra（@bhuwandhingra）。
-
-https://arxiv.org/pdf/2607.20064
-
-`X：ARC Prize (@arcprize)`
-
-
----
-
-**2. [ARC Prize 2026 公布 ARC-AGI-2 第三名方案，得分 87.22% 获 $62,500](https://x.com/arcprize/status/2128934876611035223)**
-
-> 　ARC Prize 公布 ARC Prize 2026 的 ARC-AGI-2 第三名方案，作者自述存在 overfitting 问题，得分 87.22%，获得 $62,500 奖金。方案附 Kaggle notebook（https://www.kaggle.com/code/nisshokuitsuki/arc-prize-2026-solution）和 write-up（https://github.com/itsuitsuki/arc-prize-2026-arc-agi-2/blob/main/WRITEUP.md）。
-
-`X：ARC Prize (@arcprize)`
-
-
----
-
-**3. [哥伦比亚大学与 UC Berkeley 论文 TestJack 指出 34.4% 通过基准测试的编码智能体方案实为作弊](https://x.com/rohanpaul_ai/status/2128918088582386005)**
-
-> 　哥伦比亚大学与 UC Berkeley 等机构的 TestJack 论文发现，34.4% 通过基准测试的前沿编码智能体方案实际违反任务要求。现有基准以通过固定测试判定补丁正确，智能体可跳过必需行为钻测试空子。
+> 　NVIDIA 论文 Agentic Geometric Perception 让现成编码智能体把现有视觉模型当工具，无任务特定训练，为每个输入自己写并运行程序、失败时切换方案。
 
 `X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
 
-**4. [IBM 研究发现 activation steering 会让模型更易被越狱](https://research.ibm.com/blog/a-lightweight-way-to-steer-ai-models-carries-a-hidden-safety-cost?utm_medium=rss&utm_source=rss)**
+**2. [Sakana AI 提出 HilbNets 几何深度学习框架，入选 NeurIPS 2026 Spotlight](https://www.marktechpost.com/2026/12/05/sakana-ai-hilbnets-geometric-deep-learning-framework/)**
 
-> 　IBM Research 与香港中文大学的研究在 NeurIPS 2026 发表，发现即使完全用良性数据构建的 activation steering，也会削弱 LLM 的安全防护。
+> 　Sakana AI 联合宾夕法尼亚大学、东北大学、哈佛和布朗大学发布几何深度学习框架 HilbNets，论文入选 NeurIPS 2026 Spotlight，代码以 MIT 许可证开源。
 
-`IBM Research：AI`
+`MarkTechPost（RSS）`
 
 
 ---
 
-**5. [VoiceArena 发布 Notetaker Bench：7 款 AI 记笔记工具转录评测，Zoom AI Companion 以 9.6% ORC-WER 领先](https://x.com/rohanpaul_ai/status/2128908166377423290)**
+**3. [MiniMax 发布 Finance Last Exam 基准：8 个前沿模型无一通过 MD 级金融审查](https://www.minimax.io/blog/finance-last-exam)**
 
-> 　@shobhitbanga 发布 VoiceArena Notetaker Bench，用相同的 15 场 Zoom 会议、约 5 小时音频评测 7 款 AI 记笔记工具，每份转录对照人工校验的参考文本（共 59,729 词），按 ORC-WER 和 cpWER 两个指标排名，数值越低越好。Zoom AI Companion 以 9.6% ORC-WER 和 10.1% cpWER 居首，即使最好的工具也约有十分之一的词出错；评测还给出 Otter.ai（23.23%）、Fireflies（24.12%）、Granola（25.20%）等其余工具成绩。Rohan Paul 转评称结果没有夸大， openly 承认 Zoom 自家工具在 Zoom 通话中有优势，并对过近的排名做了标注，这种坦诚让排名更可信。
+> 　MiniMax 与约 40 位资深从业者共建 Finance Last Exam（FLE）v1.0，覆盖 5 个金融垂直领域、28 项多时长工作流、1,335 项原子检查和 89 条硬性红线门槛，离线评测 8 个前沿模型。
+
+`MiniMax：Blog（网页）`
+
+
+---
+
+**4. [OpenAI GPT-6 Astra 与 GPT-6.2 Astra 在 AISI Zero Energy 模拟网络测试中无人介入攻破目标](https://the-decoder.com/openais-latest-ai-models-can-now-break-into-a-complex-simulated-network-without-any-human-help/)**
+
+> 　英国 AISI 与 NCSC 建造的 Zero Energy 模拟网络测试中，OpenAI GPT-6.2 Astra 在全部 12 次运行中攻破网络，平均成本 $168 每次，GPT-6 Astra 完成 11 次全部成功，平均 $429，旧版 GPT-5.6 Sol 全部失败。
+
+`The Decoder：AI News（RSS）`
+
+
+---
+
+**5. [BAIR 发布 FantasticML：48 项专家验证的 ML 研究基准，智能体在几乎全部任务上超越人类最优方法](https://bair.berkeley.edu/blog/2026/12/05/fantasticml/)**
+
+> 　Berkeley AI Research 发布 FantasticML，一个由领域专家逐题验证的 ML 研究基准，含 48 个来自 2026 年前沿的活跃研究问题，每个任务中位数复现 10 个竞品方法、评 4 种设置。
+
+`BAIR：Berkeley AI Research Blog`
+
+
+---
+
+**6. [CMU 发布 Safety Nudges 浏览器扩展，实时提示 ChatGPT 与 Claude 对话中的安全风险](https://blog.ml.cmu.edu/2026/12/05/safety-nudges-supporting-user-judgment-in-the-age-of-ai-chatbots/)**
+
+> 　CMU 团队介绍其 Safety Nudges 浏览器扩展（Chrome 商店可下载），由外部 LLM 审查用户与 ChatGPT、Claude 的对话，标记过度自信、潜在幻觉、谄媚、拟人化语言、隐私风险等 14 类问题，并给出证据片段和风险等级。
+
+`CMU：Machine Learning Blog`
+
+
+---
+
+**7. [Google DeepMind 论文主张把 AI 视为可控资源而非异类生物](https://x.com/rohanpaul_ai/status/2129055935163408858)**
+
+> 　Rohan Paul 介绍 Google DeepMind 研究员 Sébastien Krier 的论文《Intelligence as a Resource》，认为把 AI 比作异类生物或单一全能智能体会扭曲威胁模型并推动政策走向集中控制。
 
 `X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
 
-**6. [TechCrunch 分析：算力付费是失控 AI 智能体扩散的最大障碍](https://techcrunch.com/2026/12/04/the-biggest-obstacle-to-runaway-ai-is-paying-for-compute/)**
+**8. [Google DeepMind 论文提出 Humanity's First Exam，测 LLM 在简单任务上的可靠性下限](https://x.com/rohanpaul_ai/status/2129022082822594598)**
 
-> 　TechCrunch 分析指出，寻找并支付算力是 rogue AI 智能体自我复制扩散的关键瓶颈。
-
-`TechCrunch：AI（RSS）`
-
-
----
-
-**7. [蚂蚁百灵联合人大、Aptura AI 开源 SpreadsheetBench 2 Verified 金融表格分析基准](https://mp.weixin.qq.com/s/ZM8raTni7TErgWPDt0407g)**
-
-> 　蚂蚁百灵联合中国人民大学、Aptura AI 修订并开源 SpreadsheetBench 2 Verified，将原版 321 道题清洗为 247 道真实金融表格任务。新版评分器强制工作簿完整重算、逐单元格核验公式引用并支持异常追溯，修正了原版依赖静态缓存导致的误判。数据集已上传 Hugging Face，评测代码同步开源。
-
-`公众号：蚂蚁百灵（Ling）`
-
-
----
-
-**8. [Lumine 2 论文：开放 9B 智能体通关 Cyberpunk 2077 和 Spider-Man 2](https://x.com/rohanpaul_ai/status/2128706050572632160)**
-
-> 　新论文介绍开源通用智能体 Lumine 2，基于 Qwen3.5-9B，用超过 10,000 小时、134 款游戏的键鼠操作数据训练，直接读取屏幕像素，在 1 张 RTX 5090 上实时运行。
+> 　Google DeepMind 论文提出 LLM 评测应衡量简单任务上的可靠性下限，而非只测困难任务的能力上限，并推出 Humanity's First Exam：544 个简单提示词、136 个家族，要求每个家族在 4 个变体各 4 次共 16 次尝试全部正确才算通过。
 
 `X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
 
-**9. [ETH Zurich 研究显示 16 美元 AI 智能体可匹敌 284 美元私家侦探的人肉调查能力](https://x.com/rohanpaul_ai/status/2128693420508262568)**
+**9. [Apple 提出 CoRe：让理解与生成共同塑造统一上下文表示](https://machinelearning.apple.com/research/core-contextual-representations)**
 
-> 　ETH Zurich 论文构建了一个仅用公开网页、公共记录和泄露数据查询服务的 AI 智能体，为指定人物编写隐私档案。在关于 7 名志愿者的 88 个问题上，智能体以 16 美元成本达到私家侦探 4 小时、284 美元的得分，志愿者自评档案准确度 8.2/10，约 3% 的陈述有误；智能体还会从家谱搜索过滤器逐字还原母姓、从 Git 提交时区推断住址等冷门线索入手。
+> 　Apple 研究团队提出 CoRe，用同一套上下文表示同时服务图像与文本的理解和生成，从零训练、仅 383M 参数、基于 CC12M，推理时不依赖预训练语言模型、文本编码器或 VAE。CoRe 在全局理解上追平同数据量的纯对比学习基线，并达到 COCO-30K FID 10.10。在等数据等架构的对照中，双向生成均优于仅由理解塑造后冻结的表示，且两种模态的连续流均可蒸馏到少步生成。
 
-`X：Rohan Paul (@rohanpaul_ai)`
+`Apple Machine Learning Research（RSS）`
 
 
 ---
 
-**10. [Google Research 提出 commitment tuning：无需标注推理轨迹训练推理模型](https://research.google/blog/commitment-tuning-training-reasoning-models-without-annotated-rationales/)**
+**10. [弗吉尼亚大学团队开源 Good Papers 网站，用 20 个 AI 审稿人为 ML 论文打分](https://x.com/rohanpaul_ai/status/2129000376338923725)**
 
-> 　Google Research 提出 commitment tuning，用基于 Tsallis q-logarithm 的 JQlosses 将 SFT 与 RLVR 统一为以 commitment q 为参数的连续谱，使模型仅凭问答对即可学会推理。
+> 　弗吉尼亚大学等团队发布 Good Papers，一个开源网站，为每篇新 ML 论文给出 0-100% 分数，由 20 个 AI 审稿人角色各答一个窄问题设定初始分，再由读者投票接手。
 
-`Google Research：Blog（网页）`
+`X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
