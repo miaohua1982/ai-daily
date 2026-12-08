@@ -82,7 +82,8 @@ def test_publish_stages(monkeypatch,publisher,item,stage):
     monkeypatch.setattr(publisher,'APPID','' if stage=='credentials' else 'fake')
     monkeypatch.setattr(publisher,'APPSECRET','fake')
     token=Mock(return_value=None if stage=='token' else 'token');monkeypatch.setattr(publisher,'get_access_token',token)
-    monkeypatch.setattr(publisher,'generate_weekly_cover' if weekly else '_generate_daily_cover',Mock(return_value=b'cover'))
+    # 【统一封面测试适配｜2026-12-08】周报切换到主题生成器，继续隔离真实绘图和上传。
+    monkeypatch.setattr(publisher,'generate_headline_cover' if weekly else '_generate_daily_cover',Mock(return_value=b'cover'))
     image=Mock(return_value=None if stage=='image' else 'image');monkeypatch.setattr(publisher,'upload_image',image)
     draft=Mock(return_value=stage!='draft');monkeypatch.setattr(publisher,'create_draft',draft)
     papers=[] if stage=='empty' else [item]

@@ -104,3 +104,32 @@ def test_real_empty_headline_input_falls_back(monkeypatch, daily, capsys):
     assert daily._generate_daily_cover('2026-11-30', [], []) == b'classic-no-content'
     classic.assert_called_once_with('2026-11-30', 0, 0)
     assert 'ValueError' in capsys.readouterr().err
+
+
+# 【统一封面发布回归｜2026-12-08】周报传完整论文列表，不再调用旧数量封面。
+def test_weekly_uploads_shared_topic_cover(monkeypatch):
+    weekly = importlib.import_module('generate_wechat_papers_weekly')
+    monkeypatch.setattr(weekly, 'APPID', 'fake')
+    monkeypatch.setattr(weekly, 'APPSECRET', 'fake')
+    monkeypatch.setattr(weekly, 'get_access_token', Mock(return_value='fake-token'))
+    cover = Mock(return_value=b'weekly-topic-cover')
+    monkeypatch.setattr(weekly, 'generate_headline_cover', cover)
+    upload = Mock(return_value='fake-media')
+    monkeypatch.setattr(weekly, 'upload_image', upload)
+    monkeypatch.setattr(weekly, 'create_draft', Mock(return_value=True))
+    papers = [{'title_zh': '第一篇'}, {'title_zh': '第二篇'}]
+    assert weekly.publish_to_wechat(papers, '2026-12-08', '<p>正文</p>') == 0
+    cover.assert_called_once_with('2026-12-08', [], papers, edition='weekly')
+    upload.assert_called_once_with(weekly.WECHAT_BASE, 'fake-token', b'weekly-topic-cover')
+
+
+def test_weekly_local_only_still_skips_cover_and_upload(monkeypatch):
+    weekly = importlib.import_module('generate_wechat_papers_weekly')
+    monkeypatch.setattr(weekly, 'is_local_only', lambda: True)
+    monkeypatch.setattr(weekly, 'build_local_artifacts', Mock(return_value=([{'title_zh': '论文'}], '2026-12-08', 'html')))
+    cover, upload = Mock(), Mock()
+    monkeypatch.setattr(weekly, 'generate_headline_cover', cover)
+    monkeypatch.setattr(weekly, 'upload_image', upload)
+    assert weekly.main() == 0
+    cover.assert_not_called()
+    upload.assert_not_called()

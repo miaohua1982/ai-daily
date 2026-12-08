@@ -4,7 +4,8 @@
 # 原因：远端新增 16 个编辑主题和通用兜底，需要验证分类、排版及真实 PNG 输出。
 # 全部离线：不调用模型或网络，图片仅在内存/pytest 临时目录生成。
 # ======================================================================
-"""新版封面与旧版回退的主题、排版及 PNG 契约（离线）。"""
+# 【统一封面测试｜2026-12-08】以中央文字边界验证裁切安全，日报和周报共享图像契约。
+"""统一主题封面的选题、中央方形安全区及历史函数兼容测试（离线）。"""
 import hashlib
 import importlib
 import io
@@ -94,12 +95,27 @@ def test_text_normalization():
 @pytest.fixture
 def drawing_spy(monkeypatch):
     original = ImageDraw.Draw
-    rendered = []
+    class CapturedText(list):
+        def __init__(self):
+            super().__init__()
+            self.ink = []
+
+        @property
+        def core(self):
+            # 【统一封面测试】只提取中央主标题区，不依赖辅助文字的绘制顺序。
+            return [value for value, bounds in self.ink
+                    if h.SQUARE_LEFT <= bounds[0] and bounds[2] <= h.SQUARE_RIGHT
+                    and 85 <= bounds[1] and bounds[3] <= 300]
+
+    rendered = CapturedText()
     def capture(image, *args, **kwargs):
         drawing = original(image, *args, **kwargs)
         text = drawing.text
         def record(position, value, *a, **kw):
             rendered.append(value)
+            rendered.ink.append((value, drawing.textbbox(position, value, *a, **{
+                key: val for key, val in kw.items() if key in ('font', 'anchor')
+            })))
             return text(position, value, *a, **kw)
         drawing.text = record
         return drawing
@@ -118,10 +134,10 @@ def drawing_spy(monkeypatch):
 def test_lead_selection_and_chinese_preference(drawing_spy, news, papers, expected_title, expected_label):
     assert_png(h.generate_headline_cover('2026-11-30', news, papers))
     # 标题允许分两行绘制；应断言合并后的文字完整，而非强求单次绘制。
-    assert expected_title == ''.join(drawing_spy[4:])
+    assert expected_title == ''.join(drawing_spy.core)
     assert expected_label in drawing_spy
     assert f'{len(news)} 条热点 · {len(papers)} 篇论文' in drawing_spy
-    assert '11 月 30 日' in drawing_spy
+    assert '11.30' in drawing_spy
 
 
 @pytest.mark.parametrize('news,papers', [([], []), ([{'title':'  '}], []), ([], [{'title_zh':'','title':None}])])
@@ -154,7 +170,7 @@ def test_colon_keeps_the_full_title_in_large_type(drawing_spy, monkeypatch):
     rewrite = Mock()
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     h.generate_headline_cover('2026-11-30', [{'title':'六个汉字标题：正文细节'}], [])
-    assert ''.join(drawing_spy[4:]) == '六个汉字标题：正文细节'
+    assert ''.join(drawing_spy.core) == '六个汉字标题：正文细节'
     assert '今日头条' in drawing_spy
     rewrite.assert_not_called()
 
@@ -290,7 +306,7 @@ def test_summary_language_and_description_fallback(monkeypatch, paper):
         classify.assert_called_once_with('模型标题', '备用摘要')
 
 
-def test_editorial_cellgemma_uses_full_product_name_and_source_purpose(drawing_spy, monkeypatch):
+def test_editorial_cellgemma_keeps_full_product_name_inside_square(drawing_spy, monkeypatch):
     lead = {
         'title': 'Google DeepMind 开源 CellGemma 细胞响应预测模型',
         'summary': 'Google DeepMind 发布 CellGemma，用于预测人类细胞对候选治疗的响应。',
@@ -300,8 +316,10 @@ def test_editorial_cellgemma_uses_full_product_name_and_source_purpose(drawing_s
     rewrite = Mock(side_effect=AssertionError('known product should not call the model'))
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     assert_png(h.generate_headline_cover('2026-12-02', [lead], [{}] * 3))
-    assert drawing_spy == ['AI DAILY', '12 月 2 日', '1 条热点 · 3 篇论文', '今日头条',
-                           'Google DeepMind 开源', 'CellGemma', '预测人类细胞对候选治疗的响应']
+    # 【统一封面测试】中央保留动作与完整名称，辅助摘要不挤占方形主标题区。
+    assert drawing_spy.core == ['Google DeepMind 开源', 'CellGemma']
+    assert 'AI 情报' in drawing_spy
+    assert '1 条热点 · 3 篇论文' in drawing_spy
     assert lead == before
     rewrite.assert_not_called()
 
@@ -311,7 +329,7 @@ def test_editorial_preserves_product_version_and_drops_long_detail(drawing_spy, 
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     title = '字节 Seed 发布 Seed Audio 1.5，' + '支持视频参考与音频分轨生成' * 50
     assert_png(h.generate_headline_cover('2026-12-02', [{'title': title}], []))
-    assert drawing_spy[-2:] == ['字节 Seed 发布', 'Seed Audio 1.5']
+    assert drawing_spy.core == ['字节 Seed 发布', 'Seed Audio 1.5']
     rewrite.assert_not_called()
 
 
@@ -332,7 +350,7 @@ PAPER_SUMMARY = '这项研究比较共享专家池里的训练策略。后续结
 
 
 @pytest.mark.parametrize('response,expected,mode', [
-    (['共享专家池影响训练策略'], '共享专家池影响训练策略', 'rewritten'),
+    (['共享专家池', '影响训练策略'], '共享专家池影响训练策略', 'rewritten'),
     (['W' * 150], '这项研究比较共享专家池里的训练策略', 'source_shortened'),
     (['标题…'], '这项研究比较共享专家池里的训练策略', 'source_shortened'),
     (['性能提升99倍'], '这项研究比较共享专家池里的训练策略', 'source_shortened'),
@@ -346,20 +364,141 @@ def test_editorial_model_is_called_once_and_fallback_has_no_ellipsis(
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     paper = {'title': 'English fallback', 'title_zh': VERY_LONG_PAPER, 'summary_zh': PAPER_SUMMARY}
     assert_png(h.generate_headline_cover('2026-12-02', [], [paper]))
-    assert drawing_spy[-1] == expected
+    assert ''.join(drawing_spy.core) == expected
     assert not any('…' in value or '...' in value for value in drawing_spy)
-    assert f'Daily cover title: {mode}' in capsys.readouterr().out
+    assert f'Cover title: {mode}' in capsys.readouterr().out
     rewrite.assert_called_once_with(VERY_LONG_PAPER, PAPER_SUMMARY)
 
 
 def test_editorial_uses_neutral_label_instead_of_inventing_a_claim(drawing_spy, monkeypatch):
     monkeypatch.setattr(h, '_rewrite_cover_title', Mock(return_value=None))
     assert_png(h.generate_headline_cover('2026-12-02', [], [{'title_zh': VERY_LONG_PAPER}]))
-    assert drawing_spy[-1] == '本期论文精选'
+    assert drawing_spy.core == ['本期论文精选']
 
 
-def test_editorial_render_failure_preserves_previous_png(monkeypatch):
-    args = ('2026-12-02', [{'title': '短标题'}], [])
-    expected = h._generate_previous_headline_cover(*args)
+@pytest.mark.parametrize('edition', ['daily', 'weekly'])
+def test_editorial_render_failure_keeps_square_safe_layout(monkeypatch, drawing_spy, edition):
+    # 【统一封面测试】异常不能恢复会截断标题的历史布局，也不能重复请求模型。
     monkeypatch.setattr(h, '_render_editorial_cover', Mock(side_effect=RuntimeError('drawing failure')))
-    assert h.generate_headline_cover(*args) == expected
+    old = Mock(side_effect=AssertionError('must not restore the legacy layout'))
+    rewrite = Mock(side_effect=AssertionError('fallback must not call model'))
+    monkeypatch.setattr(h, '_generate_previous_headline_cover', old)
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    assert_png(h.generate_headline_cover('2026-12-02', [], [{'title_zh': '短标题'}], edition=edition))
+    assert drawing_spy.core == ['短标题']
+    assert ('AI 论文周报' if edition == 'weekly' else 'AI 情报') in drawing_spy
+    old.assert_not_called()
+    rewrite.assert_not_called()
+
+
+# 【统一封面回归｜2026-12-08】周报和日报的选题规则、中央裁切边界与兜底。
+@pytest.mark.parametrize('edition,label', [('daily', 'AI 情报'), ('weekly', 'AI 论文周报')])
+def test_edition_is_explicit_with_paper_only_input(drawing_spy, edition, label):
+    papers = [{'title': 'English ignored', 'title_zh': '中文首篇'}, {'title_zh': '第二篇'}]
+    before = [dict(paper) for paper in papers]
+    assert_png(h.generate_headline_cover('2026-12-08', [], papers, edition=edition))
+    assert drawing_spy.core == ['中文首篇']
+    assert label in drawing_spy
+    assert papers == before
+
+
+def test_weekly_ignores_news_and_uses_first_valid_chinese_paper(drawing_spy):
+    papers = [{'title_zh': ' '}, {'title': 'English version', 'title_zh': '首篇论文'}, {'title_zh': '后续论文'}]
+    assert_png(h.generate_headline_cover('2026-12-08', [{'title': '新闻不能抢题'}], papers, edition='weekly'))
+    assert drawing_spy.core == ['首篇论文']
+    assert '3 篇精选论文' in drawing_spy
+    assert '新闻不能抢题' not in drawing_spy
+
+
+def test_weekly_uses_english_when_chinese_missing(drawing_spy):
+    assert_png(h.generate_headline_cover('2026-12-08', [], [{'title_zh': ' ', 'title': 'Shared Experts'}], edition='weekly'))
+    assert 'Shared Experts' == ' '.join(drawing_spy.core)
+
+
+def test_weekly_requires_a_paper_and_rejects_unknown_edition():
+    with pytest.raises(ValueError, match='No titled item'):
+        h.generate_headline_cover('2026-12-08', [{'title': '不是论文'}], [], edition='weekly')
+    with pytest.raises(ValueError, match='Unknown cover edition'):
+        h.generate_headline_cover('2026-12-08', [], [{'title_zh': '论文'}], edition='monthly')
+
+
+@pytest.mark.parametrize('edition', ['daily', 'weekly'])
+@pytest.mark.parametrize('theme,title', THEMES)
+def test_real_text_ink_stays_inside_center_crop(drawing_spy, monkeypatch, edition, theme, title):
+    # 不仅检查输出尺寸：验证 Pillow 实际绘制的字形未穿过方形裁切边界。
+    monkeypatch.setattr(h, '_rewrite_cover_title', Mock(return_value=['主题研究', '方法进展']))
+    if edition == 'weekly':
+        content = h.generate_headline_cover('2026-12-08', [], [{'title_zh': title}], edition=edition)
+    else:
+        content = h.generate_headline_cover('2026-12-08', [{'title': title}], [])
+    assert drawing_spy.core
+    square_left, square_right = (900 - 380) // 2, (900 + 380) // 2
+    central = []
+    for value, (left, top, right, bottom) in drawing_spy.ink:
+        assert not left < square_left < right, value
+        assert not left < square_right < right, value
+        if left >= square_left and right <= square_right:
+            assert square_left + 28 <= left <= right <= square_right - 28, value
+            assert 0 <= top <= bottom <= 380, value
+            central.append(value)
+    assert ('AI 论文周报' if edition == 'weekly' else 'AI 情报') in central
+    assert '12.08' in central
+    with Image.open(io.BytesIO(content)) as image:
+        thumbnail = image.crop((square_left, 0, square_right, 380)).resize((160, 160))
+        assert len(thumbnail.getcolors(160 * 160)) > 30
+
+
+@pytest.mark.parametrize('response', [None, TimeoutError('fake timeout')])
+def test_weekly_long_paper_calls_model_once_and_keeps_safe_fallback(drawing_spy, monkeypatch, response):
+    rewrite = Mock(side_effect=response) if isinstance(response, Exception) else Mock(return_value=response)
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    papers = [{'title_zh': VERY_LONG_PAPER}]
+    assert_png(h.generate_headline_cover('2026-12-08', [], papers, edition='weekly'))
+    assert drawing_spy.core == ['本期论文精选']
+    assert 'AI 论文周报' in drawing_spy
+    rewrite.assert_called_once_with(VERY_LONG_PAPER, '')
+
+
+def test_weekly_rewrite_uses_first_paper_and_chinese_summary(drawing_spy, monkeypatch):
+    rewrite = Mock(return_value=['共享专家', '训练策略'])
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    papers = [{'title': 'English', 'title_zh': VERY_LONG_PAPER, 'summary': 'English summary', 'summary_zh': '中文摘要'}]
+    assert_png(h.generate_headline_cover('2026-12-08', [], papers, edition='weekly'))
+    assert drawing_spy.core == ['共享专家', '训练策略']
+    rewrite.assert_called_once_with(VERY_LONG_PAPER, '中文摘要')
+
+
+def test_illustration_failure_keeps_crop_safe_title(drawing_spy, monkeypatch):
+    monkeypatch.setattr(h, '_illustrate', Mock(side_effect=OSError('fake drawing error')))
+    assert_png(h.generate_headline_cover('2026-12-08', [], [{'title_zh': '首篇论文'}], edition='weekly'))
+    assert drawing_spy.core == ['首篇论文']
+    assert 'AI 论文周报' in drawing_spy
+
+
+def test_overflow_does_not_draw_text_outside_safe_area():
+    draw = ImageDraw.Draw(Image.new('RGB', (900, 380)))
+    with pytest.raises(ValueError, match='safe area'):
+        h._centered_cover_text(draw, '超长文字' * 30, 100, h._font(60), '#FFFFFF')
+
+
+# 【排版结构回归｜2026-12-08】引导行与主标题各自携带字体，调用者不再记五元组位置。
+@pytest.mark.parametrize('is_paper,title,expected_intro,expected_headline', [
+    (False, 'MiniMax 发布 MiniMax-M4，支持多模态理解', 'MiniMax 发布', 'MiniMax-M4'),
+    (True, '首篇论文', None, '首篇论文'),
+])
+def test_selected_layout_groups_text_with_its_own_font(is_paper, title, expected_intro, expected_headline):
+    draw = ImageDraw.Draw(Image.new('RGB', (900, 380)))
+    layout = h._select_cover_layout(draw, title, '用于理解多模态内容。', h.SQUARE_TITLE_WIDTH, is_paper)
+    assert set(layout) == {'intro', 'headline', 'selection_method'}
+    assert layout['selection_method'] == 'original'
+    headline = layout['headline']
+    assert ''.join(headline['lines']) == expected_headline
+    assert all(h._editorial_width(draw, line, headline['font']) <= h.SQUARE_TITLE_WIDTH
+               for line in headline['lines'])
+    if expected_intro is None:
+        assert layout['intro'] is None
+    else:
+        intro = layout['intro']
+        assert intro['text'] == expected_intro
+        assert h._editorial_width(draw, intro['text'], intro['font']) <= h.SQUARE_TITLE_WIDTH
+        assert intro['font'].size < headline['font'].size

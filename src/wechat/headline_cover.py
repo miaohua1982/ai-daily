@@ -1,4 +1,4 @@
-"""WeChat daily cover artwork, with optional rewriting for long headlines."""
+"""日报与论文周报共用主题封面，兼顾横版与居中方形裁切。"""
 import io
 import json
 import math
@@ -19,7 +19,7 @@ from src.wechat.cover import _find_chinese_font
 
 # 阅读顺序：建议从文件末尾的 generate_headline_cover 入口开始。
 # 数据流：选当日头条 → 判主题 → 选封面文案并测量像素 → Pillow 绘制 → 返回 PNG 字节。
-# 常规长标题由新版内部处理；只有新版渲染异常才回到旧 headline。
+# 【统一封面改造｜2026-12-08】长标题和异常兜底均保留中央方形安全布局。
 # 本模块不负责上传、发草稿或调度，也不修改日报正文。下文坐标和字号都按像素理解。
 #
 # Linux / GitHub Actions 优先使用 Noto CJK；其他环境再走项目已有的字体查找逻辑。
@@ -472,7 +472,7 @@ def _text(item, *keys):
 
 
 # 原有 headline 绘制逻辑：独立完成选题、配色、计数、旧版标题和 PNG 输出。
-# 当新版渲染遇到入口捕获的异常时才走这里，因此异常回退仍可能出现旧版省略号。
+# 【统一封面改造｜2026-12-08】仅保留历史函数兼容性，当前公开入口不再回退至旧版。
 def _generate_previous_headline_cover(today: str, news: list[dict], papers: list[dict]) -> bytes:
     """Render the lead story, or the first titled paper when there is no story."""
     news_lead = next((item for item in news if _text(item, "title")), None)
@@ -536,7 +536,7 @@ def _generate_previous_headline_cover(today: str, news: list[dict], papers: list
     return output.getvalue()
 
 
-# Editorial layout. The previous renderer remains available for drawing errors.
+# 统一主题排版辅助函数；历史 renderer 保留，但公开入口使用方形安全区兜底。
 # 新版识别「机构＋动作＋名字」的动作表；仅用于拆版，不用于推断新闻事实。
 _EDITORIAL_ACTION = r"正式发布|宣布开源|发布|开源|推出|上线|更新|公布|开放|收购|提出"
 # 匹配标题开头的动作短句和其后的英文产品名或版本，例如 Google DeepMind 开源 CellGemma。
@@ -611,43 +611,48 @@ def _editorial_wrap(draw, title, width, sizes):
     return None
 
 
-# 新版的文案决策函数，返回五项：动作行及字体、主标题行、主标题字体、可选副标题及字体、结果标记。
-# 结构化发布标题优先做「动作小字＋产品名大字」；副标题可省，不强挤。
-# 其余标题先排全题，再试原文的完整短语；两者都失败才等一次模型结果。
-# 结果标记用于日志：original=直接用原文素材；source_shortened=用原文较短表述或字号；
-# rewritten=采用模型标题；neutral=没有合适完整表述时用中性栏目标题。
-def _editorial_parts(draw, title, summary, width, is_paper):
-    sizes = (64, 58, 52, 46, 40, 35)
+# 【排版结构优化｜2026-12-08】用具名字段替代五元组，文字和对应字体始终放在同一层。
+def _make_cover_layout(*, headline_lines, headline_font, selection_method, intro_text=None, intro_font=None):
+    """统一返回 intro（可选引导行）、headline（主标题）及 selection_method（选文方式）。"""
+    return {
+        "intro": {"text": intro_text, "font": intro_font} if intro_text is not None else None,
+        "headline": {"lines": tuple(headline_lines), "font": headline_font},
+        "selection_method": selection_method,
+    }
+
+
+# 【排版结构优化】选定封面文案和字体，不绘图、不返回主题配色。
+# intro 是主标题上方的可选小字（如“MiniMax 发布”），headline 是一至两行大字。
+# selection_method 用于日志：original=原文，source_shortened=原文短语，rewritten=模型改写，neutral=中性兜底。
+def _select_cover_layout(draw, title, summary, width, is_paper):
+    # 【统一封面改造】缩略图标题限制最小字号，避免为了塞下原文而变成细小文字。
+    sizes = (64, 58, 52, 46, 40) if width <= SQUARE_TITLE_WIDTH else (64, 58, 52, 46, 40, 35)
     # Trailing ellipses in the feed are not a complete source title.
     # 第 1 路：新闻试拆动作与产品名，分别量宽；论文不尝试套这个发布句式。
     # 例如「Google DeepMind 开源 CellGemma …」会把动作和 CellGemma 分开排。
     match = _EDITORIAL_RELEASE.match(title) if not is_paper else None
     if match:
-        action, name = match.group("action").strip(), match.group("name").strip()
-        if not _ELLIPSIS.search(name):
-            name = name.rstrip(".")
-        action_font = _editorial_font(draw, action, width, (35, 31, 27, 23))
-        name_font = _editorial_font(draw, name, width, (85, 76, 66, 56, 46, 36))
-        if action_font and name_font:
-            # Prefer a purpose stated in the source summary; otherwise try the
-            # first complete detail clause in the original title.
-            purpose = re.search(r"(?:用于|旨在)([^，。；！？]{4,90})(?=[，。；！？]|$)", summary)
-            tail = title[match.end():]
-            detail = _EDITORIAL_CLAUSE.split(tail, maxsplit=1)[-1].strip() if tail[:1] in "，,：:；;" else ""
-            # 优先取摘要明写的「用于／旨在」，其次试试标题分隔符后的详情。
-            for value in (purpose.group(1).strip() if purpose else "", detail):
-                if re.search(r"[。；！？]$", value):
-                    value = value[:-1]
-                detail_font = _editorial_font(draw, value, width - 34, (23, 21, 19), False)
-                if detail_font:
-                    return (action, action_font), (name,), name_font, (value, detail_font), "original"
-            return (action, action_font), (name,), name_font, None, "original"
+        intro_text = match.group("action").strip()
+        product_name = match.group("name").strip()
+        if not _ELLIPSIS.search(product_name):
+            product_name = product_name.rstrip(".")
+        intro_font = _editorial_font(draw, intro_text, width, (35, 31, 27, 23))
+        headline_font = _editorial_font(draw, product_name, width, (85, 76, 66, 56, 46, 36))
+        if intro_font and headline_font:
+            # 【排版结构优化】引导文字和主标题各自携带字体，不再计算未绘制的 detail。
+            return _make_cover_layout(
+                intro_text=intro_text, intro_font=intro_font,
+                headline_lines=(product_name,), headline_font=headline_font,
+                selection_method="original",
+            )
 
     # 第 2 路：不适合拆产品名时，尝试保留完整原题，优先用大字号，必要时换行。
     fitted = _editorial_wrap(draw, title, width, sizes)
     if fitted:
         lines, font = fitted
-        return None, lines, font, None, "original"
+        return _make_cover_layout(
+            headline_lines=lines, headline_font=font, selection_method="original",
+        )
 
     # A colon often separates a self-contained headline or named method from
     # its detail. Prefer that full phrase over a model call when it fits.
@@ -659,7 +664,9 @@ def _editorial_parts(draw, title, summary, width, is_paper):
         fitted = _editorial_wrap(draw, core, width, sizes)
         if fitted:
             lines, font = fitted
-            return None, lines, font, None, "source_shortened"
+            return _make_cover_layout(
+                headline_lines=lines, headline_font=font, selection_method="source_shortened",
+            )
 
     print("[INFO] Daily cover rewrite: original_overflow", flush=True)
     # 第 4 路：到这里才调用一次 DeepSeek；请求或校验失败继续走本地兜底。
@@ -675,10 +682,12 @@ def _editorial_parts(draw, title, summary, width, is_paper):
         # 这里仅防止出现原文没有的数字，不是完整的事实核验，也没有核对数字和单位是否搭配正确。
         digits = r"\d+(?:[.,]\d+)*"
         if set(re.findall(digits, " ".join(candidate))) <= set(re.findall(digits, title + " " + summary)):
-            for size in (*sizes, 32):
+            for size in (*sizes, 38 if width <= SQUARE_TITLE_WIDTH else 32):
                 font = _font(size, True)
                 if all(_editorial_width(draw, line, font) <= width for line in candidate):
-                    return None, tuple(candidate), font, None, "rewritten"
+                    return _make_cover_layout(
+                        headline_lines=candidate, headline_font=font, selection_method="rewritten",
+                    )
             widest = math.ceil(max(_editorial_width(draw, line, font) for line in candidate))
             print(f"[WARN] Daily cover rewrite: rejected_pixel_width widest_px={widest} limit_px={width}",
                   flush=True)
@@ -692,11 +701,18 @@ def _editorial_parts(draw, title, summary, width, is_paper):
     # 如果都排不下，用中性栏目名；此时仍留在新版，不加省略号，也不退回旧版绘图。
     sentence = re.split(r"[。！？；]|(?<=[.!?])\s+", summary, maxsplit=1)[0].strip()
     for value in (title, core, sentence):
-        fitted = _editorial_wrap(draw, value, width, (35, 32, 29, 26))
+        fitted = _editorial_wrap(draw, value, width, (40, 38, 36) if width <= SQUARE_TITLE_WIDTH else (35, 32, 29, 26))
         if fitted:
             lines, font = fitted
-            return None, lines, font, None, "source_shortened"
-    return None, ("本期论文精选" if is_paper else "本期热点速览",), _font(64, True), None, "neutral"
+            return _make_cover_layout(
+                headline_lines=lines, headline_font=font, selection_method="source_shortened",
+            )
+    # 【统一封面改造】中性兜底也必须量宽，不能用固定大字号再次超出安全区。
+    neutral = "本期论文精选" if is_paper else "本期热点速览"
+    neutral_font = _editorial_font(draw, neutral, width, (64, 58, 52, 46, 40, 36))
+    return _make_cover_layout(
+        headline_lines=(neutral,), headline_font=neutral_font, selection_method="neutral",
+    )
 
 
 # 按字形实际左边和顶部对齐，而不是按字体基线。返回底部 y 坐标，供后续文字避让。
@@ -728,96 +744,151 @@ def _editorial_cells(draw, base, accent):
         draw.ellipse((x - r, y - r, x + r, y + r), fill=blend(base, accent, 0.22))
 
 
-# 新版画布合成入口：主题与背景 → 顶部品牌、日期、计数 → 栏目 → 标题和副标题。
-# 计数是本期传入的整个新闻／论文列表长度，不是参与封面选题的条数。
-# 返回 RGB PNG 字节，尺寸来自 COVER_W 和 COVER_H 常量，不写文件、不推送。
-def _render_editorial_cover(today, news, papers, title, summary, is_paper):
-    day = date.fromisoformat(today)
-    key = _topic(title, summary)
-    base, accent, label, motif = PALETTES[key]
-    if is_paper:
-        label = f"论文精选 · {label}" if key != "other" else "论文精选"
-    elif key == "other":
-        label = "今日头条"
-    print(f"[INFO] Daily cover theme: {key}")
+# 【统一封面改造｜2026-12-08】日报与周报共用中央方形安全区。
+# 900×380 横版居中截为方形时，保留 x=260..640；核心标题再向内留 28px。
+# 这些常量只用于封面布局，不修改来源顺序、正文、统计数量或上传协议。
+SQUARE_LEFT = (COVER_W - COVER_H) // 2
+SQUARE_RIGHT = SQUARE_LEFT + COVER_H
+SQUARE_PADDING = 28
+SQUARE_TITLE_WIDTH = COVER_H - 2 * SQUARE_PADDING
 
-    cells = bool(re.search(r"细胞|\bCellGemma\b|\bcell responses?\b", title, re.I))
-    if cells:
-        base, accent = "#16464A", "#91EAC4"
+
+def _centered_cover_text(draw, text, top, font, color):
+    """按实际字形边界居中，禁止核心文字超出方形安全区。"""
+    width = _editorial_width(draw, text, font)
+    if width > SQUARE_TITLE_WIDTH:
+        raise ValueError("Cover text exceeds square safe area")
+    return _editorial_text(draw, (COVER_W - width) / 2, top, text, font, color)
+
+
+# 【统一封面改造】正常路径和异常兜底都调用这一个绘制函数，避免恢复旧版截断布局。
+# 【参数收紧｜2026-12-08】内部绘制链只接收数量，选题与列表处理留在公开入口。
+def _draw_square_cover(today, news_count: int, papers_count: int, palette, layout, edition, *, decorate=True):
+    day = date.fromisoformat(today)
+    base, accent, label, motif = palette
+    # 【排版结构优化】按名称读取，每组文字直接使用自己携带的字体。
+    intro = layout["intro"]
+    headline_lines = layout["headline"]["lines"]
+    headline_font = layout["headline"]["font"]
     dark, white = "#09131E", "#F1F7F8"
     image = Image.new("RGB", (COVER_W, COVER_H), dark)
     draw = ImageDraw.Draw(image)
-    # A dark left text zone and a subdued, theme-specific illustration at right.
     for x in range(COVER_W):
         strength = (x / (COVER_W - 1)) ** 1.7
         draw.line((x, 0, x, COVER_H), fill=blend(dark, base, 0.2 + 0.8 * strength))
-    if cells:
-        _editorial_cells(draw, base, accent)
-    else:
-        _illustrate(image, motif, base, "#" + "".join(f"{n:02x}" for n in blend(base, accent, 0.36)))
+
+    # 插图只占右侧辅助区域，不能侵入中央标题。沿用现有主题图案，不再维护周报专用图案。
+    if decorate:
+        layer = Image.new("RGB", (COVER_W, COVER_H), base)
+        _illustrate(layer, motif, base, accent)
+        illustration = layer.crop((532, 76, 867, 321)).resize((208, 152), Image.Resampling.LANCZOS)
+        image.paste(illustration, (664, 112))
     draw = ImageDraw.Draw(image)
-    left, right = 54, COVER_W - 54
-    _editorial_text(draw, left, 36, "AI DAILY", _font(20, True), white)
-    draw.line((151, 34, 151, 58), fill=blend(base, accent, 0.4))
-    _editorial_text(draw, 166, 37, f"{day.month} 月 {day.day} 日", _font(17), "#C4D3DA")
-    counts, counts_font = f"{len(news)} 条热点 · {len(papers)} 篇论文", _font(16)
-    # 按字形宽度计算胶囊左右边界，并用字形上下边界居中，而不是按行高居中。
-    cw = math.ceil(_editorial_width(draw, counts, counts_font))
-    _, cy0, _, cy1 = draw.textbbox((0, 0), counts, font=counts_font)
-    draw.rounded_rectangle((right - cw - 28, 26, right, 64), radius=19,
-                           fill=blend(base, accent, 0.11), outline=blend(base, accent, 0.35))
-    _editorial_text(draw, right - cw - 14, 45 - (cy1 - cy0) // 2, counts, counts_font, white)
-    draw.line((left, 88, right, 88), fill=blend(base, accent, 0.38))
-    _editorial_text(draw, left, 111, label, _font(17, True), accent)
+    draw.rectangle((SQUARE_LEFT, 0, SQUARE_RIGHT - 1, COVER_H), fill=blend(dark, base, 0.35))
+    for x in (SQUARE_LEFT, SQUARE_RIGHT - 1):
+        draw.line((x, 0, x, COVER_H), fill=blend(base, accent, 0.24))
 
-    # 标题主区域宽度为画布宽度减 215。副标题若可用则另排在底部。
-    action, lines, title_font, detail, result = _editorial_parts(
-        draw, title, summary, COVER_W - 215, is_paper
-    )
-    if action:
-        action_bottom = _editorial_text(draw, left, 149, action[0], action[1], white)
-        y = max(198, action_bottom + 12)
-    else:
-        y = 171 if len(lines) == 1 else 153
-    for i, line in enumerate(lines):
-        y = _editorial_text(draw, left, y, line, title_font, accent if i == 0 else white) + 12
-    # 副标题是可选元素：先保证主题与主标题，主标题绘制后空间不够就不画副标题。
-    if detail and y <= 310:
-        y = max(y + 5, 306)
-        draw.line((left, y + 9, left + 21, y + 9), fill=accent)
-        _editorial_text(draw, left + 34, y, detail[0], detail[1], white)
+    _editorial_text(draw, 38, 38, "AI DAILY", _font(23, True), white)
+    # 【统一封面改造】edition 显式区分刊物，日报仅有论文时仍显示“AI 情报”。
+    edition_label = "AI 论文周报" if edition == "weekly" else "AI 情报"
+    _centered_cover_text(draw, edition_label, 35, _font(26, True), accent)
+    # 辅助主题名称也限制在左侧，避免论文长栏目穿入中央安全区。
+    label_font = _editorial_font(draw, label, SQUARE_LEFT - 76, (17, 16, 14, 12, 10))
+    _editorial_text(draw, 38, 105, label, label_font, accent)
+    _editorial_text(draw, 38, 259, str(day.year), _font(20), "#C4D3DA")
+    _editorial_text(draw, 38, 294, day.strftime("%m.%d"), _font(35), white)
+    counts = f"{papers_count} 篇精选论文" if edition == "weekly" else f"{news_count} 条热点 · {papers_count} 篇论文"
+    _editorial_text(draw, 664, 303, counts, _font(16), "#C4D3DA")
 
+    # 核心标题最多两行；动作短句可选。先量实际高度，再把整个文字块放进中央可读区域。
+    if not 1 <= len(headline_lines) <= 2:
+        raise ValueError("Cover title must contain one or two lines")
+    heights = [draw.textbbox((0, 0), line, font=headline_font)[3] -
+               draw.textbbox((0, 0), line, font=headline_font)[1] for line in headline_lines]
+    intro_height = 0
+    if intro is not None:
+        bounds = draw.textbbox((0, 0), intro["text"], font=intro["font"])
+        intro_height = bounds[3] - bounds[1] + 14
+    block_height = sum(heights) + 14 * (len(headline_lines) - 1) + intro_height
+    if block_height > 190:
+        raise ValueError("Cover title exceeds square safe height")
+    y = 103 + (190 - block_height) / 2
+    if intro is not None:
+        y = _centered_cover_text(draw, intro["text"], y, intro["font"], white) + 14
+    for index, line in enumerate(headline_lines):
+        y = _centered_cover_text(draw, line, y, headline_font, accent if index == 0 else white) + 14
+    draw.line((COVER_W // 2 - 32, 312, COVER_W // 2 + 32, 312), fill=accent, width=3)
+    _centered_cover_text(draw, day.strftime("%m.%d"), 333, _font(21), "#C4D3DA")
     output = io.BytesIO()
     image.save(output, format="PNG")
-    print(f"[INFO] Daily cover title: {result}")
-    print("[INFO] Daily cover layout: editorial")
+    print(f"[INFO] Cover title: {layout['selection_method']}; edition={edition}; layout=square_safe")
     return output.getvalue()
 
 
-# 供 generate_wechat.py 调用的公开入口，参数和返回值与旧入口相同。
-# 先取第一条有标题的新闻；没有则取第一篇有标题的论文，优先中文。主题使用原内容。
-# 日期或无标题输入先报错；新版渲染遇到此处捕获的异常才回到旧 headline。
-# 如果旧 headline 也失败，错误会传给外层；外层另有 classic 回退，不在本文件处理。
-def generate_headline_cover(today: str, news: list[dict], papers: list[dict]) -> bytes:
-    """Render the editorial layout, falling back to the previous headline cover."""
-    # 按传入列表顺序跳过空标题，不在绘图阶段重新排序。
-    # 输入校验在 try 外：日期不合法或没有可用标题，不靠旧版渲染掩盖。
-    news_lead = next((item for item in news if _text(item, "title")), None)
-    paper_lead = next((item for item in papers if _text(item, "title_zh", "title")), None)
-    lead = news_lead or paper_lead
-    if lead is None:
-        raise ValueError("No titled item for headline cover")
-    date.fromisoformat(today)
-    is_paper = news_lead is None
-    if is_paper:
-        title = _text(lead, "title_zh", "title")
-        summary = _text(lead, "summary_zh", "summary", "description")
+# 【渲染说明｜2026-12-08】本函数连接主题分类、标题排版和最终绘图，不负责抓取、保存或上传。
+# today 是展示日期，news_count/papers_count 是内容数量，title/summary 是已选中的原始标题与摘要。
+# is_paper 表示选题来自论文；edition 表示日报或周报，且必须通过关键字传入。
+def _render_editorial_cover(today, news_count: int, papers_count: int, title, summary, is_paper, *, edition="daily"):
+    key = _topic(title, summary)  # 根据原始标题和摘要确定主题键；后续标题缩写不会改变分类。
+    base, accent, label, motif = PALETTES[key]  # 取主题背景色、强调色、栏目名称和插图类型。
+    if is_paper:  # 论文选题需要在主题栏目中标明“论文精选”，不限于周报。
+        label = "论文精选" if key == "other" else f"论文精选 · {label}"  # 通用主题不显示“通用兜底”等内部文案。
+    elif key == "other":  # 新闻没有命中具体主题时，使用通用新闻栏目名。
+        label = "今日头条"  # 只改变展示文案，不改变主题键、配色或插图。
+    print(f"[INFO] Daily cover theme: {key}")  # 记录主题键便于排查；沿用原日志名称，周报也会输出此行。
+    # 临时画布只用于量文字宽度；layout 中每组文字都与自己的字体放在一起。
+    measurement_canvas = Image.new("RGB", (COVER_W, COVER_H))
+    measurement_draw = ImageDraw.Draw(measurement_canvas)
+    layout = _select_cover_layout(
+        draw=measurement_draw,
+        title=title,
+        summary=summary,
+        width=SQUARE_TITLE_WIDTH,  # 主标题必须放入中央 324px 安全宽度。
+        is_paper=is_paper,
+    )
+    # layout 中 intro 存引导文字与字体，headline 存主标题行与字体，selection_method 说明选文方式。
+    # 交给共用绘图函数生成 PNG 字节；edition 控制刊物名称，数量仅用于辅助统计文字。
+    return _draw_square_cover(today, news_count, papers_count, (base, accent, label, motif), layout, edition)
+
+
+def _render_square_fallback(today, news_count: int, papers_count: int, title, is_paper, edition):
+    """绘图／改写失败时仍保留方形安全布局，不二次请求模型，不退回旧统计卡片。"""
+    draw = ImageDraw.Draw(Image.new("RGB", (COVER_W, COVER_H)))
+    fitted = _editorial_wrap(draw, title, SQUARE_TITLE_WIDTH, (52, 46, 40, 36))
+    if fitted:
+        lines, title_font = fitted
     else:
-        title = _text(lead, "title")
-        summary = _text(lead, "summary", "description")
-    try:
-        return _render_editorial_cover(today, news, papers, title, summary, is_paper)
-    except (OSError, ValueError, TypeError, RuntimeError, OverflowError) as exc:
-        print(f"[WARN] Editorial cover failed ({type(exc).__name__}); using previous headline cover",
-              file=sys.stderr, flush=True)
-        return _generate_previous_headline_cover(today, news, papers)
+        lines = ("本期论文精选" if is_paper else "本期热点速览",)
+        title_font = _editorial_font(draw, lines[0], SQUARE_TITLE_WIDTH, (52, 46, 40, 36))
+    # 【排版结构优化】异常兜底也使用同一具名结构；没有引导文字时 intro 为 None。
+    layout = _make_cover_layout(
+        headline_lines=lines, headline_font=title_font, selection_method="safe_fallback",
+    )
+    return _draw_square_cover(today, news_count, papers_count, PALETTES["other"], layout, edition, decorate=False)
+
+
+# 【选题简化｜2026-12-08】显式区分新闻、论文和无内容，去掉 lead 中间变量并精简注释。
+def generate_headline_cover(today: str, news: list[dict], papers: list[dict], *, edition: str = "daily") -> bytes:
+    """共用主题封面入口：日报优先新闻，周报只选论文，返回 PNG 字节。"""
+    if edition not in ("daily", "weekly"):  # 检查刊物模式。
+        raise ValueError("Unknown cover edition")  # 无效模式直接报错。
+    news_lead = next((item for item in news if _text(item, "title")), None) if edition == "daily" else None  # 仅日报选第一条有效新闻。
+    paper_lead = next((item for item in papers if _text(item, "title_zh", "title")), None)  # 选第一篇有效论文，中文优先。
+    if news_lead is not None:  # 优先使用有效新闻。
+        title = _text(news_lead, "title")  # 取新闻标题。
+        summary = _text(news_lead, "summary", "description")  # 取新闻摘要，缺失时回退到描述。
+        is_paper = False  # 明确选题来自新闻。
+    elif paper_lead is not None:  # 没有有效新闻时使用论文。
+        title = _text(paper_lead, "title_zh", "title")  # 优先中文标题，否则用原文。
+        summary = _text(paper_lead, "summary_zh", "summary", "description")  # 按顺序取有效摘要。
+        is_paper = True  # 明确选题来自论文，与是否周报无关。
+    else:  # 两类内容都没有有效标题。
+        raise ValueError("No titled item for headline cover")  # 不生成缺少选题依据的封面。
+    date.fromisoformat(today)  # 验证日期，不合法则直接报错。
+    news_count, papers_count = len(news), len(papers)  # 绘图层只接收数量，不传完整列表。
+    try:  # 尝试正常主题排版。
+        return _render_editorial_cover(today, news_count, papers_count, title, summary, is_paper, edition=edition)  # 返回主题封面。
+    except (OSError, ValueError, TypeError, RuntimeError, OverflowError) as exc:  # 常见绘图异常转入兜底。
+        print(f"[WARN] Editorial cover failed ({type(exc).__name__}); using square-safe fallback",  # 日志只记录异常类型。
+              file=sys.stderr, flush=True)  # 立即向标准错误输出警告。
+        return _render_square_fallback(today, news_count, papers_count, title, is_paper, edition)  # 返回方形安全封面，不再请求模型。

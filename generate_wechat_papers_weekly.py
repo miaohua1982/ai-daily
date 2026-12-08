@@ -22,7 +22,7 @@ WeChat「一周论文回顾」周报草稿发布入口。
 
 辅助模块：
   - src/wechat/weekly_fetcher.py  周报内容获取（自然周窗口 + 排序精选）
-  - src/wechat/cover.py           封面图（generate_weekly_cover 单卡版）
+  - src/wechat/headline_cover.py 共用主题封面（首篇论文，中央方形安全区）
   - src/wechat/api.py             微信 API 客户端（与日报共用）
   - src/wechat/renderer.py        渲染（与日报共用，传周报标题参数）
 """
@@ -34,7 +34,8 @@ from pathlib import Path
 from utils import get_dot_env, load_config, get_now_date_str
 from src.wechat.renderer import render_wechat_html, render_wechat_md, wrap_wechat_html_doc
 from src.wechat.weekly_fetcher import fetch_weekly_papers
-from src.wechat.cover import generate_weekly_cover
+# 【统一封面改造｜2026-12-08】周报传论文内容给共用生成器，不再只传数量生成旧统计封面。
+from src.wechat.headline_cover import generate_headline_cover
 from src.wechat.api import get_access_token, upload_image, create_draft
 
 # -- Configuration ---------------------------------------------------------
@@ -146,7 +147,8 @@ def publish_to_wechat(papers, date_str, content_html) -> int:
         return 1
 
     print("[INFO] Generating weekly cover image...")
-    cover_bytes = generate_weekly_cover(date_str, len(papers))
+    # 【统一封面改造】首篇有效论文决定主题，中文优先；显式标记周报，避免与纯论文日报混淆。
+    cover_bytes = generate_headline_cover(date_str, [], papers, edition="weekly")
 
     print("[INFO] Uploading cover image to WeChat...")
     thumb_media_id = upload_image(WECHAT_BASE, token, cover_bytes)
