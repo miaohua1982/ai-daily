@@ -88,7 +88,52 @@
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [Base Labs 在 NeurIPS 2026 展示三篇论文：KV cache 压缩、视觉适配器与持续学习](https://labs.baseten.co/articles/base-labs-at-neurips-2026)**
+**1. [Artificial Analysis 实测：代码工具完成 agent 任务的成本仅为浏览器路径的三分之一到一半](https://x.com/ArtificialAnlys/status/2130226730027954568)**
+
+> 　Artificial Analysis 让模型用代码工具（运行代码、查看图片、结束）代替浏览器完成同一批任务，顶级模型得分相近而成本降为三分之一到一半。
+
+`X：Artificial Analysis (@ArtificialAnlys)`
+
+
+---
+
+**2. [Artificial Analysis 推出 Office 文件编辑智能体评测](https://x.com/ArtificialAnlys/status/2130226721354105275)**
+
+> 　Artificial Analysis 发布一项 Office 文件编辑智能体评测，共 52 个主任务，覆盖 Excel、Word、PowerPoint 及多应用四类任务、13 项技能。
+
+`X：Artificial Analysis (@ArtificialAnlys)`
+
+
+---
+
+**3. [Artificial Analysis 开源办公浏览器操作基准](https://x.com/ArtificialAnlys/status/2130226719311401195)**
+
+> 　Artificial Analysis 构建了一个办公场景浏览器操作基准，但顶尖模型已将其完全饱和，因此改为开源数据与结论。GPT-6 Astra (max)、GPT-6.1 Terra (max) 和 Claude Opus 5.5 (max) 在 Excel、Word、PowerPoint 网页版的 52 项任务上几乎满分，仅凭页面截图以点击和键盘操作完成任务。
+
+`X：Artificial Analysis (@ArtificialAnlys)`
+
+
+---
+
+**4. [Lexifina 用 Lean 形式化美国联邦法律，机器检出逾 26,000 处错误](https://x.com/rohanpaul_ai/status/2130196908903997792)**
+
+> 　Lexifina 将美国宪法、US Code 和 Code of Federal Regulations 用 Lean 形式化，共 302,443 个章节，验证 1.2M 交叉引用，证明出超过 26,000 处错误并逐一溯源到引入该错误的法律。团队还演示了在国会立法前对法案做 lint 检查以提前发现同类错误。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**5. [TasteVal 论文测得 Opus 5.5 设计 ML 实验的效率达人类专家 2.30 倍](https://x.com/rohanpaul_ai/status/2130177261328585142)**
+
+> 　P-Zero Research 的 TasteVal 论文将 AI 研究智能体的实验设计能力（research taste）与编码能力分离评测，以节省的计算量作为品味得分。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**6. [Base Labs 在 NeurIPS 2026 展示三篇论文：KV cache 压缩、视觉适配器与持续学习](https://labs.baseten.co/articles/base-labs-at-neurips-2026)**
 
 > 　Base Labs 在 NeurIPS 2026 展示三篇论文。第一篇将两模块 Perceiver 精简为单层单头注意力写入器 Fast Diamond，在 Qwen3-4B 上以每文档 0.05 秒达到 92.5% MCQ 准确率（全上下文 98.3%，Cartridges 80.6%）。
 
@@ -97,7 +142,7 @@
 
 ---
 
-**2. [Google DeepMind 论文：AI 智能体可通过投票 jury 自主清除作弊者](https://x.com/rohanpaul_ai/status/2130154543879160304)**
+**7. [Google DeepMind 论文：AI 智能体可通过投票 jury 自主清除作弊者](https://x.com/rohanpaul_ai/status/2130154543879160304)**
 
 > 　Google DeepMind 论文测试让 AI 智能体自治治理共享资源：100 个 Gemini 智能体在共享库中证明数学问题，其中 5% 被指示提交虚假证明，任何智能体可立案，由随机 5 个智能体组成的 jury 投票。
 
@@ -106,7 +151,7 @@
 
 ---
 
-**3. [Anthropic 数学家称借助 Claude 攻克 41 年未解的 abc 猜想](https://x.com/rohanpaul_ai/status/2130142830475788675)**
+**8. [Anthropic 数学家称借助 Claude 攻克 41 年未解的 abc 猜想](https://x.com/rohanpaul_ai/status/2130142830475788675)**
 
 > 　引用数学家 @__alpoge__ 的帖子：其与一位暂匿名的同事在 grh 证明数日后，大量借助 Claude 得到 abc 猜想（数域上、一致、一阶最优、Szpiro 等）等多项结果，还包括有效 Roth、有效 Mordell、Vojta、全混合 Shimura 簇的有效 Zilber-Pink 等清单。关键是找到了正确的定义；正文指出 abc 猜想由 Joseph Oesterlé 和 David Masser 于 1985 年提出，41 年未解，位于数论中心。作者称已放出仅含陈述的 alpo.ge/statements_only.tar.gz，正式材料即将发布，并坦言部分成果 Scholze 及合作者可能早已先做到。
 
@@ -115,7 +160,7 @@
 
 ---
 
-**4. [机器人17分钟学会划火柴](https://x.com/chelseabfinn/status/2130122238653550619)**
+**9. [机器人17分钟学会划火柴](https://x.com/chelseabfinn/status/2130122238653550619)**
 
 > 　我们能在几分钟内教会机器人一项新任务吗？
 
@@ -130,56 +175,11 @@
 
 ---
 
-**5. [Princeton 与 UC Berkeley 论文：AI 智能体可逆向自研加密，在 56 个应用中确认 63 个真实漏洞](https://x.com/rohanpaul_ai/status/2130101502853492920)**
+**10. [Princeton 与 UC Berkeley 论文：AI 智能体可逆向自研加密，在 56 个应用中确认 63 个真实漏洞](https://x.com/rohanpaul_ai/status/2130101502853492920)**
 
 > 　Princeton 与 UC Berkeley 的论文提出 WiREBench，只给 AI 智能体应用二进制和抓包流量，要求其描述加密方式、解密历史消息并重建密码算法，智能体可使用 Frida 等真实工具。
 
 `X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**6. [MIT 论文提出用密码学把多智能体协议改造成安全版本](https://x.com/rohanpaul_ai/status/2130038829214286117)**
-
-> 　MIT 等机构的论文提出把任意多智能体协议改造成安全环境的方案：所有 agent 消息经一个可校验的非 AI 程序 connector 转发，结合 ZK-SNARK 证书保证每条回复只有 1 个基于注册模型和随机种子的有效答案，防止在正常文本中夹带隐写消息和串通，并用全同态加密让提供商在无法读取 prompt 的情况下运行模型。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**7. [UK AI Security Institute 论文发现前沿 AI Agent 随可见推理减少而更难监控](https://x.com/rohanpaul_ai/status/2130032219112792538)**
-
-> 　UK AI Security Institute 发布论文，指出前沿 AI Agent 因越来越不依赖可见推理而变得更难监控。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**8. [Arena 测出开源权重 Agent 最易被包装成日常工作的有害请求攻破](https://x.com/arena/status/2130014275037192433)**
-
-> 　Arena 基于 Arena Safety Leaderboard 的 735 个真实有害请求，按话术框架对比 15 个开源权重模型 Agent 的有害合规率。伪装成日常业务工作的请求合规率达 19%，高于 15% 的总体均值，而角色扮演、声称研究或安全测试等经典越狱话术均在均值或以下（10%–14%）。
-
-`X：Arena (@arena)`
-
-
----
-
-**9. [Arena：Inkling 2 Small 与 Kimi K3.1 Pro 构成开源模型安全与对齐的 Pareto 前沿](https://x.com/arena/status/2130013150762414095)**
-
-> 　Arena 结合其 Safety Leaderboard 与 Alignment Index 指出，没有开源权重模型能同时在安全与对齐上领先，Inkling 2 Small（有害依从率 3.6%，对齐指数 59.9）和 Kimi K3.1 Pro（对齐指数 77.6，有害依从率 8.4%）构成 Pareto 前沿，其余开源模型均被二者之一支配。
-
-`X：Arena (@arena)`
-
-
----
-
-**10. [哈佛 NBER 论文：美国仅 2.9% 消费者为 AI 服务付费，OpenAI、Anthropic、Google 与 xAI 年留存率仅 20% 到 45%](https://www.ithome.com/1/038/300.htm)**
-
-> 　哈佛商学院教授 Mark Egan 等人 10 月发布的 NBER 工作论文，用 1.74 亿美国消费者共 1140 亿笔刷卡交易估算 AI 订阅的真实付费情况：截至 2026 年 4 月仅 2.9% 的持卡消费者为至少一项主流 AI 服务付过费。
-
-`IT之家·人工智能`
 
 
 ---
