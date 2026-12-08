@@ -542,7 +542,8 @@ _EDITORIAL_ACTION = r"正式发布|宣布开源|发布|开源|推出|上线|更�
 # 匹配标题开头的动作短句和其后的英文产品名或版本，例如 Google DeepMind 开源 CellGemma。
 # 这是保守的模式匹配，不是通用实体识别；不匹配的新闻和论文仍能走完整原题排版。
 _EDITORIAL_RELEASE = re.compile(
-    rf"(?P<action>[^，。！？；：,:;]{{1,72}}?(?:{_EDITORIAL_ACTION}))\s*"
+    # 【主题保留修复｜2026-12-08】允许动作与英文型号之间带短中文名称，如“开源百灵 Ling-3.2-flash”。
+    rf"(?P<action>[^，。！？；：,:;]{{1,72}}?(?:{_EDITORIAL_ACTION})(?:\s*[\u3400-\u9fff]{{1,8}})?)\s*"
     r"(?P<name>[A-Za-z][A-Za-z0-9+./_\-]*(?: +[A-Za-z0-9][A-Za-z0-9+./_\-]*){0,6})"
     r"(?=$|[\s，。！？；、：,:;（(\u3400-\u9fff])"
 )
@@ -572,9 +573,9 @@ def _editorial_font(draw, value, width, sizes, bold=True):
     return None
 
 
-# 不删字地试排一整条候选标题，最多两行。优先空格和标点断行，再尝试中英文边界。
+# 不删字地试排完整标题，默认最多两行，可显式放宽到三行；优先空格、标点和中英文边界。
 # 同类断点优先选两行宽度较接近的组合；找不到可用排法就返回 None，由上层决定舍弃哪些信息。
-def _editorial_wrap(draw, title, width, sizes):
+def _editorial_wrap(draw, title, width, sizes, *, max_lines=2):
     """Keep the entire chosen title; wrap at punctuation, spaces or CJK boundaries."""
     if not title or len(title) > 500 or _ELLIPSIS.search(title):
         return None
@@ -608,12 +609,39 @@ def _editorial_wrap(draw, title, width, sizes):
                 candidates.append(((penalty, abs(widths[0] - widths[1])), lines))
         if candidates:
             return min(candidates)[1], font
+    # 【三行封面｜2026-12-08】两行排不下时再试三行，仍按自然断点保留全文。
+    if max_lines == 3:
+        for size in sizes:
+            font = _font(size, True)
+            # 总宽度已超过三行容量时，跳过该字号，避免对长原题逐个尝试断点。
+            if draw.textlength(title, font=font) > 3 * width + 2 * size:
+                continue
+            candidates = []
+            for i, penalty in breaks:
+                first, rest = title[:i].rstrip(), title[i:].lstrip()
+                if not first or not rest or _editorial_width(draw, first, font) > width:
+                    continue
+                wrapped = _editorial_wrap(draw, rest, width, (size,))
+                if wrapped:
+                    lines = (first, *wrapped[0])
+                    widths = [_editorial_width(draw, line, font) for line in lines]
+                    # 三行也必须满足安全区高度；过高时继续尝试较小字号，不触发绘图兜底。
+                    heights = [draw.textbbox((0, 0), line, font=font)[3] -
+                               draw.textbbox((0, 0), line, font=font)[1] for line in lines]
+                    if sum(heights) + 14 * (len(lines) - 1) <= 190:
+                        candidates.append(((penalty, max(widths) - min(widths)), lines))
+            if candidates:
+                return min(candidates)[1], font
     return None
 
 
 # 【排版结构优化｜2026-12-08】用具名字段替代五元组，文字和对应字体始终放在同一层。
 def _make_cover_layout(*, headline_lines, headline_font, selection_method, intro_text=None, intro_font=None):
-    """统一返回 intro（可选引导行）、headline（主标题）及 selection_method（选文方式）。"""
+    """统一返回引导行、主标题和选文方式，主体总计最多三行。"""
+    # 【三行封面】引导行也计入上限，避免引导一行加主标题三行变成四行。
+    headline_lines = tuple(headline_lines)
+    if not headline_lines or len(headline_lines) + (intro_text is not None) > 3:
+        raise ValueError("Cover body must contain one to three lines including intro")
     return {
         "intro": {"text": intro_text, "font": intro_font} if intro_text is not None else None,
         "headline": {"lines": tuple(headline_lines), "font": headline_font},
@@ -621,9 +649,55 @@ def _make_cover_layout(*, headline_lines, headline_font, selection_method, intro
     }
 
 
+# 【主题保留修复｜2026-12-08】模型不可用时仍从原题保留主题，不改成“本期热点速览”。
+def _source_title_layout(draw, title, width):
+    # 优先保留原题中的英文型号，数字必须来自原文，不借用模型生成的内容。
+    model_pattern = r"(?<![A-Za-z0-9])(?=[A-Za-z0-9+./_-]*[0-9])[A-Za-z][A-Za-z0-9+./_-]*"
+    for match in re.finditer(model_pattern, title):
+        model_name = match.group().rstrip(".")
+        headline_font = _editorial_font(draw, model_name, width, (64, 58, 52, 46, 40, 36))
+        if headline_font is not None:
+            prefix = title[:match.start()].strip(" ，。！？；：,:;")
+            intro_font = _editorial_font(draw, prefix, width, (27, 23, 20))
+            return _make_cover_layout(
+                intro_text=prefix if intro_font is not None else None, intro_font=intro_font,
+                headline_lines=(model_name,), headline_font=headline_font,
+                selection_method="source_shortened",
+            )
+
+    # 原文没有可排下的型号时保留原标题开头；仅在确实省略尾部时显示省略号。
+    # 这是最后的可读性兜底，不臆造摘要，也不把内容主题换成统一口号。
+    headline_font = _font(40, True)
+    # 【三行封面】最多排三行，只有第三行仍有剩余原文时才加三个点，不生成通用口号。
+    excerpt, remaining = [], title
+    for index in range(3):
+        if not remaining:
+            break
+        if index == 2:
+            line = remaining
+            if _editorial_width(draw, line, headline_font) > width:
+                while line and _editorial_width(draw, line.rstrip() + "...", headline_font) > width:
+                    line = line[:-1]
+                line = line.rstrip() + "..."
+            excerpt.append(line)
+            break
+        end = 0
+        while end < len(remaining) and _editorial_width(draw, remaining[:end + 1], headline_font) <= width:
+            end += 1
+        # 优先在附近空格断行，尽量保留完整英文单词；极长单词只能按宽度截断。
+        space = remaining.rfind(" ", 0, end + 1)
+        if 0 < space and space > end * 0.7:
+            end = space
+        excerpt.append(remaining[:end].rstrip())
+        remaining = remaining[end:].lstrip()
+    return _make_cover_layout(
+        headline_lines=excerpt, headline_font=headline_font, selection_method="source_excerpt",
+    )
+
+
 # 【排版结构优化】选定封面文案和字体，不绘图、不返回主题配色。
-# intro 是主标题上方的可选小字（如“MiniMax 发布”），headline 是一至两行大字。
-# selection_method 用于日志：original=原文，source_shortened=原文短语，rewritten=模型改写，neutral=中性兜底。
+# intro 是可选引导行（如“MiniMax 发布”），与 headline 主标题合计最多三行。
+# selection_method 用于日志：original=原文，source_shortened=原文短语，rewritten=模型改写，source_excerpt=原文省略预览。
 def _select_cover_layout(draw, title, summary, width, is_paper):
     # 【统一封面改造】缩略图标题限制最小字号，避免为了塞下原文而变成细小文字。
     sizes = (64, 58, 52, 46, 40) if width <= SQUARE_TITLE_WIDTH else (64, 58, 52, 46, 40, 35)
@@ -647,7 +721,7 @@ def _select_cover_layout(draw, title, summary, width, is_paper):
             )
 
     # 第 2 路：不适合拆产品名时，尝试保留完整原题，优先用大字号，必要时换行。
-    fitted = _editorial_wrap(draw, title, width, sizes)
+    fitted = _editorial_wrap(draw, title, width, sizes, max_lines=3)
     if fitted:
         lines, font = fitted
         return _make_cover_layout(
@@ -688,17 +762,22 @@ def _select_cover_layout(draw, title, summary, width, is_paper):
                     return _make_cover_layout(
                         headline_lines=candidate, headline_font=font, selection_method="rewritten",
                     )
+            # 【主题保留修复】模型分行不合适时，先保留全部候选文字重新找自然断点。
+            fitted = _editorial_wrap(draw, " ".join(candidate), width, (40, 38, 36))
+            if fitted:
+                lines, font = fitted
+                return _make_cover_layout(
+                    headline_lines=lines, headline_font=font, selection_method="rewritten",
+                )
             widest = math.ceil(max(_editorial_width(draw, line, font) for line in candidate))
             print(f"[WARN] Daily cover rewrite: rejected_pixel_width widest_px={widest} limit_px={width}",
                   flush=True)
         else:
             print("[WARN] Daily cover rewrite: rejected_numbers_not_in_source", flush=True)
 
-    # Recover an intact source phrase, never a sliced fragment. When neither
-    # field offers one at a readable size, use a neutral label rather than
-    # attributing an unsupported claim to the lead story.
+    # 优先保留原文的完整表述，仍排不下时再保留型号或带省略号的原题预览。
     # 第 5 路：模型没给出可用结果，依次试原题、首个子句、摘要首句，允许更小字号。
-    # 如果都排不下，用中性栏目名；此时仍留在新版，不加省略号，也不退回旧版绘图。
+    # 如果都排不下，继续提取原题型号或明确标注省略，不丢掉首条内容的主题。
     sentence = re.split(r"[。！？；]|(?<=[.!?])\s+", summary, maxsplit=1)[0].strip()
     for value in (title, core, sentence):
         fitted = _editorial_wrap(draw, value, width, (40, 38, 36) if width <= SQUARE_TITLE_WIDTH else (35, 32, 29, 26))
@@ -707,12 +786,7 @@ def _select_cover_layout(draw, title, summary, width, is_paper):
             return _make_cover_layout(
                 headline_lines=lines, headline_font=font, selection_method="source_shortened",
             )
-    # 【统一封面改造】中性兜底也必须量宽，不能用固定大字号再次超出安全区。
-    neutral = "本期论文精选" if is_paper else "本期热点速览"
-    neutral_font = _editorial_font(draw, neutral, width, (64, 58, 52, 46, 40, 36))
-    return _make_cover_layout(
-        headline_lines=(neutral,), headline_font=neutral_font, selection_method="neutral",
-    )
+    return _source_title_layout(draw, title, width)
 
 
 # 按字形实际左边和顶部对齐，而不是按字体基线。返回底部 y 坐标，供后续文字避让。
@@ -800,9 +874,9 @@ def _draw_square_cover(today, news_count: int, papers_count: int, palette, layou
     counts = f"{papers_count} 篇精选论文" if edition == "weekly" else f"{news_count} 条热点 · {papers_count} 篇论文"
     _editorial_text(draw, 664, 303, counts, _font(16), "#C4D3DA")
 
-    # 核心标题最多两行；动作短句可选。先量实际高度，再把整个文字块放进中央可读区域。
-    if not 1 <= len(headline_lines) <= 2:
-        raise ValueError("Cover title must contain one or two lines")
+    # 【三行封面】引导与主标题合计最多三行；高度和宽度仍受中央安全区限制。
+    if not headline_lines or not 1 <= len(headline_lines) + (intro is not None) <= 3:
+        raise ValueError("Cover title must contain one to three lines including intro")
     heights = [draw.textbbox((0, 0), line, font=headline_font)[3] -
                draw.textbbox((0, 0), line, font=headline_font)[1] for line in headline_lines]
     intro_height = 0
@@ -854,16 +928,15 @@ def _render_editorial_cover(today, news_count: int, papers_count: int, title, su
 def _render_square_fallback(today, news_count: int, papers_count: int, title, is_paper, edition):
     """绘图／改写失败时仍保留方形安全布局，不二次请求模型，不退回旧统计卡片。"""
     draw = ImageDraw.Draw(Image.new("RGB", (COVER_W, COVER_H)))
-    fitted = _editorial_wrap(draw, title, SQUARE_TITLE_WIDTH, (52, 46, 40, 36))
+    # 【主题保留修复】绘制异常时同样保留原题，不重新请求模型，也不恢复通用口号。
+    fitted = _editorial_wrap(draw, title, SQUARE_TITLE_WIDTH, (52, 46, 40, 36), max_lines=3)
     if fitted:
         lines, title_font = fitted
+        layout = _make_cover_layout(
+            headline_lines=lines, headline_font=title_font, selection_method="safe_fallback",
+        )
     else:
-        lines = ("本期论文精选" if is_paper else "本期热点速览",)
-        title_font = _editorial_font(draw, lines[0], SQUARE_TITLE_WIDTH, (52, 46, 40, 36))
-    # 【排版结构优化】异常兜底也使用同一具名结构；没有引导文字时 intro 为 None。
-    layout = _make_cover_layout(
-        headline_lines=lines, headline_font=title_font, selection_method="safe_fallback",
-    )
+        layout = _source_title_layout(draw, title, SQUARE_TITLE_WIDTH)
     return _draw_square_cover(today, news_count, papers_count, PALETTES["other"], layout, edition, decorate=False)
 
 

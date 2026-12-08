@@ -370,10 +370,13 @@ def test_editorial_model_is_called_once_and_fallback_has_no_ellipsis(
     rewrite.assert_called_once_with(VERY_LONG_PAPER, PAPER_SUMMARY)
 
 
-def test_editorial_uses_neutral_label_instead_of_inventing_a_claim(drawing_spy, monkeypatch):
+def test_editorial_preserves_source_excerpt_instead_of_generic_label(drawing_spy, monkeypatch):
     monkeypatch.setattr(h, '_rewrite_cover_title', Mock(return_value=None))
     assert_png(h.generate_headline_cover('2026-12-02', [], [{'title_zh': VERY_LONG_PAPER}]))
-    assert drawing_spy.core == ['本期论文精选']
+    # 【主题保留修复】兜底仍展示原题片段，并用省略号说明有删节。
+    visible = ''.join(drawing_spy.core)
+    assert visible.endswith('...') and VERY_LONG_PAPER.startswith(visible[:-3])
+    assert '本期论文精选' not in drawing_spy
 
 
 @pytest.mark.parametrize('edition', ['daily', 'weekly'])
@@ -454,7 +457,10 @@ def test_weekly_long_paper_calls_model_once_and_keeps_safe_fallback(drawing_spy,
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     papers = [{'title_zh': VERY_LONG_PAPER}]
     assert_png(h.generate_headline_cover('2026-12-08', [], papers, edition='weekly'))
-    assert drawing_spy.core == ['本期论文精选']
+    # 【主题保留修复】兜底仍展示原题片段，并用省略号说明有删节。
+    visible = ''.join(drawing_spy.core)
+    assert visible.endswith('...') and VERY_LONG_PAPER.startswith(visible[:-3])
+    assert '本期论文精选' not in drawing_spy
     assert 'AI 论文周报' in drawing_spy
     rewrite.assert_called_once_with(VERY_LONG_PAPER, '')
 
@@ -502,3 +508,104 @@ def test_selected_layout_groups_text_with_its_own_font(is_paper, title, expected
         assert intro['text'] == expected_intro
         assert h._editorial_width(draw, intro['text'], intro['font']) <= h.SQUARE_TITLE_WIDTH
         assert intro['font'].size < headline['font'].size
+
+
+# 【主题保留回归｜2026-12-08】覆盖真实失败标题及模型过宽、请求失败场景。
+@pytest.mark.parametrize('title', [
+    '蚂蚁开源百灵 Ling-3.2-flash 多模态 MoE 模型',
+    '蚂蚁开源 百灵 Ling-3.2-flash 多模态 MoE 模型',
+    '蚂蚁开源百灵Ling-3.2-flash 多模态 MoE 模型',
+])
+def test_chinese_brand_and_english_model_keep_topic_without_model(drawing_spy, monkeypatch, title):
+    rewrite = Mock(side_effect=AssertionError('source product name should not require model'))
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    assert_png(h.generate_headline_cover('2026-12-08', [{'title': title}], []))
+    assert drawing_spy.core[-1] == 'Ling-3.2-flash'
+    assert '百灵' in drawing_spy.core[0]
+    assert '本期热点速览' not in drawing_spy
+    rewrite.assert_not_called()
+
+
+def test_overwide_model_lines_are_reflowed_without_losing_text(drawing_spy, monkeypatch):
+    # 模型给了一条放不下的行，但全部文字能够原样重排成两行。
+    candidate = ['共享专家池改善训练效率']
+    rewrite = Mock(return_value=candidate)
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    assert_png(h.generate_headline_cover('2026-12-08', [], [{'title_zh': VERY_LONG_PAPER}], edition='weekly'))
+    assert ''.join(drawing_spy.core) == candidate[0]
+    assert len(drawing_spy.core) == 2
+    rewrite.assert_called_once()
+
+
+@pytest.mark.parametrize('response', [
+    None, TimeoutError('fake timeout'), ['无关模型99', '虚构数据999'],
+    ['蚂蚁开源Ling-3.2-flash', '560B MoE 支持1M上下文'],
+])
+def test_unusable_model_response_preserves_model_from_original(drawing_spy, monkeypatch, response):
+    # 标题没有发布动作，刻意绕过产品发布拆分，验证后续原文型号兜底。
+    title = '百灵 Ling-3.2-flash 多模态 MoE 模型的训练效率与长上下文能力研究'
+    rewrite = Mock(side_effect=response) if isinstance(response, Exception) else Mock(return_value=response)
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
+    assert_png(h.generate_headline_cover('2026-12-08', [{'title': title}], []))
+    assert 'Ling-3.2-flash' in drawing_spy.core
+    assert not any('99' in value or '999' in value for value in drawing_spy.core)
+    assert '本期热点速览' not in drawing_spy
+    rewrite.assert_called_once()
+
+
+def test_overwide_source_identifier_keeps_marked_original_excerpt(drawing_spy, monkeypatch):
+    title = 'VeryLongModelVersion123' * 15
+    monkeypatch.setattr(h, '_rewrite_cover_title', Mock(return_value=None))
+    assert_png(h.generate_headline_cover('2026-12-08', [{'title': title}], []))
+    visible = ''.join(drawing_spy.core)
+    assert visible.endswith('...')
+    assert title.startswith(visible[:-3])
+    assert '本期热点速览' not in drawing_spy
+
+
+def test_render_exception_does_not_erase_topic(drawing_spy, monkeypatch):
+    title = '百灵 Ling-3.2-flash 多模态 MoE 模型训练效率研究' * 5
+    monkeypatch.setattr(h, '_render_editorial_cover', Mock(side_effect=OSError('fake failure')))
+    assert_png(h.generate_headline_cover('2026-12-08', [{'title': title}], []))
+    assert 'Ling-3.2-flash' in drawing_spy.core
+    assert '本期热点速览' not in drawing_spy
+
+
+def test_excerpt_ink_still_fits_center_crop(drawing_spy, monkeypatch):
+    monkeypatch.setattr(h, '_rewrite_cover_title', Mock(return_value=None))
+    assert_png(h.generate_headline_cover('2026-12-08', [], [{'title_zh': VERY_LONG_PAPER}], edition='weekly'))
+    assert len(drawing_spy.core) == 3
+    for value, (left, top, right, bottom) in drawing_spy.ink:
+        if value in drawing_spy.core:
+            assert 288 <= left <= right <= 612
+            assert 103 <= top <= bottom <= 293
+
+
+# 【三行封面回归｜2026-12-08】允许三行全文，超出三行才省略，且引导行计入上限。
+def test_three_line_original_is_kept_without_ellipsis():
+    draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
+    title = "共享专家训练策略改善推理效率"
+    assert h._editorial_wrap(draw, title, 210, (40,)) is None
+    lines, font = h._editorial_wrap(draw, title, 210, (40,), max_lines=3)
+    assert len(lines) == 3
+    assert "".join(lines) == title
+    assert all(h._editorial_width(draw, line, font) <= 210 for line in lines)
+
+
+@pytest.mark.parametrize("intro,lines", [(None, ("甲", "乙", "丙", "丁")), ("引导", ("甲", "乙", "丙"))])
+def test_cover_layout_rejects_four_total_lines(intro, lines):
+    with pytest.raises(ValueError, match="including intro"):
+        h._make_cover_layout(headline_lines=lines, headline_font=h._font(40),
+                             intro_text=intro, intro_font=h._font(23), selection_method="original")
+
+
+@pytest.mark.parametrize("edition", ["daily", "weekly"])
+def test_overlong_cover_uses_three_lines_then_three_dots(drawing_spy, monkeypatch, edition):
+    monkeypatch.setattr(h, "_rewrite_cover_title", Mock(return_value=None))
+    news = [{"title": VERY_LONG_PAPER}] if edition == "daily" else []
+    papers = [{"title_zh": VERY_LONG_PAPER}] if edition == "weekly" else []
+    assert_png(h.generate_headline_cover("2026-12-08", news, papers, edition=edition))
+    assert len(drawing_spy.core) == 3
+    assert all(not line.endswith("...") for line in drawing_spy.core[:2])
+    assert drawing_spy.core[2].endswith("...")
+    assert VERY_LONG_PAPER.startswith("".join(drawing_spy.core)[:-3])
