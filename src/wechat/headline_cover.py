@@ -458,7 +458,11 @@ def _illustrate(image, kind, bg, ac):
         for i,length in enumerate([96,124,69]):
             d.rounded_rectangle((315,63+i*27,315+length,69+i*27),radius=3,fill=soft if i else ac)
     motif = layer.crop((295, 30, 456, 158)).resize((335, 245), Image.Resampling.LANCZOS)
-    image.paste(motif, (532, 76), motif)
+    # 【背景融合｜2026-12-09】透明目标使用 alpha 合成，避免重复乘透明度导致图案边缘发暗。
+    if image.mode == "RGBA":
+        image.alpha_composite(motif, (532, 76))
+    else:
+        image.paste(motif, (532, 76), motif)
 
 
 # 按给出的字段优先级，返回第一个非空文本；压缩换行、制表符和连续空格。
@@ -878,10 +882,11 @@ def _draw_square_cover(today, news_count: int, papers_count: int, palette, layou
 
     # 插图只占右侧辅助区域，不能侵入中央标题。沿用现有主题图案，不再维护周报专用图案。
     if decorate:
-        layer = Image.new("RGB", (COVER_W, COVER_H), base)
+        # 【背景融合｜2026-12-09】仅合成透明底图案，露出封面原有渐变，不再粘贴整块主题底色。
+        layer = Image.new("RGBA", (COVER_W, COVER_H), (0, 0, 0, 0))
         _illustrate(layer, motif, base, accent)
         illustration = layer.crop((532, 76, 867, 321)).resize((208, 152), Image.Resampling.LANCZOS)
-        image.paste(illustration, (664, 112))
+        image.paste(illustration, (664, 112), illustration)
     draw = ImageDraw.Draw(image)
     draw.rectangle((SQUARE_LEFT, 0, SQUARE_RIGHT - 1, COVER_H), fill=blend(dark, base, 0.35))
     for x in (SQUARE_LEFT, SQUARE_RIGHT - 1):
@@ -900,7 +905,11 @@ def _draw_square_cover(today, news_count: int, papers_count: int, palette, layou
     _editorial_text(draw, 38, 259, sidebar_title, _font(24, True), white)
     _editorial_text(draw, 38, 300, sidebar_subtitle, _font(18), "#C4D3DA")
     counts = f"{papers_count} 篇精选论文" if edition == "weekly" else f"{news_count} 条热点 · {papers_count} 篇论文"
-    _editorial_text(draw, 664, 303, counts, _font(16), "#C4D3DA")
+    # 【右侧统计居中｜2026-12-09】按实际字形宽度计算起点，与右侧 208px 图案共用中心 x=768。
+    counts_font = _font(16)
+    counts_left, _, counts_right, _ = draw.textbbox((0, 0), counts, font=counts_font)
+    counts_x = 664 + (208 - (counts_right - counts_left)) / 2
+    _editorial_text(draw, counts_x, 303, counts, counts_font, "#C4D3DA")
 
     # 【三行封面】引导与主标题合计最多三行；高度和宽度仍受中央安全区限制。
     if not headline_lines or not 1 <= len(headline_lines) + (intro is not None) <= 3:

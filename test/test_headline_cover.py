@@ -674,3 +674,17 @@ def test_comma_outside_last_line_width_keeps_ellipsis():
     lines = layout["headline"]["lines"]
     assert len(lines) == 3
     assert lines[-1].endswith("...")
+
+
+# 【背景融合回归｜2026-12-09】所有主题的图案空白处须露出原渐变，且不能把图案一起删除。
+@pytest.mark.parametrize("theme", list(h.PALETTES))
+def test_illustration_blank_corners_keep_cover_gradient(theme):
+    from PIL import ImageChops
+    layout = h._make_cover_layout(headline_lines=("测试主题",), headline_font=h._font(40), selection_method="original")
+    decorated = h._draw_square_cover("2026-12-09", 10, 10, h.PALETTES[theme], layout, "daily")
+    plain = h._draw_square_cover("2026-12-09", 10, 10, h.PALETTES[theme], layout, "daily", decorate=False)
+    with Image.open(io.BytesIO(decorated)) as actual, Image.open(io.BytesIO(plain)) as background:
+        for corner in ((664, 112), (871, 112), (664, 263), (871, 263)):
+            assert actual.getpixel(corner) == background.getpixel(corner)
+        assert ImageChops.difference(actual.crop((664, 112, 872, 264)),
+                                     background.crop((664, 112, 872, 264))).getbbox() is not None
