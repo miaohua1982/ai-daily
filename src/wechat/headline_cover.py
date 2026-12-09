@@ -667,29 +667,54 @@ def _source_title_layout(draw, title, width):
 
     # 原文没有可排下的型号时保留原标题开头；仅在确实省略尾部时显示省略号。
     # 这是最后的可读性兜底，不臆造摘要，也不把内容主题换成统一口号。
+    # 【英文换行修复｜2026-12-09】先缩小字号，尽量让开头的英文机构名（如 Google DeepMind）完整占一行。
+    word_pattern = re.compile(r"[A-Za-z0-9]+(?:[+./_-][A-Za-z0-9]+)*")
+    leading_name = re.match(r"[A-Za-z0-9]+(?:[+./_-][A-Za-z0-9]+)*(?: +[A-Za-z0-9]+(?:[+./_-][A-Za-z0-9]+)*)*", title)
+    words = word_pattern.findall(title)
+    preferred = leading_name.group() if leading_name else ""
     headline_font = _font(40, True)
-    # 【三行封面】最多排三行，只有第三行仍有剩余原文时才加三个点，不生成通用口号。
+    for size in (40, 38, 36, 34, 32):
+        font = _font(size, True)
+        if all(_editorial_width(draw, value, font) <= width for value in (*words, preferred)):
+            headline_font = font
+            break
+
+    # 【三行封面】逐行量宽；英文单词、数字和版本号不跨行，超过三行才在最后一行加三个点。
     excerpt, remaining = [], title
     for index in range(3):
         if not remaining:
             break
-        if index == 2:
-            line = remaining
-            if _editorial_width(draw, line, headline_font) > width:
-                while line and _editorial_width(draw, line.rstrip() + "...", headline_font) > width:
-                    line = line[:-1]
-                line = line.rstrip() + "..."
-            excerpt.append(line)
+        if _editorial_width(draw, remaining, headline_font) <= width:
+            excerpt.append(remaining)
             break
+        # 【逗号截句｜2026-12-09】最后一行溢出时，若逗号前的内容放得下，就删去逗号及后文，不加省略号。
+        # 英文千位分隔符（如 1,234）不视为句子断点；完整放得下的标题仍照常保留。
+        if index == 2:
+            comma = re.search(r"，|,(?![0-9])", remaining)
+            if comma:
+                clause = remaining[:comma.start()].rstrip()
+                if clause and _editorial_width(draw, clause, headline_font) <= width:
+                    excerpt.append(clause)
+                    break
+        suffix = "..." if index == 2 else ""
         end = 0
-        while end < len(remaining) and _editorial_width(draw, remaining[:end + 1], headline_font) <= width:
+        while end < len(remaining) and _editorial_width(draw, remaining[:end + 1].rstrip() + suffix, headline_font) <= width:
             end += 1
-        # 优先在附近空格断行，尽量保留完整英文单词；极长单词只能按宽度截断。
-        space = remaining.rfind(" ", 0, end + 1)
-        if 0 < space and space > end * 0.7:
-            end = space
-        excerpt.append(remaining[:end].rstrip())
-        remaining = remaining[end:].lstrip()
+        # 像素断点落在英文单词内部时，把整个单词移到下一行，不依赖空格离断点有多近。
+        safe_end = end
+        for word in word_pattern.finditer(remaining):
+            if word.start() < end < word.end():
+                safe_end = word.start()
+                break
+        if safe_end == 0:
+            # 单个异常长词连最小字号也放不下时，只展示省略预览，禁止把其残余字母放到下一行。
+            suffix = "..."
+            while end and _editorial_width(draw, remaining[:end].rstrip() + suffix, headline_font) > width:
+                end -= 1
+            excerpt.append(remaining[:end].rstrip() + suffix)
+            break
+        excerpt.append(remaining[:safe_end].rstrip() + suffix)
+        remaining = remaining[safe_end:].lstrip()
     return _make_cover_layout(
         headline_lines=excerpt, headline_font=headline_font, selection_method="source_excerpt",
     )

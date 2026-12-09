@@ -609,3 +609,67 @@ def test_overlong_cover_uses_three_lines_then_three_dots(drawing_spy, monkeypatc
     assert all(not line.endswith("...") for line in drawing_spy.core[:2])
     assert drawing_spy.core[2].endswith("...")
     assert VERY_LONG_PAPER.startswith("".join(drawing_spy.core)[:-3])
+
+
+# 【英文换行回归｜2026-12-09】复现当天生产标题，验证缩小字号后机构名完整留在第一行。
+def test_deepmind_source_excerpt_shrinks_instead_of_splitting_word():
+    draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
+    title = "Google DeepMind 发布图像模型 Nano Banana 3，主打精确编辑与分层控制"
+    layout = h._source_title_layout(draw, title, h.SQUARE_TITLE_WIDTH)
+    lines, font = layout["headline"]["lines"], layout["headline"]["font"]
+    assert lines[0] == "Google DeepMind"
+    assert font.size < 40
+    assert len(lines) <= 3
+    assert all(h._editorial_width(draw, line, font) <= h.SQUARE_TITLE_WIDTH for line in lines)
+    assert not any(line.startswith(("d ", "nd ")) for line in lines)
+
+
+def test_excerpt_moves_whole_english_word_to_next_line():
+    draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
+    title = "研究新模型DeepMind提升多模态生成效果" * 6
+    layout = h._source_title_layout(draw, title, h.SQUARE_TITLE_WIDTH)
+    lines = layout["headline"]["lines"]
+    # 所有可见英文字母只能来自完整单词，不允许留下一行 DeepMin、下一行 d。
+    import re
+    assert all(word == "DeepMind" for line in lines for word in re.findall(r"[A-Za-z]+", line))
+    assert len(lines) == 3
+    assert lines[-1].endswith("...")
+
+
+def test_extremely_long_word_is_truncated_once_without_letter_continuation():
+    draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
+    title = "UnbreakableEnglishName" * 30
+    layout = h._source_title_layout(draw, title, h.SQUARE_TITLE_WIDTH)
+    lines = layout["headline"]["lines"]
+    assert len(lines) == 1
+    assert lines[0].endswith("...")
+    assert title.startswith(lines[0][:-3])
+
+
+# 【逗号截句回归｜2026-12-09】最后一行无法完整展示后半句时，在逗号前结束，不显示残句或省略号。
+@pytest.mark.parametrize("comma", ["，", ","])
+def test_last_line_ends_before_comma_instead_of_ellipsis(comma):
+    draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
+    title = "Google DeepMind 发布图像模型 Nano Banana 3" + comma + "主打精确编辑与分层控制"
+    layout = h._source_title_layout(draw, title, h.SQUARE_TITLE_WIDTH)
+    lines = layout["headline"]["lines"]
+    assert len(lines) == 3
+    assert lines[0] == "Google DeepMind"
+    assert lines[-1] == "Banana 3"
+    assert not any("主打" in line or "..." in line or comma in line for line in lines)
+
+
+def test_short_comma_clause_is_preserved_when_it_fits():
+    draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
+    title = "新模型，开源"
+    layout = h._source_title_layout(draw, title, h.SQUARE_TITLE_WIDTH)
+    assert layout["headline"]["lines"] == (title,)
+
+
+def test_comma_outside_last_line_width_keeps_ellipsis():
+    draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
+    title = "共享专家训练策略" * 12 + "，主打推理效率"
+    layout = h._source_title_layout(draw, title, h.SQUARE_TITLE_WIDTH)
+    lines = layout["headline"]["lines"]
+    assert len(lines) == 3
+    assert lines[-1].endswith("...")
