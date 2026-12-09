@@ -137,7 +137,7 @@ def test_lead_selection_and_chinese_preference(drawing_spy, news, papers, expect
     assert expected_title == ''.join(drawing_spy.core)
     assert expected_label in drawing_spy
     assert f'{len(news)} 条热点 · {len(papers)} 篇论文' in drawing_spy
-    assert '11.30' in drawing_spy
+    assert '2026年11月30日' in drawing_spy  # 【完整日期】同步更新原有日期显示断言。
 
 
 @pytest.mark.parametrize('news,papers', [([], []), ([{'title':'  '}], []), ([], [{'title_zh':'','title':None}])])
@@ -445,7 +445,8 @@ def test_real_text_ink_stays_inside_center_crop(drawing_spy, monkeypatch, editio
             assert 0 <= top <= bottom <= 380, value
             central.append(value)
     assert ('AI 论文周报' if edition == 'weekly' else 'AI 情报') in central
-    assert '12.08' in central
+    # 【完整日期回归｜2026-12-09】完整年月日仍须位于中央方形裁切安全区内。
+    assert '2026年12月8日' in central
     with Image.open(io.BytesIO(content)) as image:
         thumbnail = image.crop((square_left, 0, square_right, 380)).resize((160, 160))
         assert len(thumbnail.getcolors(160 * 160)) > 30

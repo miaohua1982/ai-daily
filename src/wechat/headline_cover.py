@@ -894,8 +894,11 @@ def _draw_square_cover(today, news_count: int, papers_count: int, palette, layou
     # 辅助主题名称也限制在左侧，避免论文长栏目穿入中央安全区。
     label_font = _editorial_font(draw, label, SQUARE_LEFT - 76, (17, 16, 14, 12, 10))
     _editorial_text(draw, 38, 105, label, label_font, accent)
-    _editorial_text(draw, 38, 259, str(day.year), _font(20), "#C4D3DA")
-    _editorial_text(draw, 38, 294, day.strftime("%m.%d"), _font(35), white)
+    # 【左侧文案调整｜2026-12-09】日期只保留在中央，左侧改为刊物定位，日报和周报分别说明内容。
+    sidebar_title = "每周论文精选" if edition == "weekly" else "每日 AI 精选"
+    sidebar_subtitle = "研究 · 方法" if edition == "weekly" else "热点 · 前沿"
+    _editorial_text(draw, 38, 259, sidebar_title, _font(24, True), white)
+    _editorial_text(draw, 38, 300, sidebar_subtitle, _font(18), "#C4D3DA")
     counts = f"{papers_count} 篇精选论文" if edition == "weekly" else f"{news_count} 条热点 · {papers_count} 篇论文"
     _editorial_text(draw, 664, 303, counts, _font(16), "#C4D3DA")
 
@@ -917,7 +920,8 @@ def _draw_square_cover(today, news_count: int, papers_count: int, palette, layou
     for index, line in enumerate(headline_lines):
         y = _centered_cover_text(draw, line, y, headline_font, accent if index == 0 else white) + 14
     draw.line((COVER_W // 2 - 32, 312, COVER_W // 2 + 32, 312), fill=accent, width=3)
-    _centered_cover_text(draw, day.strftime("%m.%d"), 333, _font(21), "#C4D3DA")
+    # 【完整日期｜2026-12-09】中央日期显示完整年月日，日报与周报统一使用。
+    _centered_cover_text(draw, f"{day.year}年{day.month}月{day.day}日", 333, _font(21), "#C4D3DA")
     output = io.BytesIO()
     image.save(output, format="PNG")
     print(f"[INFO] Cover title: {layout['selection_method']}; edition={edition}; layout=square_safe")
