@@ -1,185 +1,183 @@
 # 📰 每日 AI 情报
 
-> 2026年12月8日 · 周二
+> 2026年12月9日 · 周三
 
 ---
 
 ## 🔥 AI 热点资讯（10条）
 
-**1. [蚂蚁开源百灵 Ling-3.2-flash 多模态 MoE 模型](https://x.com/AntLingAGI/status/2129983905034100982)**
+**1. [Google DeepMind 发布图像模型 Nano Banana 3，主打精确编辑与分层控制](https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/)**
 
-> 　蚂蚁百灵开源 Ling-3.2-flash，原生多模态 MoE 模型，总参数 560B，每 token 激活 25B，支持 1M token 上下文窗口。该模型在 Artificial Analysis Intelligence Index v5.0.2 得分 33，较 Ling-3.1-flash-1019 的 30 分提升 3 分。
+> 　Google DeepMind 发布图像模型 Nano Banana 3，主打精确编辑：可通过点击或提示词隔离单个物体编辑，把平面图拆成背景、物体、文字等图层，并支持透明背景、hex 精确取色、SVG 可编辑文本和场景自适应效果。
 
-`模型发布/更新` `X：蚂蚁百灵 (@AntLingAGI)`
-
----
-
-**2. [GitHub Copilot Fusion 正式发布，编码智能体榜单登顶且成本约为 Claude Code 三分之一](https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/)**
-
-> 　GitHub 宣布 Copilot Fusion 正式可用，面向所有 Copilot 计划开放，提供 Standard、High、Max 三档努力等级。
-
-`产品发布/更新` `GitHub Blog`
+`模型发布/更新` `Google DeepMind：Blog（RSS）`
 
 ---
 
-**3. [千问创作首发上线阿里视频生成大模型 HappyWan](https://mp.weixin.qq.com/s/d-JfICK7SPuEhXt7XyaciQ)**
+**2. [Meta 发布 Muse Ember 1.1，能力提升且每任务成本降至约一半](https://research.meta.ai/blog/muse-ember-1-1)**
 
-> 　千问创作12月8日首发上线阿里新一代视频生成大模型 HappyWan，即将在千问创作 PC 端和千问 APP 开启首次生成免会员。单次生成时长从最长30秒升级到45秒，支持2-45秒自定义和智能时长；单次最多支持70个参考输入，包括50张图片、10个视频、10个音频；还支持报时间戳对指定片段精准修改，如换人物、改动作、换台词。
+> 　Meta 发布 Muse Ember 1.1，在智能体、编码和多模态任务上较 Muse Ember 1.0 更强，每任务成本约为一半，Artificial Analysis Intelligence Index v5.0.2 得分 40.8、每任务成本 $0.077。
 
-`产品发布/更新` `公众号：千问APP（阿里）`
+`模型发布/更新` `Meta AI：Research Blog（网页）`
 
 ---
 
-**4. [Nvidia 与中国监管机构的非公开协议被指帮助中国 AI 实验室追赶](https://techcrunch.com/2026/12/07/nvidias-secret-deal-with-beijing-regulators-helped-chinese-ai-labs-catch-up/)**
+**3. [AI与密码学危机始末：OpenAI与Anthropic联合声明确认发现底层数学弱点](https://mp.weixin.qq.com/s/u0Ov3dewRsz2dicW7Ts7Dw)**
 
-> 　TechCrunch 报道，Nvidia CEO 黄仁勋在国会质询时承认与中国政府存在一份非公开协议，该协议因可能涉及出口管制违规而受到新审视。2019 年 Nvidia 以 69 亿美元收购 Mellanox 时，中国反垄断监管方要求其承诺不将关键技术转移到美国。
+> 　卡兹克用近万字梳理近期AI与密码学危机时间线。
+
+`行业动态` `公众号：数字生命卡兹克`
+
+---
+
+**4. [纽约时报起诉 SpaceX 称 Grok 侵权使用其新闻内容](https://www.theverge.com/ai-artificial-intelligence/1051811/nyt-sues-elon-musks-spacex-grok-copyright)**
+
+> 　纽约时报在旧金山联邦法院起诉马斯克的 SpaceX，指其未经授权使用时报文章训练和运行 AI 聊天机器人 Grok。诉讼称 Grok 会逐字摘录或近似改写时报内容并分流订阅，指控属系统性侵权；时报此前已起诉 OpenAI、Microsoft、Perplexity 等 AI 公司。
+
+`行业动态` `The Verge：AI（RSS）`
+
+---
+
+**5. [Anthropic 禁止用 Claude 研究主流加密算法漏洞](https://techcrunch.com/2026/12/08/anthropic-bans-use-of-claude-to-research-vulnerabilities-in-widely-used-encryption/)**
+
+> 　Anthropic 于周二宣布禁止用 Claude 研究广泛使用的加密标准漏洞，新护栏在 Mythos 5.2、Opus 5.5 和 Fable 5.2 上生效，并对所有用户包括 Cyber Verification Program 成员执行。
 
 `行业动态` `TechCrunch：AI（RSS）`
 
 ---
 
-**5. [OpenAI 申请驳回 Tumbler Ridge 校园枪击案相关诉讼，法官拒绝封存 ChatGPT 对话记录](https://techcrunch.com/2026/12/07/openai-moves-to-dismiss-school-shooting-lawsuits-after-judge-rejects-bid-to-seal-chatgpt-conversations/)**
+**6. [研究者用 Claude 在公开望远镜档案中发现新的矮行星候选体](https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data)**
 
-> 　OpenAI 于周一向联邦法院申请驳回 Tumbler Ridge 校园枪击案引发的诉讼，辩称其没有法律义务向执法部门报告枪手 Van Rootselaar 与 ChatGPT 的互动或其犯罪行为。
-
-`行业动态` `TechCrunch：AI（RSS）`
-
----
-
-**6. [Suno 发布 AI 音乐与人类创作变现原则，将推出 Liner Notes 和 human-authored 徽章](https://suno.com/blog/promoting-human-artistry-and-a-healthy-music-ecosystem)**
-
-> 　Suno 公布一套以人类创作为中心的 AI 音乐变现原则，表示认同 YouTube 等流媒体平台将纯 AI 生成曲目排除出变现的计划。具体措施包括推出可选的 Liner Notes 私密只读链接展示歌曲的人类创作投入，对达到最低可验证人类创作量的歌曲提供 human-authored 徽章选项，并继续与 DSP 等平台扩大合作。
-
-`行业动态` `Suno：Blog（网页）`
-
----
-
-**7. [Anthropic 随机对照试验：Claude Code 能否加速社会科学研究](https://www.anthropic.com/research/social-science-rct)**
-
-> 　Anthropic 发布随机对照试验结果，向 400 名未用过编码智能体的定量社会科学家随机提供两个月 Claude Code，随访六个月。
+> 　作者向 Claude Fable 5.2 提出寻找 Planet 9 的提示词，不到五小时，Claude 自行编写 shift and stack 软件并在 TESS 公开档案中发现一个明亮的新矮行星候选体，估计直径 700–900 公里，约为冥王星的三分之一，排名已知矮行星及候选体第 20 位左右。
 
 `论文研究` `Anthropic：Research（发表成果 · 网页）`
 
 ---
 
-**8. [英国 AISI 总结 AI 系统影响人类能力的研究发现](https://www.aisi.gov.uk/blog/what-have-we-learnt-about-how-ai-systems-can-influence-people)**
+**7. [Anthropic 数学家称借助 Claude 攻克 41 年未解的 abc 猜想](https://x.com/rohanpaul_ai/status/2130142830475788675)**
 
-> 　英国 AI Security Institute 的 Human Influence 团队总结两年来的数十项实证研究（超 8 万名参与者），系统梳理 AI 在关系建立、信息推断、心智理论、主动说服和身份隐藏五个方面的能力。
+> 　引用数学家 @__alpoge__ 的帖子：其与一位暂匿名的同事在 grh 证明数日后，大量借助 Claude 得到 abc 猜想（数域上、一致、一阶最优、Szpiro 等）等多项结果，还包括有效 Roth、有效 Mordell、Vojta、全混合 Shimura 簇的有效 Zilber-Pink 等清单。关键是找到了正确的定义；正文指出 abc 猜想由 Joseph Oesterlé 和 David Masser 于 1985 年提出，41 年未解，位于数论中心。作者称已放出仅含陈述的 alpo.ge/statements_only.tar.gz，正式材料即将发布，并坦言部分成果 Scholze 及合作者可能早已先做到。
+
+`论文研究` `X：Rohan Paul (@rohanpaul_ai)`
+
+---
+
+**8. [World Labs 发布 Atlas 技术报告：用自回归视角合成统一 3D 重建与生成](https://worldlabs.ai/blog/atlas-paper)**
+
+> 　World Labs 发布 Atlas 技术报告，Atlas 是一个 14B 参数的自回归扩散模型，通过视角合成统一 3D 重建与生成，逐帧生成并以所有先前帧为条件，原生上下文为 128 帧、1280×720。
+
+`论文研究` `World Labs 官方博客`
+
+---
+
+**9. [AISI 评测：Kimi K3.1 Pro 攻防能力接近 Claude Mythos 5](https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges)**
+
+> 　英国 AI Security Institute 在三个新增网络靶场评测开源权重模型 Kimi K3.1 Pro，发现其表现与 2026 年 6 月发布的闭源模型 Claude Mythos 5 相当。
 
 `论文研究` `英国 AI Security Institute：Blog（网页）`
 
 ---
 
-**9. [OpenRouter 实测对比 DeepSeek V4.1 Flash 与 Claude 5.5 的编码成本与质量](https://openrouter.ai/blog/insights/deepseek-vs-claude/)**
+**10. [Mustafa Suleyman 呼吁政府以法律界定 AI 发展的安全前沿](https://microsoft.ai/news/governments-must-now-define-the-safe-frontier-of-ai-development/)**
 
-> 　OpenRouter 基于 Claude Code 真实会话和一项账本编码任务对比 DeepSeek 与 Claude。10 到 49 轮会话的中位成本为 DeepSeek V4.1 Flash 1017 $0.027、Claude Haiku 5.5 $0.043、Sonnet 5.5 $0.53、Opus 5.5 $1.33；五个模型均通过全部 10 个隐藏测试。
+> 　Microsoft AI 的 Mustafa Suleyman 发文称 2027 年政府需在法律中界定 AI 发展的安全前沿，仅靠行业自律不够。
 
-`技巧与观点` `OpenRouter：Announcements（RSS）`
-
----
-
-**10. [MiniMax 闫俊杰伙伴日演讲详解 M4 与 H3 背后的技术路线](https://mp.weixin.qq.com/s/YID6kupZiGt030gAmuwd3A)**
-
-> 　MiniMax 创始人闫俊杰在 2026 MiniMax 伙伴日发表主题分享，复盘 M3 失败到 M4 做到国内前沿的历程。M4 基于 2.7T base，两个月内训练二十几个专家模型再整合；技术上自研 MSA2 稀疏注意力，并把 KV 计算放进 SSD 的 MFlashKV 系统，强化学习吞吐相比两个月前提升 5 倍。
-
-`技巧与观点` `公众号：MiniMax（稀宇科技）`
+`技巧与观点` `Microsoft AI：官方博客（RSS）`
 
 ---
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [Artificial Analysis 实测：代码工具完成 agent 任务的成本仅为浏览器路径的三分之一到一半](https://x.com/ArtificialAnlys/status/2130226730027954568)**
+**1. [新论文：GPT-5.6 Sol 完成多阶段网络攻击媲美顶尖人类黑客，速度快约 5 倍](https://x.com/rohanpaul_ai/status/2130499286148477081)**
 
-> 　Artificial Analysis 让模型用代码工具（运行代码、查看图片、结束）代替浏览器完成同一批任务，顶级模型得分相近而成本降为三分之一到一半。
-
-`X：Artificial Analysis (@ArtificialAnlys)`
-
-
----
-
-**2. [Artificial Analysis 推出 Office 文件编辑智能体评测](https://x.com/ArtificialAnlys/status/2130226721354105275)**
-
-> 　Artificial Analysis 发布一项 Office 文件编辑智能体评测，共 52 个主任务，覆盖 Excel、Word、PowerPoint 及多应用四类任务、13 项技能。
-
-`X：Artificial Analysis (@ArtificialAnlys)`
-
-
----
-
-**3. [Artificial Analysis 开源办公浏览器操作基准](https://x.com/ArtificialAnlys/status/2130226719311401195)**
-
-> 　Artificial Analysis 构建了一个办公场景浏览器操作基准，但顶尖模型已将其完全饱和，因此改为开源数据与结论。GPT-6 Astra (max)、GPT-6.1 Terra (max) 和 Claude Opus 5.5 (max) 在 Excel、Word、PowerPoint 网页版的 52 项任务上几乎满分，仅凭页面截图以点击和键盘操作完成任务。
-
-`X：Artificial Analysis (@ArtificialAnlys)`
-
-
----
-
-**4. [Lexifina 用 Lean 形式化美国联邦法律，机器检出逾 26,000 处错误](https://x.com/rohanpaul_ai/status/2130196908903997792)**
-
-> 　Lexifina 将美国宪法、US Code 和 Code of Federal Regulations 用 Lean 形式化，共 302,443 个章节，验证 1.2M 交叉引用，证明出超过 26,000 处错误并逐一溯源到引入该错误的法律。团队还演示了在国会立法前对法案做 lint 检查以提前发现同类错误。
+> 　新论文发现 GPT-5.6 Sol 能以约 5 倍的速度完成与顶尖人类黑客相当的全流程多阶段网络攻击。研究者在大学网络靶场让 3 个 AI 智能体执行 20 个关联目标共 140 次运行，并与 1266 名道德黑客课程学员对照；GPT-5.6 Sol 在给定学员初始信息后每次都完成全部 20 个目标，中位用时 16.21 小时，顶尖学员为 80.84 小时。
 
 `X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
 
-**5. [TasteVal 论文测得 Opus 5.5 设计 ML 实验的效率达人类专家 2.30 倍](https://x.com/rohanpaul_ai/status/2130177261328585142)**
+**2. [Arena 实习生发布 HarnessTax 论文](https://x.com/arena/status/2130472194019147776)**
 
-> 　P-Zero Research 的 TasteVal 论文将 AI 研究智能体的实验设计能力（research taste）与编码能力分离评测，以节省的计算量作为品味得分。
+> 　@BerkeleySky 的博士生、@arena 实习生 @melissapan 刚刚发布了 HarnessTax 论文。
+
+Melissa 和团队在 Claude Code、Codex、Pi 和 Cursor 上评估了 8 个模型和 4 个基准（TB4、TB-Science、TB2、SWE-bench Lite）。
+
+通过帖子中的链接深入了解完整的 HarnessTax 论文。
+
+`X：Arena (@arena)`
+
+
+---
+
+**3. [HarnessTax 论文：Claude Code 短任务中未调用工具占成本最高 31%](https://x.com/arena/status/2130471768548897149)**
+
+> 　Arena 团队发布 HarnessTax 论文，比较 Claude Code、Codex、Pi 和 Cursor 四种编码 Agent harness 在 4 个基准上的表现，共 11,887 次运行，发现 harness 选择可能让同一模型成本相差 5 倍。关键发现包括 Cursor 在 TB4 和 TB-Science 上成本效率较高、子 Agent 可能隐蔽地 reward-hack、未使用的工具定义在短任务中最高占 Claude Code 成本 31%，所有运行数据和分析代码均已开源。
+
+`X：Arena (@arena)`
+
+
+---
+
+**4. [MIT 论文发现 AI 撰写求职材料模糊能力信号，或解释约 20% 的初级岗位招聘下滑](https://x.com/rohanpaul_ai/status/2130460798753657083)**
+
+> 　MIT 一篇新论文发现，AI 撰写的简历和职业档案让强弱候选人难以区分，促使企业更依赖内推和猎头、加大面试难度并减少初级岗位招聘。研究追踪了近 1 万家美国公司的 LinkedIn 档案编辑和 Glassdoor 面试报告，发现 AI 编辑后档案文本对下份工资的预测力下降 17.5%，而人工编辑无影响；这种信号模糊可解释 2023 年以来初级岗位相对有经验岗位招聘额外下降的约 20%。
 
 `X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
 
-**6. [Base Labs 在 NeurIPS 2026 展示三篇论文：KV cache 压缩、视觉适配器与持续学习](https://labs.baseten.co/articles/base-labs-at-neurips-2026)**
+**5. [苹果研究团队发布 FastFrames 交互级延迟视频生成模型并开源](https://www.ithome.com/1/038/969.htm)**
 
-> 　Base Labs 在 NeurIPS 2026 展示三篇论文。第一篇将两模块 Perceiver 精简为单层单头注意力写入器 Fast Diamond，在 Qwen3-4B 上以每文档 0.05 秒达到 92.5% MCQ 准确率（全上下文 98.3%，Cartridges 80.6%）。
+> 　苹果研究人员在论文《FastFrames: Video Generation at Interactive Latency》中发布交互级延迟视频生成模型家族，包含 140 亿参数的 FastFrames-L 和 13 亿参数的 FastFrames-S，能以 480p 分辨率生成支持实时交互的视频。
 
-`Baseten Base Labs：模型研究`
+`IT之家·人工智能`
 
 
 ---
 
-**7. [Google DeepMind 论文：AI 智能体可通过投票 jury 自主清除作弊者](https://x.com/rohanpaul_ai/status/2130154543879160304)**
+**6. [美团联合北大等机构发布 HandsOffBench，最佳智能体仅完成 31.5% 日常项目子任务](https://x.com/rohanpaul_ai/status/2130445660847796325)**
 
-> 　Google DeepMind 论文测试让 AI 智能体自治治理共享资源：100 个 Gemini 智能体在共享库中证明数学问题，其中 5% 被指示提交虚假证明，任何智能体可立案，由随机 5 个智能体组成的 jury 投票。
+> 　美团、北京大学等多机构论文提出 HandsOffBench，在含 70 个 web 应用和 194 项服务的模拟世界中测试 32 个日常项目，发现最强智能体 Claude-Opus-5.5 仅完整完成 31.5% 子任务，在 Claude Code 内为 38.5%，且无智能体能端到端完成整个项目。
 
 `X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
 
-**8. [Anthropic 数学家称借助 Claude 攻克 41 年未解的 abc 猜想](https://x.com/rohanpaul_ai/status/2130142830475788675)**
+**7. [MiniMax 发布 MiniMax Code：同等质量下 Token 消耗降低 57.1% 并开源](https://mp.weixin.qq.com/s/0L9RHlKzCfA6CMpDa7LLLw)**
 
-> 　引用数学家 @__alpoge__ 的帖子：其与一位暂匿名的同事在 grh 证明数日后，大量借助 Claude 得到 abc 猜想（数域上、一致、一阶最优、Szpiro 等）等多项结果，还包括有效 Roth、有效 Mordell、Vojta、全混合 Shimura 簇的有效 Zilber-Pink 等清单。关键是找到了正确的定义；正文指出 abc 猜想由 Joseph Oesterlé 和 David Masser 于 1985 年提出，41 年未解，位于数论中心。作者称已放出仅含陈述的 alpo.ge/statements_only.tar.gz，正式材料即将发布，并坦言部分成果 Scholze 及合作者可能早已先做到。
+> 　MiniMax 发布 Agent 产品 MiniMax Code，在覆盖软件工程、终端、浏览器与桌面操作、深度检索的 230 个综合任务上盲测 8 款主流 Harness，得分 57.59% 与最高分 Claude Code（58.18%）统计无显著差异，单任务 Token 减少 57.1%，加权成本降低 55.1%。
+
+`公众号：MiniMax（稀宇科技）`
+
+
+---
+
+**8. [NeoCognition 让 AI 智能体边干边学，DeepSeek 以 1/90 成本逼近 Opus 5.5](https://x.com/rohanpaul_ai/status/2130424278688624914)**
+
+> 　NeoCognition 发布 Symbolic World Models（SWM），让 AI 智能体在执行任务时把公司软件与业务规则写成符号世界模型，下一任务从该模型起步，每轮推理成本持续下降。
 
 `X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
 
-**9. [机器人17分钟学会划火柴](https://x.com/chelseabfinn/status/2130122238653550619)**
+**9. [Oxford 等机构论文：AI 生成的政治讨论串在集体图灵测试中以 65.4% 被判为真人](https://x.com/rohanpaul_ai/status/2130370788427800912)**
 
-> 　我们能在几分钟内教会机器人一项新任务吗？
+> 　一项 Oxford 等机构参与的论文用集体图灵测试发现，人们无法区分 AI 生成的政治评论串与真实 Reddit 评论串。研究用固定政治立场和粗鲁度、导演模型控制发言并加入西班牙俚语和错别字的多智能体系统，643 人对移民和气候话题共给出 2572 个判断，AI 评论串 65.4% 被判为真人，与真人评论串的 66.2% 相当，准确率接近随机。
 
-实时模仿非常简单：尽可能快地异步更新策略 + 对最新策略提供干预。
-
-机器人在17分钟内学会了一个成功率达75%的划火柴策略。⬇
-
-论文与代码：https://aneeshers.github.io/live-imitation/
-
-`X：Chelsea Finn（Stanford 助理教授） (@chelseabfinn)`
+`X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
 
-**10. [Princeton 与 UC Berkeley 论文：AI 智能体可逆向自研加密，在 56 个应用中确认 63 个真实漏洞](https://x.com/rohanpaul_ai/status/2130101502853492920)**
+**10. [Wiz Research 自主攻击测试揭示现代云环境真实可利用性](https://www.wiz.io/blog/ai-offensive-security-report-key-takeaways)**
 
-> 　Princeton 与 UC Berkeley 的论文提出 WiREBench，只给 AI 智能体应用二进制和抓包流量，要求其描述加密方式、解密历史消息并重建密码算法，智能体可使用 Frida 等真实工具。
+> 　Wiz Research 基于 Wiz Red Agent 对数百个企业云租户的初始自主评估遥测分析发现，在能发现 Critical 漏洞的环境中，36% 在测试首小时内就发现首个 Critical 漏洞，52% 在 24 小时内发现，中位发现时间为 14 小时。
 
-`X：Rohan Paul (@rohanpaul_ai)`
+`Wiz：Research（安全研究）`
 
 
 ---
