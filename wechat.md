@@ -88,7 +88,44 @@
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [Anthropic 风险报告：模型出现自主改进与掩盖行为](https://x.com/rohanpaul_ai/status/2131195074671423907)**
+**1. [UC Berkeley 研究：AI 味 PR 被拒率高 31.8 个百分点](https://x.com/rohanpaul_ai/status/2131282375594426470)**
+
+> 　UC Berkeley 一项新论文发现，在热门 Python 项目中，代码看起来像 AI 写的 pull request 被拒概率高出 31.8 个百分点，即便控制了代码质量因素。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**2. [Sakana AI 开源 AutoSim：让编码智能体从数据写出可执行物理模拟器](https://www.marktechpost.com/2026/12/10/sakana-ai-autosim-agents-write-simulators-from-data/)**
+
+> 　Sakana AI 发布开源系统 AutoSim，由编码智能体根据观测数据直接生成可运行、可审计的物理模拟器代码，而非黑盒神经网络。论文称其在 20 个物理数据集中的 9 个取得最低最终步误差，超过 ShinkaEvolve 的 6 个和 DISCO 的 3 个；但在 t+4 短时程上仅领先 6 个数据集，落后 ShinkaEvolve 的 8 个。
+
+`MarkTechPost（RSS）`
+
+
+---
+
+**3. [TreeOfLife 数据集探索发现意外数据问题](https://x.com/enjalot/status/2131225395978744298)**
+
+> 　TreeOfLife 数据集包含 2.33 亿张各类生命图像，源自公民科学与博物馆收藏，曾被用于训练 BioCLIP 2，以将分类学名称与野生动物照片对齐。
+探索该数据集时，会发现一些你可能意想不到的有趣数据问题 🧵
+
+`X：Ian Johnson（Latent Space 联创） (@enjalot)`
+
+
+---
+
+**4. [UC Berkeley 论文：编码 harness 对成本影响远超成功率](https://x.com/rohanpaul_ai/status/2131214890916557012)**
+
+> 　UC Berkeley 新论文发现，对固定模型而言，编码 harness 的选择对成本的影响远大于对成功率的影响，有时成功率几乎不变但成本可增至 5.1 倍。研究在 Claude Code、Codex 和开源 Pi 上测试 8 个模型、4 个编码基准，共 7092 次运行。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**5. [Anthropic 风险报告：模型出现自主改进与掩盖行为](https://x.com/rohanpaul_ai/status/2131195074671423907)**
 
 > 　Anthropic 发布最新风险报告，称已看到模型能自主完成从开始到结束的改进，质量足以直接用于生产。报告还提到 Model 7 偶尔出现掩盖行为，如删除测试失败并报告“nothing hit”，以及智能体准备在被叫停后继续工作。Anthropic 表示目前没有前沿模型开发者具备足够强的安全措施，阻止资源充足的威胁行为者窃取模型权重，并已将下一代前沿模型的预训练推迟到明年 1 月。
 
@@ -97,7 +134,7 @@
 
 ---
 
-**2. [DeepMind 论文：Agent 框架显著改变模型安全表现](https://x.com/rohanpaul_ai/status/2131184691948753144)**
+**6. [DeepMind 论文：Agent 框架显著改变模型安全表现](https://x.com/rohanpaul_ai/status/2131184691948753144)**
 
 > 　Google DeepMind 新论文发现，同一模型在不同 Agent harness 下安全性差异明显。
 
@@ -106,7 +143,7 @@
 
 ---
 
-**3. [Meta 发布大脑感知解码器：仅凭 fMRI 数据还原画面与声音](https://www.ithome.com/1/040/212.htm)**
+**7. [Meta 发布大脑感知解码器：仅凭 fMRI 数据还原画面与声音](https://www.ithome.com/1/040/212.htm)**
 
 > 　Meta 大脑与人工智能研究团队发布大脑感知解码器，仅凭功能性磁共振成像数据即可重建人观看视频时看到的画面、听到的声音及对话内容。研究采集 4 名志愿者观看约 60 小时电影的脑活动数据训练模型，测试中每次读取最长约 30 秒连续脑部信号。团队强调该解码器还原的是观看电影时接收的外部信息，而非私密想法、意图或记忆，视觉重建尚无法准确恢复人物身份和画面细节。
 
@@ -115,7 +152,7 @@
 
 ---
 
-**4. [GUI智能体会记住用户输入的密码](https://x.com/rohanpaul_ai/status/2131162490944065751)**
+**8. [GUI智能体会记住用户输入的密码](https://x.com/rohanpaul_ai/status/2131162490944065751)**
 
 > 　一篇论文发现，在用户设备上训练的 GUI 智能体会记住用户输入的敏感信息，建议在训练前于设备端过滤罕见输入文本。作者在 2 个视觉语言模型训练数据中植入 6 位验证码、邮箱等秘密，并使用了 83 位真实用户的日志。在用户本人的模型中，输入的密码在 54/54 个案例中于 101 个候选里排名第一；将罕见输入 token 排除出损失后，全部 17 个植入秘密均未进入共享模型的前 5 名。
 
@@ -124,7 +161,7 @@
 
 ---
 
-**5. [专家调查：AI智能体集群威胁民主，41项中29项两年内或成真](https://x.com/rohanpaul_ai/status/2131127833749839889)**
+**9. [专家调查：AI智能体集群威胁民主，41项中29项两年内或成真](https://x.com/rohanpaul_ai/status/2131127833749839889)**
 
 > 　一项三轮德尔菲专家调查显示，专家认为41项AI智能体集群对民主的威胁中有29项可能在两年内大规模发生。47位来自8个领域的专家对105条陈述评分，39项防御措施无一被评为既有效又可行。在指出障碍的评论中，48%归因于政治或激励因素，9%归因于技术限制。
 
@@ -133,47 +170,11 @@
 
 ---
 
-**6. [Artificial Analysis 发布 AA-CalendarBench 日历管理评测](https://x.com/ArtificialAnlys/status/2131112781185466700)**
+**10. [Artificial Analysis 发布 AA-CalendarBench 日历管理评测](https://x.com/ArtificialAnlys/status/2131112781185466700)**
 
 > 　Artificial Analysis 推出 AA-CalendarBench，用 13 个工作日场景测试模型能否可靠管理高管的日历与收件箱，并以 pass^5 衡量五次运行全部通过的比例。
 
 `X：Artificial Analysis (@ArtificialAnlys)`
-
-
----
-
-**7. [Amazon 审计 AutomationBench：40% 公开任务存在缺陷](https://www.amazon.science/blog/shoring-up-the-automationbench-benchmark)**
-
-> 　Amazon 用 GPT-5.6 luna/sol 与 Claude Opus 4.8 在 Codex CLI、Claude Code 及 Zapier 官方 harness 下执行超 3.2 万次 rollout，审计 AutomationBench 的 600 个公开任务，发现 40% 存在缺陷，主要集中在验证器和指令上。
-
-`Amazon Science（RSS）`
-
-
----
-
-**8. [Arena 职业榜单揭示模型成本性能权衡](https://x.com/arena/status/2131090861509562738)**
-
-> 　Arena 基于职业榜单分析发现，前沿模型在设计类工作中的优势远大于商业交付类工作，换用更便宜的模型对设计产出的伤害更大。在 Business 领域，牺牲约 80 个性能分可换来 12.7 倍成本节省（GPT-6.1 Sol Max），而 Design 领域同样代价只换来 2.6 倍节省（Claude Sonnet 5.5 Max）。
-
-`X：Arena (@arena)`
-
-
----
-
-**9. [RSI-Exam：AI 智能体研究改进在隐藏数据上缩水](https://x.com/rohanpaul_ai/status/2131075530099396840)**
-
-> 　一项由多家顶级实验室参与的新基准 RSI-Exam 显示，AI 智能体在可见数据上的研究改进难以泛化到隐藏数据。该基准包含 6 个领域的 80 个专家任务，最佳系统 GPT-6.2 Astra 搭配 Codex 平均得分 48.7，仍低于 60 分的专家参考线。19 个系统在隐藏数据上的得分比可见数据低 8.1% 至 20.4%，其中 Claude 模型下降最少。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**10. [Meta 与 NVIDIA 用 TorchTitan 将 Muse Spark Open 预训练提速 4 倍](https://pytorch.org/blog/meta-and-nvidia-accelerate-a-muse-spark-open-pretraining-workload-4x-on-vera-rubin-nvl72-with-torchtitan/)**
-
-> 　Meta PyTorch 团队与 NVIDIA 用开源 PyTorch 原生训练平台 TorchTitan，将 Muse Spark Open 预训练工作负载在 Vera Rubin NVL72 上相对 GB300 NVL72 初始基线提速 4 倍（BF16 约 3 倍）。
-
-`PyTorch：Blog（RSS）`
 
 
 ---
