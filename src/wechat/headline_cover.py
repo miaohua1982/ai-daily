@@ -710,6 +710,24 @@ def _source_title_layout(draw, title, width):
             if word.start() < end < word.end():
                 safe_end = word.start()
                 break
+        # 【中文截词修复】只有断点落在连续汉字之间才分词，避免把“细胞”截成“细...”。
+        if 0 < safe_end < len(remaining) and re.fullmatch(r"[㐀-鿿]{2}", remaining[safe_end-1:safe_end+1]):
+            import jieba
+            for _, start, stop in jieba.tokenize(remaining):
+                if start < safe_end < stop:
+                    safe_end = start
+                    break
+                if start >= safe_end:
+                    break
+        # 最后一行若只剩功能说明的起始动词，连同动词一起省去。
+        if suffix and safe_end:
+            fragment = remaining[:safe_end].rstrip()
+            trimmed = re.sub(r"(?:预测|支持|用于)$", "", fragment).rstrip()
+            if trimmed != fragment:
+                if not trimmed and excerpt:
+                    break
+                if trimmed:
+                    safe_end = len(trimmed)
         if safe_end == 0:
             # 单个异常长词连最小字号也放不下时，只展示省略预览，禁止把其残余字母放到下一行。
             suffix = "..."
@@ -741,6 +759,10 @@ def _select_cover_layout(draw, title, summary, width, is_paper):
             product_name = product_name.rstrip(".")
         intro_font = _editorial_font(draw, intro_text, width, (35, 31, 27, 23))
         headline_font = _editorial_font(draw, product_name, width, (85, 76, 66, 56, 46, 36))
+        # 【发布标题修复】机构、动作和产品名已构成完整标题。即使“预测”等说明前没有逗号，
+        # 也先为完整的英文产品名试较小字号，再考虑使用第三行。
+        if headline_font is None:
+            headline_font = _editorial_font(draw, product_name, width, (34, 32, 30, 28))
         if intro_font and headline_font:
             # 【排版结构优化】引导文字和主标题各自携带字体，不再计算未绘制的 detail。
             return _make_cover_layout(

@@ -29,7 +29,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
-          pip install Pillow
+          # 微信封面的超长中文标题按词截断。
+          pip install Pillow jieba
 
       - name: Generate and publish weekly papers draft
         run: python generate_wechat_papers_weekly.py

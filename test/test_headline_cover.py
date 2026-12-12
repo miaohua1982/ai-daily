@@ -688,3 +688,10 @@ def test_illustration_blank_corners_keep_cover_gradient(theme):
             assert actual.getpixel(corner) == background.getpixel(corner)
         assert ImageChops.difference(actual.crop((664, 112, 872, 264)),
                                      background.crop((664, 112, 872, 264))).getbbox() is not None
+
+# 【发布标题回归】真实归档标题应在产品名结束，功能说明无需填满第三行。
+def test_alphafold_kinome_release(drawing_spy, monkeypatch):
+    monkeypatch.setattr(h, '_rewrite_cover_title', Mock(side_effect=AssertionError('应直接采用原文')))
+    title = 'Google DeepMind 发布 AlphaFold Kinome 预测细胞激酶信号网络'
+    h.generate_headline_cover('2026-12-11', [{'title': title}], [])
+    assert drawing_spy.core == ['Google DeepMind 发布', 'AlphaFold Kinome']

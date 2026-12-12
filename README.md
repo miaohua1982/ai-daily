@@ -147,7 +147,7 @@ cd ai-daily
 pip install -r requirements.txt
 ```
 
-> 微信封面图生成需要额外安装 Pillow：`pip install Pillow`
+> 微信封面图生成需要额外安装 Pillow 和中文分词库 jieba：`pip install Pillow jieba`
 
 ### 3. 配置环境变量
 
@@ -356,7 +356,7 @@ NewsNow ──→ fetch_data ──→ dedup_data ──→ filter_data ──�
 | 层面 | 技术 |
 |---|---|
 | 语言 | Python 3.13 |
-| 依赖 | PyYAML（唯一硬依赖）、Pillow（微信封面图，可选） |
+| 依赖 | PyYAML（唯一硬依赖）、Pillow、jieba（微信封面图，可选） |
 | CI/CD | GitHub Actions |
 | AI 服务 | DeepSeek（过滤 + 翻译）、阿里云 DashScope（Embedding 语义去重） |
 | 数据源 | AI HOT API、arXiv API、HuggingFace API、NewsNow API |
