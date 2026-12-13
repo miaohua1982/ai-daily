@@ -1,72 +1,41 @@
-# ======================================================================
-# 【测试新增标识｜2026-11-30｜日报封面流程】
-# 文件：test/test_headline_cover_flow.py
-# 原因：验证 cover_style / WECHAT_COVER_STYLE、异常回退及上传所用字节。
-# 只模拟上传和草稿创建，不执行真实发布；不改动生产脚本。
-# ======================================================================
-"""Headline/classic 的配置优先级、兼容回退与发布集成。"""
+"""【统一封面回归｜2026-12-13】验证两种刊物使用同一入口，绘制失败时禁止上传。"""
 import importlib
 from unittest.mock import Mock
+
 import pytest
 
 
 @pytest.fixture
-def daily(monkeypatch):
-    module = importlib.import_module('generate_wechat')
-    monkeypatch.setattr(module, '_config', dict(module._config))
-    return module
+def daily():
+    return importlib.import_module("generate_wechat")
 
 
-@pytest.mark.parametrize('config_style,env_style,expected', [
-    ('headline', None, 'headline'),
-    ('classic', None, 'classic'),
-    ('headline', 'classic', 'classic'),
-    ('classic', ' HEADLINE ', 'headline'),
-    ('headline', 'unknown', 'classic'),
-    (None, None, 'classic'),
-    ('headline', '', 'headline'),
-])
-def test_style_precedence_and_reversible_switch(monkeypatch, daily, config_style, env_style, expected, capsys):
-    headline_module = importlib.import_module('src.wechat.headline_cover')
-    if config_style is None:
-        daily._config.pop('cover_style', None)
-    else:
-        daily._config['cover_style'] = config_style
-    if env_style is not None:
-        monkeypatch.setenv('WECHAT_COVER_STYLE', env_style)
-    headline = Mock(return_value=b'headline-png')
-    classic = Mock(return_value=b'classic-png')
-    monkeypatch.setattr(headline_module, 'generate_headline_cover', headline)
-    monkeypatch.setattr(daily, 'generate_cover', classic)
-    news, papers = [{'title':'新闻'}], [{'title':'论文'}]
-    assert daily._generate_daily_cover('2026-11-30', news, papers) == (b'headline-png' if expected=='headline' else b'classic-png')
-    if expected=='headline':
-        headline.assert_called_once_with('2026-11-30', news, papers)
-        classic.assert_not_called()
-    else:
-        classic.assert_called_once_with('2026-11-30', 1, 1)
-        headline.assert_not_called()
-    if env_style=='unknown':
-        assert 'Unknown daily cover style' in capsys.readouterr().err
+def test_shared_cover_entrypoint(daily):
+    from src.wechat import generate_headline_cover
+    weekly = importlib.import_module("generate_wechat_papers_weekly")
+    assert daily.generate_headline_cover is weekly.generate_headline_cover is generate_headline_cover
 
 
-@pytest.mark.parametrize('exception', [ValueError('no title'), OSError('font failure'), ImportError('missing dependency')])
-def test_headline_errors_use_classic(monkeypatch, daily, exception, capsys):
-    headline_module = importlib.import_module('src.wechat.headline_cover')
-    daily._config['cover_style'] = 'headline'
-    monkeypatch.setattr(headline_module, 'generate_headline_cover', Mock(side_effect=exception))
-    classic = Mock(return_value=b'classic')
-    monkeypatch.setattr(daily, 'generate_cover', classic)
-    assert daily._generate_daily_cover('2026-11-30', [], []) == b'classic'
-    classic.assert_called_once_with('2026-11-30', 0, 0)
-    assert 'using classic cover' in capsys.readouterr().err
+@pytest.mark.parametrize("weekly", [False, True])
+@pytest.mark.parametrize("failure", [None, OSError("font failure"), RuntimeError("render failure")])
+def test_cover_failure_stops_publication(monkeypatch, weekly, failure):
+    publisher = importlib.import_module("generate_wechat_papers_weekly" if weekly else "generate_wechat")
+    monkeypatch.setattr(publisher, "APPID", "fake")
+    monkeypatch.setattr(publisher, "APPSECRET", "fake")
+    monkeypatch.setattr(publisher, "get_access_token", Mock(return_value="fake-token"))
+    upload, draft = Mock(), Mock()
+    monkeypatch.setattr(publisher, "upload_image", upload)
+    monkeypatch.setattr(publisher, "create_draft", draft)
 
-
-def test_classic_failure_is_not_silently_successful(monkeypatch, daily):
-    daily._config['cover_style'] = 'classic'
-    monkeypatch.setattr(daily, 'generate_cover', Mock(side_effect=OSError('no fonts')))
-    with pytest.raises(OSError, match='no fonts'):
-        daily._generate_daily_cover('2026-11-30', [], [])
+    # 无可用标题时走真实校验；其余情况模拟新版连简化绘制也无法完成。
+    if failure is not None:
+        monkeypatch.setattr(publisher, "generate_headline_cover", Mock(side_effect=failure))
+    papers = [{"title": "https://example.org"}] if failure is None else [{"title": "论文"}]
+    args = (papers,) if weekly else ([], papers)
+    with pytest.raises(ValueError if failure is None else type(failure)):
+        publisher.publish_to_wechat(*args, "2026-12-13", "<p>正文</p>")
+    upload.assert_not_called()
+    draft.assert_not_called()
 
 
 def test_publish_uploads_selected_cover(monkeypatch, daily):
@@ -74,14 +43,14 @@ def test_publish_uploads_selected_cover(monkeypatch, daily):
     monkeypatch.setattr(daily, 'APPSECRET', 'fake')
     monkeypatch.setattr(daily, 'get_access_token', Mock(return_value='fake-token'))
     select = Mock(return_value=b'selected-headline-cover')
-    monkeypatch.setattr(daily, '_generate_daily_cover', select)
+    monkeypatch.setattr(daily, 'generate_headline_cover', select)
     upload = Mock(return_value='fake-media')
     monkeypatch.setattr(daily, 'upload_image', upload)
     draft = Mock(return_value=True)
     monkeypatch.setattr(daily, 'create_draft', draft)
     news, papers = [{'title':'news'}], [{'title':'paper'}]
     assert daily.publish_to_wechat(news, papers, '2026-11-30', '<p>content</p>') == 0
-    select.assert_called_once_with('2026-11-30', news, papers)
+    select.assert_called_once_with('2026-11-30', news, papers, edition='daily')
     upload.assert_called_once_with(daily.WECHAT_BASE, 'fake-token', b'selected-headline-cover')
     assert draft.call_args.args[2] == 'fake-media'
 
@@ -90,20 +59,11 @@ def test_local_mode_never_generates_or_uploads_cover(monkeypatch, daily):
     monkeypatch.setattr(daily, 'is_local_only', lambda:True)
     monkeypatch.setattr(daily, 'build_local_artifacts', Mock(return_value=([{'title':'news'}], [], '2026-11-30', 'html')))
     cover = Mock(); upload = Mock(); publish = Mock()
-    monkeypatch.setattr(daily, '_generate_daily_cover', cover)
+    monkeypatch.setattr(daily, 'generate_headline_cover', cover)
     monkeypatch.setattr(daily, 'upload_image', upload)
     monkeypatch.setattr(daily, 'publish_to_wechat', publish)
     assert daily.main() == 0
     cover.assert_not_called(); upload.assert_not_called(); publish.assert_not_called()
-
-
-def test_real_empty_headline_input_falls_back(monkeypatch, daily, capsys):
-    daily._config['cover_style'] = 'headline'
-    classic = Mock(return_value=b'classic-no-content')
-    monkeypatch.setattr(daily, 'generate_cover', classic)
-    assert daily._generate_daily_cover('2026-11-30', [], []) == b'classic-no-content'
-    classic.assert_called_once_with('2026-11-30', 0, 0)
-    assert 'ValueError' in capsys.readouterr().err
 
 
 # 【统一封面发布回归｜2026-12-08】周报传完整论文列表，不再调用旧数量封面。

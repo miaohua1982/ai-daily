@@ -1,7 +1,6 @@
 # ======================================================================
 # 【白盒测试修改标识｜2026-10-18｜新增】
 # 文件：test/test_publication.py
-# 【同步适配标识｜2026-11-30】日报发布已改用封面选择函数，按新边界模拟，避免旧测试意外真实绘图。
 # 修改内容及原因：模拟微信/视频请求与发布编排，验证成功和失败路径，绝不真实发布。
 # 范围：仅测试/测试配置；不修改生产逻辑，不执行真实外部发布。
 # ======================================================================
@@ -82,8 +81,8 @@ def test_publish_stages(monkeypatch,publisher,item,stage):
     monkeypatch.setattr(publisher,'APPID','' if stage=='credentials' else 'fake')
     monkeypatch.setattr(publisher,'APPSECRET','fake')
     token=Mock(return_value=None if stage=='token' else 'token');monkeypatch.setattr(publisher,'get_access_token',token)
-    # 【统一封面测试适配｜2026-12-08】周报切换到主题生成器，继续隔离真实绘图和上传。
-    monkeypatch.setattr(publisher,'generate_headline_cover' if weekly else '_generate_daily_cover',Mock(return_value=b'cover'))
+    # 【统一封面测试｜2026-12-13】日报和周报模拟同一生成函数，隔离真实绘图和上传。
+    monkeypatch.setattr(publisher,'generate_headline_cover',Mock(return_value=b'cover'))
     image=Mock(return_value=None if stage=='image' else 'image');monkeypatch.setattr(publisher,'upload_image',image)
     draft=Mock(return_value=stage!='draft');monkeypatch.setattr(publisher,'create_draft',draft)
     papers=[] if stage=='empty' else [item]

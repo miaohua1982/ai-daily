@@ -1,7 +1,7 @@
 # ======================================================================
 # 【白盒测试修改标识｜2026-10-18｜新增】
 # 文件：test/conftest.py
-# 【同步适配标识｜2026-11-30】Response 增加 headers 支持 gzip，并隔离封面样式环境变量。
+# 【统一封面｜2026-12-13】已移除旧样式开关，不再清理该环境变量。
 # 修改内容及原因：隔离 API 凭证，禁止未模拟的 HTTP、socket 和子进程；提供公共样本。
 # 范围：仅测试/测试配置；不修改生产逻辑，不执行真实外部发布。
 # ======================================================================
@@ -45,7 +45,7 @@ def isolated(monkeypatch):
     monkeypatch.setattr(time, 'sleep', Mock())
     u = importlib.import_module('utils.utils')
     monkeypatch.setattr(u, '_dot_env_cache', {})
-    for key in ('EMBEDDING_API_KEY','DEEPSEEK_API_KEY','WECHAT_APPID','WECHAT_APPSECRET','WECHAT_LOCAL_ONLY','WECHAT_VIDEO_FILE','WECHAT_COVER_STYLE'):
+    for key in ('EMBEDDING_API_KEY','DEEPSEEK_API_KEY','WECHAT_APPID','WECHAT_APPSECRET','WECHAT_LOCAL_ONLY','WECHAT_VIDEO_FILE'):
         monkeypatch.delenv(key, raising=False)
     yield
     assert not attempted, 'An unstubbed external operation was attempted'

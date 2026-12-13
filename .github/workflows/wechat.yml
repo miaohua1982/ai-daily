@@ -29,7 +29,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
           # 微信封面的超长中文标题按词截断。
-          pip install Pillow jieba
+          # 【配置解析】显式安装 PyYAML，确保 arXiv 分类行尾注释不进入查询。
+          python -m pip install Pillow jieba "PyYAML>=6.0"
 
       - name: Generate and publish WeChat draft
         run: python generate_wechat.py

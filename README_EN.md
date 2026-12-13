@@ -93,7 +93,7 @@ ai-daily/
 │       ├── fetcher.py         #   Fetch/filter and cross-section dedup
 │       ├── weekly_fetcher.py  #   Beijing natural-week selection
 │       ├── renderer.py        #   WeChat draft HTML rendering
-│       ├── cover.py           #   Cover image generation (Pillow)
+│       ├── headline_cover.py  #   Shared daily and weekly headline covers (Pillow)
 │       └── api.py             #   WeChat API client
 │
 ├── utils/
@@ -147,7 +147,7 @@ cd ai-daily
 pip install -r requirements.txt
 ```
 
-> WeChat cover image generation requires Pillow: `pip install Pillow`
+> WeChat cover image generation requires Pillow and jieba. Install both with `pip install Pillow jieba`
 
 ### 3. Configure Environment Variables
 
@@ -335,7 +335,8 @@ Fetch/filter news and papers -> unified URL/semantic dedup (news wins) -> per-se
 ```
 
 - Defaults: at most 10 news items and 10 papers. Local-only mode still fetches/deduplicates but does not upload or create a draft.
-- Pillow generates the cover. The WeChat API creates a draft, not a public post. Workflow steps send success/failure notifications through ServerChan.
+- Both editions call `generate_headline_cover()`. The daily edition uses the first valid news title, falling back to a paper. The weekly edition uses papers only. Publication stops if simplified rendering also fails.
+- The WeChat API creates a draft without publishing it. Workflow steps send success/failure notifications through ServerChan.
 
 ### Weekly Papers (generate_wechat_papers_weekly.py)
 
@@ -353,7 +354,7 @@ Fetch/filter news and papers -> unified URL/semantic dedup (news wins) -> per-se
 | Layer | Technology |
 |---|---|
 | Language | Python 3.13 |
-| Dependencies | PyYAML (only hard dependency), Pillow (WeChat cover image, optional) |
+| Dependencies | PyYAML (only hard dependency), Pillow and jieba (WeChat covers) |
 | CI/CD | GitHub Actions |
 | AI Services | DeepSeek (filtering + translation), Alibaba Cloud DashScope (Embedding semantic dedup) |
 | Data Sources | AI HOT API, arXiv API, HuggingFace API, NewsNow API |

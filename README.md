@@ -93,7 +93,7 @@ ai-daily/
 │       ├── fetcher.py         #   复用抓取/过滤 + 新闻论文统一去重
 │       ├── weekly_fetcher.py  #   北京时间自然周过滤 + 排序精选
 │       ├── renderer.py        #   微信草稿 HTML 渲染
-│       ├── cover.py           #   封面图生成（Pillow）
+│       ├── headline_cover.py  #   日报与论文周报共用的主题封面（Pillow）
 │       └── api.py             #   微信 API 客户端
 │
 ├── utils/
@@ -338,7 +338,8 @@ NewsNow ──→ fetch_data ──→ dedup_data ──→ filter_data ──�
 ```
 
 - 默认最多 10 条新闻和 10 篇论文；本地模式也会抓取和去重，但不上传封面或创建草稿。
-- Pillow 生成封面；微信 API 只创建草稿，不自动正式发表。成功/失败通知由 workflow 调用 Server 酱。
+- 日报用首条有效新闻生成封面，缺少新闻时选首篇有效论文。周报只选论文。两者均调用 `generate_headline_cover()`，简化绘制仍失败时停止发布。
+- 微信 API 只创建草稿，不自动正式发表。成功/失败通知由 workflow 调用 Server 酱。
 
 ### 论文周报（generate_wechat_papers_weekly.py）
 

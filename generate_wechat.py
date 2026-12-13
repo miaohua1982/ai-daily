@@ -10,7 +10,7 @@ Scheduled after daily (05:00) and papers (06:00) - Beijing time.
 
 辅助函数已拆分至 src/wechat/ 目录：
   - src/wechat/fetcher.py   内容获取（复用 generate_daily/papers 的 fetch + dedup）
-  - src/wechat/cover.py     封面图生成（Pillow 绘图 + 字体查找）
+  - src/wechat/headline_cover.py 日报与周报共用的主题封面
   - src/wechat/api.py       微信 API 客户端（HTTP + access_token + 上传 + 草稿）
   - src/wechat/renderer.py  微信草稿渲染（HTML + Markdown 双格式，组合 news + papers）
   - generate_wechat.py      编排（配置加载 + 两阶段：本地产出 → 微信发布）
@@ -28,7 +28,7 @@ from pathlib import Path
 from utils import get_dot_env, load_config, get_now_date_str
 from src.wechat.renderer import render_wechat_html, render_wechat_md, wrap_wechat_html_doc
 from src.wechat.fetcher import fetch_news, fetch_papers, cross_dedup_news_papers
-from src.wechat.cover import generate_cover
+from src.wechat.headline_cover import generate_headline_cover
 from src.wechat.api import get_access_token, upload_image, create_draft
 
 # -- Configuration ---------------------------------------------------------
@@ -123,24 +123,6 @@ def build_local_artifacts():
     return news, papers, date_str, content_html
 
 
-def _generate_daily_cover(date_str, news, papers):
-    style = (os.environ.get("WECHAT_COVER_STYLE") or _config.get("cover_style", "classic")).strip().lower()
-    if style == "headline":
-        try:
-            from src.wechat.headline_cover import generate_headline_cover
-
-            cover = generate_headline_cover(date_str, news, papers)
-            print("[INFO] Daily cover style: headline")
-            return cover
-        except Exception as exc:
-            print(f"[WARN] Headline cover failed ({type(exc).__name__}); using classic cover", file=sys.stderr)
-    elif style != "classic":
-        print("[WARN] Unknown daily cover style; using classic cover", file=sys.stderr)
-
-    print("[INFO] Daily cover style: classic")
-    return generate_cover(date_str, len(news), len(papers))
-
-
 # -- Phase 2: publish to WeChat --------------------------------------------
 def publish_to_wechat(news, papers, date_str, content_html) -> int:
     """取 access token → 生成封面 → 上传封面 → 建草稿。需要 WECHAT_APPID/APPSECRET。"""
@@ -155,7 +137,8 @@ def publish_to_wechat(news, papers, date_str, content_html) -> int:
         return 1
 
     print("[INFO] Generating cover image...")
-    cover_bytes = _generate_daily_cover(date_str, news, papers)
+    # 【统一封面｜2026-12-13】与周报共用新版生成器。简化绘制也失败时终止发布，避免上传旧统计卡片。
+    cover_bytes = generate_headline_cover(date_str, news, papers, edition="daily")
 
     print("[INFO] Uploading cover image to WeChat...")
     thumb_media_id = upload_image(WECHAT_BASE, token, cover_bytes)

@@ -10,14 +10,17 @@ import io
 from unittest.mock import Mock
 from PIL import Image,ImageFont
 import pytest
-c=importlib.import_module('src.wechat.cover')
+c=importlib.import_module('src.wechat.headline_cover')
 
-@pytest.mark.parametrize('weekly',[False,True])
-def test_cover_png(weekly):
-    content=c.generate_weekly_cover('2026-10-18',10) if weekly else c.generate_cover('2026-10-18',1,10)
+# 【统一封面回归】通过唯一公开入口验证日报、周报均能生成完整 PNG。
+@pytest.mark.parametrize("edition", ["daily", "weekly"])
+def test_cover_png(edition):
+    news = [{"title": "热点新闻"}] if edition == "daily" else []
+    content = c.generate_headline_cover("2026-10-18", news, [{"title_zh": "精选论文"}], edition=edition)
     with Image.open(io.BytesIO(content)) as image:
-        assert image.format=='PNG' and image.size==(c.COVER_W,c.COVER_H)
+        assert image.format == "PNG" and image.size == (c.COVER_W, c.COVER_H)
         image.verify()
+
 
 def test_font_fallbacks(monkeypatch,tmp_path):
     marker=ImageFont.load_default()
@@ -37,5 +40,3 @@ def test_font_fallbacks(monkeypatch,tmp_path):
     monkeypatch.setattr(c,'WIN_FONTS_DIR',str(tmp_path/'missing'))
     monkeypatch.setattr(c.ImageFont,'load_default',Mock(return_value=marker))
     assert c._find_chinese_font(12) is marker
-    monkeypatch.setattr(c,'_find_chinese_font',Mock(side_effect=OSError('no font')))
-    assert c._load_fonts()==(marker,)*6

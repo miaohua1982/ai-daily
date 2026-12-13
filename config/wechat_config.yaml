@@ -6,9 +6,7 @@ wechat_base: "https://api.weixin.qq.com"
 # 站点地址（用于 HTML 中链接回源）
 repo_url: "https://miaohua1982.github.io/ai-daily/"
 
-# 日报封面：headline 为新版，classic 为原版（也可用 WECHAT_COVER_STYLE 覆盖）
-cover_style: "headline"
-
+# 【统一封面｜2026-12-13】日报和论文周报固定使用主题封面，无需配置样式。
 # 草稿标题模板（{date} 替换为 YYYYMMDD 格式）
 title_template: "AI情报 | {date}"
 

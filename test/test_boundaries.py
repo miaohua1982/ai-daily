@@ -61,8 +61,9 @@ def test_renderer_date_boundaries(monkeypatch,item):
 
 def test_font_scan_absent_and_broken(monkeypatch,tmp_path):
     import subprocess
-    c=importlib.import_module('src.wechat.cover')
-    from PIL import ImageFont,ImageDraw,Image
+    # 【统一封面回归】字体查找已迁入新版，保留缺失字体和损坏字体两种边界。
+    c=importlib.import_module('src.wechat.headline_cover')
+    from PIL import ImageFont
     marker=ImageFont.load_default()
     monkeypatch.setattr(c.ImageFont,'load_default',lambda:marker)
     monkeypatch.setattr(c,'CHINESE_FONT_CANDIDATES',[])
@@ -73,10 +74,6 @@ def test_font_scan_absent_and_broken(monkeypatch,tmp_path):
     monkeypatch.setattr(c,'WIN_FONT_KEYWORDS',['cjk'])
     monkeypatch.setattr(c.ImageFont,'truetype',Mock(side_effect=OSError('broken font')))
     assert c._find_chinese_font(12) is marker
-    monkeypatch.setattr(c,'WARM_WASH_RADIUS',1)
-    image=Image.new('RGB',(c.COVER_W,c.COVER_H),'white')
-    c._draw_background(image,ImageDraw.Draw(image),c.COVER_W,c.COVER_H)
-    assert image.getpixel((0,0))==c.ACCENT_BAR_COLOR
 
 def test_weekly_missing_id(monkeypatch,item):
     m=importlib.import_module('src.wechat.weekly_fetcher')
