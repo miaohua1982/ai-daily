@@ -4,17 +4,9 @@
 
 ---
 
-## 🔥 AI 热点资讯（5条）
+## 🔥 AI 热点资讯（4条）
 
-**1. [https://x.com/OpenAI/status/2131466959531442389?a=YeSr2t86SCoYYs1Q-3M&s=20](https://x.com/arena/status/2131844174781845787)**
-
-> 　https://x.com/OpenAI/status/2131466959531442389?a=YeSr2t86SCoYYs1Q-3M&s=20
-
-`模型发布/更新` `X：Arena (@arena)`
-
----
-
-**2. [Anthropic 的 Ado Kukic 演示 Claude Code 新增 Learn by Doing 输出风格](https://x.com/adocomplete/status/2131826423690109002)**
+**1. [Anthropic 的 Ado Kukic 演示 Claude Code 新增 Learn by Doing 输出风格](https://x.com/adocomplete/status/2131826423690109002)**
 
 > 　Anthropic 开发者关系的 Ado Kukic 演示 Claude Code 的 Learn by Doing 输出风格：Claude 给出含 Context、Your Task 和 Guidance 的提示后暂停，等你写完代码并确认，它会先点评一条见解再继续。开启方式为在 v2.1.269 及以上版本运行 /output-style learning。
 
@@ -22,7 +14,7 @@
 
 ---
 
-**3. [OpenAI 11月营收目标大面积未达成，增长明显放缓](https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/)**
+**2. [OpenAI 11月营收目标大面积未达成，增长明显放缓](https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/)**
 
 > 　据《华尔街日报》报道，OpenAI 11月多数营收目标未达成，企业产品销售额差 42%，企业客户销售环比仅增 1%，消费者业务增 6%，年化营收约 500 亿美元。放缓可能原因是年内降价和 GPT 6.2 反响平平，公司希望刚发布的 6.3 Astra 能扭转局面。
 
@@ -30,7 +22,7 @@
 
 ---
 
-**4. [PostHog 披露遭链式攻击事件，329 个第三方 AI 提供商密钥泄露](https://posthog.com/blog/posthog-attack-dec-2026)**
+**3. [PostHog 披露遭链式攻击事件，329 个第三方 AI 提供商密钥泄露](https://posthog.com/blog/posthog-attack-dec-2026)**
 
 > 　PostHog 安全团队披露，12 月 6 日至 8 日攻击者利用 MCP 服务器漏洞、SQL 注入和权限校验缺陷链式入侵其内部系统，目标是 OpenAI、Anthropic、Google 等提供商的 AI 推理密钥，共窃取 329 个密钥并查看 321 名客户的姓名和邮箱，影响不足 0.5% 的使用组织。
 
@@ -38,7 +30,7 @@
 
 ---
 
-**5. [作者为 GPT-6.3 Astra 持久模式手搓自我打分提示语](https://x.com/aiwarts/status/2131591452425912595)**
+**4. [作者为 GPT-6.3 Astra 持久模式手搓自我打分提示语](https://x.com/aiwarts/status/2131591452425912595)**
 
 > 　作者为 GPT-6.3 Astra Persistent Mode（持久模式）编写了一个新提示语，加入执行过程中自我打分和自我修正的逻辑。提示词要求模型开工前复述理解并确认红线、及格线和止损线，之后进入自我打回循环，逐项核查未通过就改到通过，最终按成品、自检证据和待人工复核事项三部分交卷。
 
