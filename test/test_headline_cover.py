@@ -284,6 +284,8 @@ def test_cover_request_reuses_config_and_limits_output(monkeypatch):
     assert payload['model'] == 'configured-model'
     assert '最多 18 单位' in payload['messages'][0]['content']
     assert '返回前逐行核对' in payload['messages'][0]['content']
+    assert '省略其姓名' in payload['messages'][0]['content']
+    assert '正式产品名、功能名' in payload['messages'][0]['content']
     assert json.loads(payload['messages'][1]['content']) == {'title': '标题', 'summary': '摘要'}
     assert utils.load_config.call_args.args[0].name == 'papers_config.yaml'
 
@@ -353,7 +355,7 @@ def test_editorial_cellgemma_keeps_full_product_name_inside_square(drawing_spy, 
         'category': 'ai-models',
     }
     before = lead.copy()
-    rewrite = Mock(side_effect=AssertionError('known product should not call the model'))
+    rewrite = Mock(return_value=None)
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     assert_png(h.generate_headline_cover('2026-12-02', [lead], [{}] * 3))
     # 【统一封面测试】中央保留动作与完整名称，辅助摘要不挤占方形主标题区。
@@ -361,15 +363,68 @@ def test_editorial_cellgemma_keeps_full_product_name_inside_square(drawing_spy, 
     assert 'AI 情报' in drawing_spy
     assert '1 条热点 · 3 篇论文' in drawing_spy
     assert lead == before
-    rewrite.assert_not_called()
+    rewrite.assert_called_once_with(lead['title'], lead['summary'])
 
 
 def test_editorial_preserves_product_version_and_drops_long_detail(drawing_spy, monkeypatch):
-    rewrite = Mock()
+    rewrite = Mock(return_value=None)
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     title = '字节 Seed 发布 Seed Audio 1.5，' + '支持视频参考与音频分轨生成' * 50
     assert_png(h.generate_headline_cover('2026-12-02', [{'title': title}], []))
     assert drawing_spy.core == ['字节 Seed 发布', 'Seed Audio 1.5']
+    rewrite.assert_called_once_with(title, '')
+
+
+CLAUDE_DEMO_TITLE = "Anthropic 的 Ado Kukic 演示 Claude Code 新增 Learn by Doing 输出风格"
+CLAUDE_DEMO_SUMMARY = (
+    "Anthropic 开发者关系的 Ado Kukic 演示 Claude Code 的 Learn by Doing 输出风格："
+    "Claude 给出含 Context、Your Task 和 Guidance 的提示后暂停，等你写完代码并确认，"
+    "它会先点评一条见解再继续。开启方式为在 v2.1.269 及以上版本运行 /output-style learning。"
+)
+
+
+def test_long_demo_uses_deepseek_candidate_on_cover(drawing_spy, monkeypatch, capsys):
+    # 固定为当天真实调用的返回；回归测试不调用外网，也不要求模型每次措辞相同。
+    candidate = ["Claude Code新增学习风格", "写完代码再点评继续"]
+    rewrite = Mock(return_value=candidate)
+    monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
+    news = [{"title": CLAUDE_DEMO_TITLE, "summary": CLAUDE_DEMO_SUMMARY}]
+
+    assert_png(h.generate_headline_cover("2026-12-13", news, []))
+
+    rewrite.assert_called_once_with(CLAUDE_DEMO_TITLE, CLAUDE_DEMO_SUMMARY)
+    assert "".join(drawing_spy.core).replace(" ", "") == "".join(candidate).replace(" ", "")
+    assert drawing_spy.core == ["Claude Code", "新增学习风格", candidate[-1]]
+    assert not any("Ado Kukic" in line or "..." in line for line in drawing_spy.core)
+    assert "Cover title: rewritten" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("response", [["Claude Code新增学习风格", "写完代码再点评继续"], None])
+def test_model_precedes_local_first_clause(monkeypatch, response):
+    draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
+    # 首个子句排得下，完整标题排不下。旧逻辑会直接用子句，不走模型。
+    title = "演示新功能：" + CLAUDE_DEMO_TITLE * 5
+    rewrite = Mock(return_value=response)
+    monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
+
+    layout = h._select_cover_layout(draw, title, CLAUDE_DEMO_SUMMARY, h.SQUARE_TITLE_WIDTH, False)
+
+    rewrite.assert_called_once_with(title, CLAUDE_DEMO_SUMMARY)
+    assert layout["selection_method"] == ("rewritten" if response else "source_shortened")
+    expected = "".join(response) if response else "演示新功能"
+    assert "".join(layout["headline"]["lines"]).replace(" ", "") == expected.replace(" ", "")
+
+
+def test_short_demo_title_does_not_call_deepseek(monkeypatch):
+    draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
+    rewrite = Mock(side_effect=AssertionError("完整原标题放得下时不调用模型"))
+    monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
+    title = "Claude Code 新增 Learn by Doing 输出风格"
+
+    layout = h._select_cover_layout(draw, title, CLAUDE_DEMO_SUMMARY, h.SQUARE_TITLE_WIDTH, False)
+
+    assert layout["selection_method"] == "original"
+    assert "".join(layout["headline"]["lines"]).replace(" ", "") == title.replace(" ", "")
     rewrite.assert_not_called()
 
 
@@ -530,7 +585,7 @@ def test_overflow_does_not_draw_text_outside_safe_area():
 
 # 【排版结构回归｜2026-12-08】引导行与主标题各自携带字体，调用者不再记五元组位置。
 @pytest.mark.parametrize('is_paper,title,expected_intro,expected_headline', [
-    (False, 'MiniMax 发布 MiniMax-M4，支持多模态理解', 'MiniMax 发布', 'MiniMax-M4'),
+    (False, 'MiniMax 发布 MiniMax-M4', 'MiniMax 发布', 'MiniMax-M4'),
     (True, '首篇论文', None, '首篇论文'),
 ])
 def test_selected_layout_groups_text_with_its_own_font(is_paper, title, expected_intro, expected_headline):
@@ -561,8 +616,8 @@ def test_chinese_brand_and_english_model_keep_topic_without_model(drawing_spy, m
     rewrite = Mock(side_effect=AssertionError('source product name should not require model'))
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     assert_png(h.generate_headline_cover('2026-12-08', [{'title': title}], []))
-    assert drawing_spy.core[-1] == 'Ling-3.2-flash'
-    assert '百灵' in drawing_spy.core[0]
+    assert 'Ling-3.2-flash' in drawing_spy.core
+    assert ''.join(drawing_spy.core).replace(' ', '') == title.replace(' ', '')
     assert '本期热点速览' not in drawing_spy
     rewrite.assert_not_called()
 
@@ -729,9 +784,11 @@ def test_illustration_blank_corners_keep_cover_gradient(theme):
         assert ImageChops.difference(actual.crop((664, 112, 872, 264)),
                                      background.crop((664, 112, 872, 264))).getbbox() is not None
 
-# 【发布标题回归】真实归档标题应在产品名结束，功能说明无需填满第三行。
+# 【发布标题回归】先请模型保留产品和变化；失败后仍保留完整产品名。
 def test_alphafold_kinome_release(drawing_spy, monkeypatch):
-    monkeypatch.setattr(h, '_rewrite_cover_title', Mock(side_effect=AssertionError('应直接采用原文')))
+    rewrite = Mock(side_effect=TimeoutError('simulated timeout'))
+    monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     title = 'Google DeepMind 发布 AlphaFold Kinome 预测细胞激酶信号网络'
     h.generate_headline_cover('2026-12-11', [{'title': title}], [])
+    rewrite.assert_called_once_with(title, '')
     assert drawing_spy.core == ['Google DeepMind 发布', 'AlphaFold Kinome']

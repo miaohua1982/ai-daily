@@ -232,7 +232,10 @@ def _rewrite_cover_title(title, summary):
                     f"每行最多 {MODEL_PROMPT_LINE_UNITS} 单位。"
                     "返回前逐行核对；如果超出，删除次要信息或换短词，重写到合规再返回。"
                     "每行在自然语义边界断开，不拆产品名，不加省略号、Markdown 或说明。"
-                    "保留关键产品、公司或论文方法名及最有看点的结论，"
+                    "新闻优先写产品或功能及其具体变化；如果人物只是演示者、介绍者或消息来源，省略其姓名。"
+                    "尽量保留原文里的正式产品名、功能名或论文方法名；太长时可用准确的中文简称，"
+                    "但不要为了保留人名或机构名而删掉变化本身。"
+                    "保留最有看点且能从原文确认的结论，"
                     "数字、单位和事实只能来自原文，不得夸大。"
                 ),
             },
@@ -742,15 +745,29 @@ def _source_title_layout(draw, title, width):
     )
 
 
+def _wrap_model_line(draw, line, width, font):
+    """模型单行过宽时，优先在开头的英文名称和中文说明之间换行。"""
+    if _editorial_width(draw, line, font) <= width:
+        return (line,)
+    # 例如 “Claude Code新增学习风格”，先试把完整名称留在同一行。
+    name = re.match(r"[A-Za-z0-9][A-Za-z0-9+./_-]*(?: +[A-Za-z0-9][A-Za-z0-9+./_-]*)+(?=\s*[\u3400-\u9fff])", line)
+    if name:
+        parts = (name.group(), line[name.end():].lstrip())
+        if all(_editorial_width(draw, part, font) <= width for part in parts):
+            return parts
+    fitted = _editorial_wrap(draw, line, width, (font.size,))
+    return fitted[0] if fitted else None
+
+
 # 【排版结构优化】选定封面文案和字体，不绘图、不返回主题配色。
 # intro 是可选引导行（如“MiniMax 发布”），与 headline 主标题合计最多三行。
 # selection_method 用于日志：original=原文，source_shortened=原文短语，rewritten=模型改写，source_excerpt=原文省略预览。
 def _select_cover_layout(draw, title, summary, width, is_paper):
     # 【统一封面改造】缩略图标题限制最小字号，避免为了塞下原文而变成细小文字。
     sizes = (64, 58, 52, 46, 40) if width <= SQUARE_TITLE_WIDTH else (64, 58, 52, 46, 40, 35)
-    # Trailing ellipses in the feed are not a complete source title.
-    # 第 1 路：新闻试拆动作与产品名，分别量宽；论文不尝试套这个发布句式。
+    # 动作和产品名覆盖整个原标题时，可以直接用分组排版。若少了后半句，先保留为兜底。
     # 例如「Google DeepMind 开源 CellGemma …」会把动作和 CellGemma 分开排。
+    release_layout = None
     match = _EDITORIAL_RELEASE.match(title) if not is_paper else None
     if match:
         intro_text = match.group("action").strip()
@@ -765,13 +782,16 @@ def _select_cover_layout(draw, title, summary, width, is_paper):
             headline_font = _editorial_font(draw, product_name, width, (34, 32, 30, 28))
         if intro_font and headline_font:
             # 【排版结构优化】引导文字和主标题各自携带字体，不再计算未绘制的 detail。
-            return _make_cover_layout(
+            release_layout = _make_cover_layout(
                 intro_text=intro_text, intro_font=intro_font,
                 headline_lines=(product_name,), headline_font=headline_font,
-                selection_method="original",
+                selection_method="original" if match.end() == len(title) else "source_shortened",
             )
 
-    # 第 2 路：不适合拆产品名时，尝试保留完整原题，优先用大字号，必要时换行。
+            if match.end() == len(title):
+                return release_layout
+
+    # 按实际字宽排完整原标题；排得下就不请求模型。
     fitted = _editorial_wrap(draw, title, width, sizes, max_lines=3)
     if fitted:
         lines, font = fitted
@@ -779,22 +799,8 @@ def _select_cover_layout(draw, title, summary, width, is_paper):
             headline_lines=lines, headline_font=font, selection_method="original",
         )
 
-    # A colon often separates a self-contained headline or named method from
-    # its detail. Prefer that full phrase over a model call when it fits.
-    # 第 3 路：完整原题放不下，试取首个带明确动作的子句，或冒号前的题名。
-    # 这是挑一个完整语义片段，不是按字符数硬截一段。
-    clauses = [s.strip() for s in _EDITORIAL_CLAUSE.split(title) if s.strip()]
-    core = clauses[0] if len(clauses) > 1 else ""
-    if core and (re.search(_EDITORIAL_ACTION, core) or re.search(r"[：:]", title)):
-        fitted = _editorial_wrap(draw, core, width, sizes)
-        if fitted:
-            lines, font = fitted
-            return _make_cover_layout(
-                headline_lines=lines, headline_font=font, selection_method="source_shortened",
-            )
-
     print("[INFO] Daily cover rewrite: original_overflow", flush=True)
-    # 第 4 路：到这里才调用一次 DeepSeek；请求或校验失败继续走本地兜底。
+    # 完整原题放不下时，先让 DeepSeek 提炼一次，再考虑从原文截取。
     try:
         response = _rewrite_cover_title(title, summary)
         candidate = _valid_rewrite(response) if response is not None else None
@@ -813,8 +819,20 @@ def _select_cover_layout(draw, title, summary, width, is_paper):
                     return _make_cover_layout(
                         headline_lines=candidate, headline_font=font, selection_method="rewritten",
                     )
-            # 【主题保留修复】模型分行不合适时，先保留全部候选文字重新找自然断点。
-            fitted = _editorial_wrap(draw, " ".join(candidate), width, (40, 38, 36))
+            # 模型仍只返回最多两行。先保留它原来的语义分行，只在过宽的行内换行。
+            for size in (40, 38, 36):
+                font = _font(size, True)
+                wrapped = [_wrap_model_line(draw, line, width, font) for line in candidate]
+                if all(wrapped):
+                    lines = [line for group in wrapped for line in group]
+                    if len(lines) <= 3:
+                        return _make_cover_layout(
+                            headline_lines=lines, headline_font=font,
+                            selection_method="rewritten",
+                        )
+
+            # 若原分行无法容纳，最后再整体重排；只换行，不丢掉模型文案。
+            fitted = _editorial_wrap(draw, " ".join(candidate), width, (40, 38, 36), max_lines=3)
             if fitted:
                 lines, font = fitted
                 return _make_cover_layout(
@@ -826,9 +844,22 @@ def _select_cover_layout(draw, title, summary, width, is_paper):
         else:
             print("[WARN] Daily cover rewrite: rejected_numbers_not_in_source", flush=True)
 
-    # 优先保留原文的完整表述，仍排不下时再保留型号或带省略号的原题预览。
-    # 第 5 路：模型没给出可用结果，依次试原题、首个子句、摘要首句，允许更小字号。
-    # 如果都排不下，继续提取原题型号或明确标注省略，不丢掉首条内容的主题。
+    if release_layout is not None:
+        return release_layout
+
+    # 模型结果不能用，再尝试首个清晰子句，或冒号前的完整题名。
+    # 这是挑一个完整语义片段，不是按字符数硬截一段。
+    clauses = [s.strip() for s in _EDITORIAL_CLAUSE.split(title) if s.strip()]
+    core = clauses[0] if len(clauses) > 1 else ""
+    if core and (re.search(_EDITORIAL_ACTION, core) or re.search(r"[：:]", title)):
+        fitted = _editorial_wrap(draw, core, width, sizes)
+        if fitted:
+            lines, font = fitted
+            return _make_cover_layout(
+                headline_lines=lines, headline_font=font, selection_method="source_shortened",
+            )
+
+    # 最后依次试原题、首个子句和摘要首句；都排不下才用原题的省略版。
     sentence = re.split(r"[。！？；]|(?<=[.!?])\s+", summary, maxsplit=1)[0].strip()
     for value in (title, core, sentence):
         fitted = _editorial_wrap(draw, value, width, (40, 38, 36) if width <= SQUARE_TITLE_WIDTH else (35, 32, 29, 26))
