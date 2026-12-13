@@ -140,6 +140,46 @@ def test_lead_selection_and_chinese_preference(drawing_spy, news, papers, expect
     assert '2026年11月30日' in drawing_spy  # 【完整日期】同步更新原有日期显示断言。
 
 
+@pytest.mark.parametrize(
+    "link_title",
+    [
+        "https://x.com/OpenAI/status/2131466959531442389?a=YeSr2t86SCoYYs1Q-3M&s=20",
+        "  <https://example.com/update>  ",
+        "www.example.com/update",
+    ],
+)
+def test_daily_cover_skips_bare_link_and_uses_next_hotspot(monkeypatch, link_title):
+    # 复现 12 月 13 日：第一条只有链接，选第二条的标题和摘要，但不改变正文计数。
+    next_title = "Anthropic 的 Ado Kukic 演示 Claude Code 新增 Learn by Doing 输出风格"
+    next_summary = "Claude Code 等用户完成练习后给出反馈。"
+    render = Mock(return_value=b"png")
+    monkeypatch.setattr(h, "_render_editorial_cover", render)
+    news = [
+        {"title": link_title, "summary": link_title},
+        {"title": next_title, "summary": next_summary},
+        {"title": "另一条有效新闻"},
+    ]
+    assert h.generate_headline_cover("2026-12-13", news, []) == b"png"
+    render.assert_called_once_with(
+        "2026-12-13", 3, 0, next_title, next_summary, False, edition="daily"
+    )
+
+
+def test_daily_cover_uses_paper_if_all_news_titles_are_links(drawing_spy):
+    news = [{"title": "https://example.com/news", "summary": "https://example.com/news"}]
+    assert_png(h.generate_headline_cover("2026-12-13", news, [{"title_zh": "有效论文"}]))
+    assert "".join(drawing_spy.core) == "有效论文"
+    assert "1 条热点 · 1 篇论文" in drawing_spy
+
+
+def test_daily_cover_keeps_a_real_title_with_a_link(monkeypatch):
+    title = "Claude Code 更新：https://example.com/update"
+    render = Mock(return_value=b"png")
+    monkeypatch.setattr(h, "_render_editorial_cover", render)
+    h.generate_headline_cover("2026-12-13", [{"title": title}], [])
+    render.assert_called_once_with("2026-12-13", 1, 0, title, "", False, edition="daily")
+
+
 @pytest.mark.parametrize('news,papers', [([], []), ([{'title':'  '}], []), ([], [{'title_zh':'','title':None}])])
 def test_no_titled_content_is_explicit_error(news, papers):
     with pytest.raises(ValueError, match='No titled item'):

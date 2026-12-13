@@ -1000,12 +1000,24 @@ def _render_square_fallback(today, news_count: int, papers_count: int, title, is
     return _draw_square_cover(today, news_count, papers_count, PALETTES["other"], layout, edition, decorate=False)
 
 
+def _has_news_cover_title(item: dict) -> bool:
+    """封面跳过空标题或纯网址；带说明文字的标题仍可用，不过滤正文。"""
+    title = _text(item, "title")
+    # 上游偶尔把外链原样填进标题，也可能用尖括号包住链接。
+    if title.startswith("<") and title.endswith(">"):
+        title = title[1:-1].strip()
+    return bool(title) and not re.fullmatch(r"(?:https?://|www\.)[^\s<>]+", title, flags=re.IGNORECASE)
+
+
 # 【选题简化｜2026-12-08】显式区分新闻、论文和无内容，去掉 lead 中间变量并精简注释。
 def generate_headline_cover(today: str, news: list[dict], papers: list[dict], *, edition: str = "daily") -> bytes:
     """共用主题封面入口：日报优先新闻，周报只选论文，返回 PNG 字节。"""
     if edition not in ("daily", "weekly"):  # 检查刊物模式。
         raise ValueError("Unknown cover edition")  # 无效模式直接报错。
-    news_lead = next((item for item in news if _text(item, "title")), None) if edition == "daily" else None  # 仅日报选第一条有效新闻。
+    news_lead = None
+    if edition == "daily":
+        # 保持热点原顺序，跳过不能用作封面标题的条目。
+        news_lead = next((item for item in news if _has_news_cover_title(item)), None)
     paper_lead = next((item for item in papers if _text(item, "title_zh", "title")), None)  # 选第一篇有效论文，中文优先。
     if news_lead is not None:  # 优先使用有效新闻。
         title = _text(news_lead, "title")  # 取新闻标题。
