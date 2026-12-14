@@ -10,10 +10,11 @@ Utils — 公共工具函数
   - cosine_similarity: 余弦相似度计算
   - dedup_data:        URL 去重 + 语义去重（papers / news 共用）
   - write_files:       写入主页面和归档文件（共用）
-  - git_commit:        git add/commit/push（共用）
+  - git_commit:        显式开启后仅提交本次生成的页面和归档
 """
 
 import os
+import re
 import sys
 import gzip
 import json
@@ -599,25 +600,113 @@ def write_files(html: str, date_str: str, index_file: Path, archive_dir: Path):
 
 
 def git_commit(date_str: str, add_files: List[str], commit_label: str, output_dir: Path):
-    """
-    git add / commit / push。
+    """提交本次生成的主页面和对应归档，并将该提交推送到 origin 的 main 分支。
 
-    Args:
-        date_str:      日期字符串
-        add_files:     git add 的文件路径列表（相对 output_dir）
-        commit_label:  commit message 中的描述词（如 "daily dashboard"）
-        output_dir:    git 操作的工作目录
+    参数
+        date_str (str)
+            生成日期，用于核对归档文件名和拼接提交说明。日报和论文使用
+            YYYY-MM-DD，趋势雷达使用 YYYY-MM-DD-HH，末尾两位表示小时。
+        add_files (List[str])
+            相对于 output_dir 的两个文件路径，顺序为主页面、归档文件。
+            例如 ["daily_news.html", "archive/news/2026-12-14.html"]。
+            daily_news.html、papers.html 和 trending.html 的归档目录
+            分别是 archive/news、archive/papers 和 archive/trending。
+        commit_label (str)
+            写入 Git 提交说明的内容名称。例如传入 "daily news dashboard"，
+            生成的说明为 "chore: update daily news dashboard 2026-12-14"。
+        output_dir (Path)
+            项目的 Git 仓库根目录，用于定位两个文件，也是执行 Git 命令的工作目录。
+
+    执行条件
+        仅在本地设置 AI_DAILY_AUTO_COMMIT=1 时启用。GitHub Actions 由工作流负责提交。
+        当前分支必须是 main，且与远端 main 指向同一提交，暂存区也必须为空。
+        条件不满足或生成文件没有变化时跳过提交。
+
+    返回值
+        成功和跳过均返回 None。可通过日志区分是否完成推送。
+
+    异常
+        ValueError
+            文件列表、日期格式或归档路径不符合要求，文件缺失或为符号链接。
+        subprocess.CalledProcessError
+            Git 命令执行失败。若推送失败，已创建的本地提交仍会保留。
+        RuntimeError
+            新提交的父提交与操作开始时记录的 HEAD 不一致，已停止推送。
     """
-    cwd = str(output_dir)
-    subprocess.run(["git", "add"] + add_files, cwd=cwd, check=False)
-    result = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=cwd, capture_output=True)
-    if result.returncode != 0:
-        msg = f"chore: update {commit_label} {date_str}"
-        subprocess.run(["git", "commit", "-m", msg], cwd=cwd, check=False)
-        push_result = subprocess.run(["git", "push", "origin", "main"], cwd=cwd, capture_output=True, text=True)
-        if push_result.returncode == 0:
-            print(f"[INFO] Committed and pushed: {msg}")
-        else:
-            print(f"[WARN] Commit done, but push failed: {push_result.stderr}")
-    else:
-        print("[INFO] No changes to commit")
+    # 【防误提交｜2026-12-14】本地预览默认不运行 Git。Actions 由工作流独立提交，避免重复推送。
+    if os.environ.get("GITHUB_ACTIONS") == "true" or os.environ.get("AI_DAILY_AUTO_COMMIT") != "1":
+        return
+
+    # 归档受 .gitignore 保护，使用 -f 前先核对文件对，拒绝目录、通配符和其他代码路径。
+    sections = {"daily_news.html": "news", "papers.html": "papers", "trending.html": "trending"}
+    if len(add_files) != 2 or add_files[0] not in sections:
+        raise ValueError("Expected one dashboard and its dated archive")
+    page, archive = add_files
+    section = sections[page]
+    date_pattern = r"\d{4}-\d{2}-\d{2}" + (r"-\d{2}" if section == "trending" else "")
+    if not re.fullmatch(date_pattern, date_str) or archive != f"archive/{section}/{date_str}.html":
+        raise ValueError("Unexpected archive path or date")
+    for name in add_files:
+        path = output_dir / name
+        if not path.is_file() or path.is_symlink():
+            raise ValueError(f"Expected a generated file: {name}")
+
+    def git(*args, check=True):
+        """在外层函数指定的 output_dir 中执行一条 Git 命令并捕获输出。
+
+        参数
+            *args (str)
+                按命令行顺序传入子命令及各个参数，函数会自动补上 git。
+                例如 git("rev-parse", "HEAD") 用于读取当前提交号。
+            check (bool)
+                仅可按关键字传入，默认为 True，退出码非零时抛出异常。
+                调用 git diff --quiet 时传 False，由调用方区分退出码
+                0（无差异）、1（有差异）以及其他值（执行出错）。
+
+        返回值
+            subprocess.CompletedProcess，包含退出码 returncode、标准输出 stdout
+            和标准错误 stderr。两种输出均为字符串。
+
+        异常
+            subprocess.CalledProcessError
+                check=True 且 Git 返回非零退出码。
+            OSError
+                无法启动 Git 进程，例如找不到 Git 或工作目录不存在。
+        """
+        return subprocess.run(
+            ["git", *args], cwd=output_dir, capture_output=True, text=True, check=check,
+        )
+
+    # 【分支保护】本地 main 若有尚未推送的代码，推送新的页面提交也会把那些代码一起带上。
+    if git("branch", "--show-current").stdout.strip() != "main":
+        print("[SKIP] Auto-commit requires the main branch")
+        return
+    staged = git("diff", "--cached", "--quiet", check=False)
+    if staged.returncode == 1:
+        print("[SKIP] Existing staged changes left untouched")
+        return
+    staged.check_returncode()  # 只有 1 表示有差异，其他非零状态都是错误。
+    parent = git("rev-parse", "HEAD").stdout.strip()
+    remote = git("ls-remote", "--exit-code", "origin", "refs/heads/main").stdout.split()
+    if remote != [parent, "refs/heads/main"]:
+        print("[SKIP] Local main differs from remote main")
+        return
+
+    # 【限定提交范围】只检查和提交这两个路径。即使其他进程临时暂存了源码，也不会被一起打包。
+    # add 或 commit 失败直接抛出异常，绝不继续 push，也不清空用户的暂存区。
+    git("add", "-f", "--", page, archive)
+    changed = git("diff", "--cached", "--quiet", "--", page, archive, check=False)
+    if changed.returncode == 0:
+        print("[INFO] No generated changes to commit")
+        return
+    if changed.returncode != 1:
+        changed.check_returncode()
+    msg = f"chore: update {commit_label} {date_str}"
+    git("commit", "--only", "-m", msg, "--", page, archive)
+
+    # 推送前核对父提交并固定提交号，避免把运行期间出现的其他本地提交带到远端。
+    commit, *parents = git("rev-list", "--parents", "-n", "1", "HEAD").stdout.split()
+    if parents != [parent]:
+        raise RuntimeError("Unexpected commit history, push cancelled")
+    git("push", "origin", f"{commit}:refs/heads/main")
+    print(f"[INFO] Committed and pushed: {msg}")

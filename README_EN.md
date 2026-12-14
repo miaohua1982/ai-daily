@@ -51,7 +51,7 @@ GeneratorPipeline (abstract base class, src/pipeline.py)
   ├── filter_data()     # default passthrough — news/papers filter summaries; trending filters interests
   ├── generate_html()   # abstract — implemented by subclass
   ├── write_files()     # default — writes index + archive
-  ├── git_commit()      # default — git add + commit + push
+  ├── git_commit()      # opt in for a single local run
   └── run()             # template method — orchestrates all six steps
       │
       ├── NewsPipeline       (src/news/pipeline.py)
@@ -166,6 +166,11 @@ WECHAT_APPSECRET=your_wechat_appsecret
 ```
 
 ### 4. Run Locally
+
+<!-- 【防误提交｜2026-12-14】Separate local generation from workflow publishing. -->
+The news, papers and trending scripts write local pages and archives by default. GitHub Actions handles commits and pushes in its own workflow steps.
+
+To commit and push one run, use `AI_DAILY_AUTO_COMMIT=1 python generate_daily.py` in your shell. The same setting works with the other two scripts. The current branch must be `main`, its commit must match the remote `main`, and the staging area must be empty. Only the generated page and its dated archive are committed. If a commit or push fails, inspect `git status` before retrying.
 
 ```bash
 # Generate AI News

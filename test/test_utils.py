@@ -9,7 +9,6 @@ import builtins
 import importlib
 import io
 import json
-from types import SimpleNamespace
 from unittest.mock import Mock
 from urllib.error import HTTPError
 import pytest
@@ -108,13 +107,212 @@ def test_api_get(monkeypatch,response,mode):
     monkeypatch.setattr(u.urllib.request,'build_opener',Mock(return_value=opener))
     assert u.api_get('/path','https://example.org',2)==({'ok':True} if mode in ('success','retry') else None)
 
-@pytest.mark.parametrize('changed,push_ok',[(False,True),(True,True),(True,False)])
-def test_git_operations_only_mocked(monkeypatch,tmp_path,changed,push_ok):
-    run=Mock(side_effect=[SimpleNamespace(returncode=0),SimpleNamespace(returncode=int(changed)),SimpleNamespace(returncode=0),SimpleNamespace(returncode=0 if push_ok else 1,stderr='rejected')])
-    monkeypatch.setattr(u.subprocess,'run',run)
-    u.git_commit('2026-10-18',['one.html'],'test',tmp_path)
-    assert run.call_count==(4 if changed else 2)
-    assert run.call_args_list[0].args[0]==['git','add','one.html']
+# 【防误提交回归｜2026-12-14】全部模拟 Git，不触碰开发者仓库，也不连接远端。
+@pytest.fixture
+def auto_git(monkeypatch, tmp_path):
+    """为每个测试准备独立的生成文件和模拟 Git 环境。
+
+    参数
+        monkeypatch
+            pytest 提供的临时替换工具，用于设置环境变量、替换 subprocess.run。
+        tmp_path
+            当前用例独享的临时目录，模拟项目根目录并存放测试用的 HTML 文件。
+
+    返回值
+        (files, calls, replies) 三元组。files 是主页面和归档的相对路径列表，
+        calls 按顺序记录执行的命令，replies 将模拟操作映射到（退出码，标准输出）。
+        用例可修改 replies 来模拟分支不符、提交失败等情形。
+    """
+    import subprocess
+
+    monkeypatch.setenv("AI_DAILY_AUTO_COMMIT", "1")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    files = ["daily_news.html", "archive/news/2026-10-18.html"]
+    for name in files:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("news")
+    replies = {
+        "branch": (0, "main\n"),
+        "rev-parse": (0, "base\n"),
+        "ls-remote": (0, "base\trefs/heads/main\n"),
+        "rev-list": (0, "new base\n"),
+        "diff": (0, ""),
+        "diff-output": (1, ""),
+    }
+    calls = []
+
+    def run(cmd, *, cwd, capture_output, text, check):
+        """模拟 subprocess.run，记录命令并返回预设的 Git 执行结果。
+
+        参数
+            cmd
+                完整命令列表，如 ["git", "diff", "--cached", "--quiet"]。
+                带路径分隔符 "--" 的 diff 使用 diff-output 对应的模拟结果。
+            cwd
+                命令的工作目录，必须等于当前用例的 tmp_path。
+            capture_output
+                是否捕获标准输出和标准错误，本测试要求为 True。
+            text
+                是否以字符串返回命令输出，本测试要求为 True。
+            check
+                为 True 时，模拟命令返回非零退出码会抛出 subprocess.CalledProcessError。
+
+        返回值
+            模拟的 subprocess.CompletedProcess。未配置的命令默认成功且输出为空。
+        """
+        assert cwd == tmp_path and capture_output and text
+        calls.append(cmd)
+        key = "diff-output" if cmd[1] == "diff" and "--" in cmd else cmd[1]
+        rc, out = replies.get(key, (0, ""))
+        result = subprocess.CompletedProcess(cmd, rc, out, "")
+        if check:
+            result.check_returncode()
+        return result
+
+    monkeypatch.setattr(u.subprocess, "run", run)
+    return files, calls, replies
+
+
+@pytest.mark.parametrize("enabled,actions", [(None, False), ("0", False), ("1", True)])
+def test_git_is_opt_in_and_skipped_in_actions(auto_git, tmp_path, monkeypatch, enabled, actions):
+    """验证本地未开启自动提交或处于 GitHub Actions 时不会运行 Git。
+
+    参数
+        auto_git  提供测试文件路径、Git 调用记录和模拟响应的夹具。
+        tmp_path  模拟项目根目录的临时路径。
+        monkeypatch  临时修改本用例的环境变量。
+        enabled  AI_DAILY_AUTO_COMMIT 的取值，None 表示未设置。
+        actions  为 True 时模拟 GitHub Actions 环境。
+    """
+    files, calls, _ = auto_git
+    if enabled is None:
+        monkeypatch.delenv("AI_DAILY_AUTO_COMMIT")
+    else:
+        monkeypatch.setenv("AI_DAILY_AUTO_COMMIT", enabled)
+    if actions:
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    u.git_commit("2026-10-18", files, "test", tmp_path)
+    assert not calls
+
+
+@pytest.mark.parametrize("key,reply", [
+    ("branch", (0, "feature\n")), ("branch", (0, "")),
+    ("diff", (1, "")), ("ls-remote", (0, "other\trefs/heads/main\n")),
+    ("diff-output", (0, "")),
+])
+def test_git_skips_unsafe_or_unchanged_state(auto_git, tmp_path, key, reply):
+    """验证分支、暂存区或远端状态不合要求，以及生成文件无变化时均跳过提交。
+
+    参数
+        auto_git  提供测试文件路径、Git 调用记录和模拟响应的夹具。
+        tmp_path  模拟项目根目录的临时路径。
+        key  要覆盖的 Git 操作，diff 检查整个暂存区，diff-output 只检查生成文件。
+        reply  为该操作指定的（退出码，标准输出）。
+    """
+    files, calls, replies = auto_git
+    replies[key] = reply
+    u.git_commit("2026-10-18", files, "test", tmp_path)
+    assert all(cmd[1] not in ("commit", "push") for cmd in calls)
+    assert any(cmd[1] == "add" for cmd in calls) == (key == "diff-output")
+
+
+@pytest.mark.parametrize("key", ["diff", "ls-remote", "add", "diff-output", "commit", "push"])
+def test_git_error_stops_immediately(auto_git, tmp_path, key):
+    """验证 Git 命令报错后不再执行后续步骤。
+
+    参数
+        auto_git  提供测试文件路径、Git 调用记录和模拟响应的夹具。
+        tmp_path  模拟项目根目录的临时路径。
+        key  模拟返回退出码 128 的 Git 操作。
+    """
+    files, calls, replies = auto_git
+    replies[key] = (128, "")
+    with pytest.raises(u.subprocess.CalledProcessError):
+        u.git_commit("2026-10-18", files, "test", tmp_path)
+    assert calls[-1][1] == key.split("-output")[0]
+    assert not any(cmd[1] == "push" for cmd in calls[:-1])
+
+
+@pytest.mark.parametrize("files", [
+    [], ["utils/utils.py", "archive/news/2026-10-18.html"],
+    ["daily_news.html", "archive/news/"], ["daily_news.html", "archive/news/*.html"],
+    ["daily_news.html", "archive/news/2026-10-19.html"], ["daily_news.html", "../other"],
+    ["daily_news.html", "archive/news/2026-10-18.html", "extra.py"],
+])
+def test_git_rejects_paths_outside_generated_pair(auto_git, tmp_path, files):
+    """验证文件列表不符合生成规则时，在调用 Git 前拒绝提交。
+
+    参数
+        auto_git  提供测试文件路径、Git 调用记录和模拟响应的夹具。
+        tmp_path  模拟项目根目录的临时路径。
+        files  待校验的异常路径列表，如额外的源码文件或日期不匹配的归档。
+    """
+    with pytest.raises(ValueError):
+        u.git_commit("2026-10-18", files, "test", tmp_path)
+    assert not auto_git[1]
+
+
+@pytest.mark.parametrize("kind", ["missing", "link"])
+def test_git_requires_real_output_files(auto_git, tmp_path, kind):
+    """验证主页面必须是已生成的普通文件。
+
+    参数
+        auto_git  提供测试文件路径、Git 调用记录和模拟响应的夹具。
+        tmp_path  模拟项目根目录的临时路径。
+        kind  missing 表示文件缺失，link 表示文件是符号链接。
+    """
+    files, calls, _ = auto_git
+    other = ["papers.html", "archive/papers/2026-10-18.html"]
+    if kind == "link":
+        (tmp_path / other[0]).symlink_to(tmp_path / files[0])
+    with pytest.raises(ValueError, match="Expected a generated file: papers.html"):
+        u.git_commit("2026-10-18", other, "test", tmp_path)
+    assert not calls
+
+
+def test_git_unexpected_parent_prevents_push(auto_git, tmp_path):
+    """模拟父提交意外变化，验证程序阻止推送。
+
+    参数
+        auto_git  提供测试文件路径、Git 调用记录和模拟响应的夹具。
+        tmp_path  模拟项目根目录的临时路径。
+    """
+    files, calls, replies = auto_git
+    replies["rev-list"] = (0, "new unrelated\n")
+    with pytest.raises(RuntimeError, match="push cancelled"):
+        u.git_commit("2026-10-18", files, "test", tmp_path)
+    assert not any(cmd[1] == "push" for cmd in calls)
+
+
+@pytest.mark.parametrize("page,section,date", [
+    ("daily_news.html", "news", "2026-10-18"),
+    ("papers.html", "papers", "2026-10-18"),
+    ("trending.html", "trending", "2026-10-18-13"),
+])
+def test_git_only_commits_generated_pair(auto_git, tmp_path, page, section, date):
+    """验证三条生成管线只提交指定文件，并按新提交号推送。
+
+    参数
+        auto_git  提供测试文件路径、Git 调用记录和模拟响应的夹具。
+        tmp_path  模拟项目根目录的临时路径。
+        page  主页面文件名，如 daily_news.html。
+        section  archive 下的子目录名，如 news。
+        date  归档文件名使用的日期字符串，趋势雷达额外包含小时。
+    """
+    _, calls, _ = auto_git
+    files = [page, f"archive/{section}/{date}.html"]
+    for name in files:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("generated")
+    u.git_commit(date, files, "test", tmp_path)
+    assert calls[-5:] == [
+        ["git", "add", "-f", "--", *files],
+        ["git", "diff", "--cached", "--quiet", "--", *files],
+        ["git", "commit", "--only", "-m", f"chore: update test {date}", "--", *files],
+        ["git", "rev-list", "--parents", "-n", "1", "HEAD"],
+        ["git", "push", "origin", "new:refs/heads/main"],
+    ]
+
 
 def test_minimal_yaml_empty_nested_mapping(tmp_path):
     p=tmp_path/'empty-child.yaml'

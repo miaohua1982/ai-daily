@@ -51,7 +51,7 @@ GeneratorPipeline (抽象基类, src/pipeline.py)
   ├── filter_data()     # 默认透传 — news/papers 按摘要长度过滤，trending 按兴趣过滤
   ├── generate_html()   # 抽象 — 子类实现
   ├── write_files()     # 默认 — 写入 index + archive
-  ├── git_commit()      # 默认 — git add + commit + push
+  ├── git_commit()      # 本地默认跳过，可按次开启
   └── run()             # 模板方法 — 编排上述六步
       │
       ├── NewsPipeline       (src/news/pipeline.py)
@@ -166,6 +166,11 @@ WECHAT_APPSECRET=your_wechat_appsecret
 ```
 
 ### 4. 本地运行
+
+<!-- 【防误提交｜2026-12-14】本地生成与 GitHub Actions 提交分开。 -->
+日报、论文和趋势雷达脚本默认只写本地页面及归档。GitHub Actions 继续由各自的工作流提交和推送。
+
+如需本次生成后自动提交并推送，可在终端使用 `AI_DAILY_AUTO_COMMIT=1 python generate_daily.py`。另两个脚本同样适用。仅当当前分支是 `main`、与远端 `main` 指向同一提交且暂存区为空时，脚本才会提交本次生成的页面及其日期归档。若提交或推送失败，先用 `git status` 检查本地状态。
 
 ```bash
 # 生成 AI 日报
