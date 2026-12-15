@@ -40,15 +40,29 @@ class PapersPipeline(GeneratorPipeline):
         return _render_impl(papers)
 
     def filter_data(self, papers: List[Dict[str, Any]], config: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Step 3: 过滤摘要过短的论文（优先 summary_zh 再回退 summary / description，阈值由 config.filter.min_summary_len 控制）。"""
+        """Step 3: 先排除纯链接标题，再按配置过滤摘要过短的论文。"""
+        import re
+
+        bare_url = re.compile(r"(?:https?://|www\.)[^\s<>]+|<(?:https?://|www\.)[^\s<>]+>", re.IGNORECASE)
         min_len = config.get("filter", {}).get("min_summary_len", 20)
         kept, dropped = [], 0
+        link_only_count = 0
         for p in papers:
+            # 与微信正文一致：有中文标题就先选中文，仅缺失或为空时才用英文。
+            # 选中的标题若仅由链接组成，就丢弃整篇，不回退到另一个标题。
+            # 不检查来源链接，保留标题中仍含实际文字的论文。
+            title = p.get("title_zh") or p.get("title", "")
+            title_tokens = str(title or "").split()
+            if title_tokens and all(bare_url.fullmatch(token) for token in title_tokens):
+                link_only_count += 1
+                continue
             s = p.get("summary_zh") or p.get("summary") or p.get("description") or ""
             if len(s.strip()) < min_len:
                 dropped += 1
                 continue
             kept.append(p)
+        if link_only_count:
+            print(f"[INFO] Papers filter_data dropped {link_only_count} link-only title items")
         if dropped:
             print(f"[INFO] Papers filter_data dropped {dropped} short-summary items (<{min_len} chars)")
         return kept

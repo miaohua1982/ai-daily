@@ -206,19 +206,19 @@ def test_title_layout_and_colon_variants(title, monkeypatch):
 
 
 def test_colon_keeps_the_full_title_in_large_type(drawing_spy, monkeypatch):
-    rewrite = Mock()
+    rewrite = Mock(return_value=None)
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     h.generate_headline_cover('2026-11-30', [{'title':'六个汉字标题：正文细节'}], [])
     assert ''.join(drawing_spy.core) == '六个汉字标题：正文细节'
     assert '今日头条' in drawing_spy
-    rewrite.assert_not_called()
+    rewrite.assert_called_once()
 
 
-def test_cover_request_reuses_config_and_limits_output(monkeypatch):
+def test_cover_request_uses_wechat_config_and_limits_output(monkeypatch):
     import json
     import utils
 
-    config = {'translation': {
+    config = {'cover_rewrite': {
         'api_key_env': 'COVER_TEST_FAKE_KEY',
         'base_url': 'https://example.test/v1',
         'model': 'configured-model',
@@ -226,7 +226,7 @@ def test_cover_request_reuses_config_and_limits_output(monkeypatch):
     }}
     monkeypatch.setattr(utils, 'load_config', Mock(return_value=config))
     monkeypatch.setenv('COVER_TEST_FAKE_KEY', 'fake-test-value')
-    result = {'choices': [{'message': {'content': '{"lines":["模型发布","支持分轨"]}'}}]}
+    result = {'choices': [{'message': {'content': '{"segments":["模型发布","支持分轨"]}'}}]}
     opener = Mock()
     from unittest.mock import MagicMock
     response = MagicMock()
@@ -241,12 +241,14 @@ def test_cover_request_reuses_config_and_limits_output(monkeypatch):
     assert request.get_method() == 'POST'
     assert kwargs == {'timeout': 8}
     assert payload['model'] == 'configured-model'
-    assert '最多 18 单位' in payload['messages'][0]['content']
-    assert '返回前逐行核对' in payload['messages'][0]['content']
+    assert payload['thinking'] == {'type': 'disabled'}
+    assert payload['response_format'] == {'type': 'json_object'}
+    assert 'segments' in payload['messages'][0]['content']
+    assert '1 到 3 个' in payload['messages'][0]['content']
     assert '省略其姓名' in payload['messages'][0]['content']
     assert '正式产品名、功能名' in payload['messages'][0]['content']
     assert json.loads(payload['messages'][1]['content']) == {'title': '标题', 'summary': '摘要'}
-    assert utils.load_config.call_args.args[0].name == 'papers_config.yaml'
+    assert utils.load_config.call_args.args[0].name == 'wechat_config.yaml'
     # 【分类缩写】周报使用论文编辑提示，也适用于只有论文的日报。
     h._rewrite_cover_title('论文', '摘要', is_paper=True)
     paper_prompt = json.loads(opener.open.call_args.args[0].data)['messages'][0]['content']
@@ -315,7 +317,7 @@ def test_editorial_cellgemma_keeps_full_product_name_inside_square(drawing_spy, 
     assert 'AI 情报' in drawing_spy
     assert '1 条热点 · 3 篇论文' in drawing_spy
     assert lead == before
-    rewrite.assert_not_called()
+    rewrite.assert_called_once()
 
 
 def test_editorial_preserves_product_version_and_drops_long_detail(drawing_spy, monkeypatch):
@@ -324,7 +326,7 @@ def test_editorial_preserves_product_version_and_drops_long_detail(drawing_spy, 
     title = '字节 Seed 发布 Seed Audio 1.5，' + '支持视频参考与音频分轨生成' * 50
     assert_png(h.generate_headline_cover('2026-12-02', [{'title': title}], []))
     assert drawing_spy.core == ['字节 Seed 发布', 'Seed Audio 1.5']
-    rewrite.assert_not_called()
+    rewrite.assert_called_once()
 
 
 CLAUDE_DEMO_TITLE = "Anthropic 的 Ado Kukic 演示 Claude Code 新增 Learn by Doing 输出风格"
@@ -336,7 +338,7 @@ CLAUDE_DEMO_SUMMARY = (
 
 
 def test_long_demo_uses_deepseek_candidate_on_cover(drawing_spy, monkeypatch, capsys):
-    # 固定为当天真实调用的返回；回归测试不调用外网，也不要求模型每次措辞相同。
+    # 【语义提炼回归】用旧文案验证超宽片段也能重新断行，模型返回的片段并非最终行。
     candidate = ["Claude Code新增学习风格", "写完代码再点评继续"]
     rewrite = Mock(return_value=candidate)
     monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
@@ -354,7 +356,7 @@ def test_long_demo_uses_deepseek_candidate_on_cover(drawing_spy, monkeypatch, ca
 @pytest.mark.parametrize("response", [["Claude Code新增学习风格", "写完代码再点评继续"], None])
 def test_model_precedes_local_first_clause(monkeypatch, response):
     draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
-    # 首个子句排得下，完整标题排不下。旧逻辑会直接用子句，不走模型。
+    # 先请求模型，只有无结果时才使用本地语义缩写。
     title = "演示新功能：" + CLAUDE_DEMO_TITLE * 5
     rewrite = Mock(return_value=response)
     monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
@@ -367,9 +369,9 @@ def test_model_precedes_local_first_clause(monkeypatch, response):
     assert "".join(layout["headline"]["lines"]).replace(" ", "") == expected.replace(" ", "")
 
 
-def test_short_demo_title_does_not_call_deepseek(monkeypatch):
+def test_short_demo_keeps_original_if_model_unavailable(monkeypatch):
     draw = ImageDraw.Draw(Image.new("RGB", (900, 380)))
-    rewrite = Mock(side_effect=AssertionError("完整原标题放得下时不调用模型"))
+    rewrite = Mock(return_value=None)
     monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
     title = "Claude Code 新增 Learn by Doing 输出风格"
 
@@ -377,7 +379,7 @@ def test_short_demo_title_does_not_call_deepseek(monkeypatch):
 
     assert layout["selection_method"] == "original"
     assert "".join(layout["headline"]["lines"]).replace(" ", "") == title.replace(" ", "")
-    rewrite.assert_not_called()
+    rewrite.assert_called_once()
 
 
 def test_editorial_wrap_keeps_words_and_entire_title():
@@ -449,12 +451,25 @@ def test_edition_is_explicit_with_paper_only_input(drawing_spy, edition, label):
     assert papers == before
 
 
-def test_weekly_ignores_news_and_uses_first_valid_chinese_paper(drawing_spy):
+# 【选题规则回归】刊物类型决定展示样式，新闻和论文的优先级由输入内容决定。
+@pytest.mark.parametrize("edition", ["daily", "weekly"])
+@pytest.mark.parametrize("papers", [[], [{"title_zh": "首篇论文", "summary_zh": "论文摘要"}]])
+def test_valid_news_takes_priority(monkeypatch, drawing_spy, edition, papers):
+    """使用 edition 切换刊物，papers 模拟有无论文。monkeypatch 捕获模型输入，drawing_spy 核对封面。"""
+    rewrite = Mock(return_value=None)
+    monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
+    news = [{"title": " "}, {"title": "首条新闻", "summary": "新闻摘要"}, {"title": "后续新闻"}]
+    assert_png(h.generate_headline_cover("2026-12-08", news, papers, edition=edition))
+    rewrite.assert_called_once_with("首条新闻", "新闻摘要", is_paper=False)
+    assert drawing_spy.core == ["首条新闻"]
+    assert ("AI 论文周报" if edition == "weekly" else "AI 情报") in drawing_spy
+
+
+def test_weekly_uses_first_valid_paper_when_news_unusable(drawing_spy):
     papers = [{'title_zh': ' '}, {'title': 'English version', 'title_zh': '首篇论文'}, {'title_zh': '后续论文'}]
-    assert_png(h.generate_headline_cover('2026-12-08', [{'title': '新闻不能抢题'}], papers, edition='weekly'))
+    assert_png(h.generate_headline_cover('2026-12-08', [{'title': 'https://example.org'}], papers, edition='weekly'))
     assert drawing_spy.core == ['首篇论文']
     assert '3 篇精选论文' in drawing_spy
-    assert '新闻不能抢题' not in drawing_spy
 
 
 def test_weekly_uses_english_when_chinese_missing(drawing_spy):
@@ -462,9 +477,9 @@ def test_weekly_uses_english_when_chinese_missing(drawing_spy):
     assert 'Shared Experts' == ' '.join(drawing_spy.core)
 
 
-def test_weekly_requires_a_paper_and_rejects_unknown_edition():
+def test_weekly_requires_valid_content_and_rejects_unknown_edition():
     with pytest.raises(ValueError, match='No titled item'):
-        h.generate_headline_cover('2026-12-08', [{'title': '不是论文'}], [], edition='weekly')
+        h.generate_headline_cover('2026-12-08', [], [], edition='weekly')
     with pytest.raises(ValueError, match='Unknown cover edition'):
         h.generate_headline_cover('2026-12-08', [], [{'title_zh': '论文'}], edition='monthly')
 
@@ -561,18 +576,18 @@ def test_selected_layout_groups_text_with_its_own_font(is_paper, title, expected
     '蚂蚁开源 百灵 Ling-3.2-flash 多模态 MoE 模型',
     '蚂蚁开源百灵Ling-3.2-flash 多模态 MoE 模型',
 ])
-def test_chinese_brand_and_english_model_keep_topic_without_model(drawing_spy, monkeypatch, title):
-    rewrite = Mock(side_effect=AssertionError('source product name should not require model'))
+def test_chinese_brand_and_english_model_keep_topic_when_model_unavailable(drawing_spy, monkeypatch, title):
+    rewrite = Mock(return_value=None)
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     assert_png(h.generate_headline_cover('2026-12-08', [{'title': title}], []))
     assert 'Ling-3.2-flash' in drawing_spy.core
     assert ''.join(drawing_spy.core).replace(' ', '') == '蚂蚁开源百灵Ling-3.2-flash'
     assert '本期热点速览' not in drawing_spy
-    rewrite.assert_not_called()
+    rewrite.assert_called_once()
 
 
 def test_overwide_model_lines_are_reflowed_without_losing_text(drawing_spy, monkeypatch):
-    # 模型给了一条放不下的行，但全部文字能够原样重排成两行。
+    # 模型只给了一个超宽片段，Python 能按词将全部文字原样重排成两行。
     candidate = ['共享专家池改善训练效率']
     rewrite = Mock(return_value=candidate)
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
@@ -741,7 +756,7 @@ def test_alphafold_kinome_release(drawing_spy, monkeypatch):
     monkeypatch.setattr(h, '_rewrite_cover_title', rewrite)
     title = 'Google DeepMind 发布 AlphaFold Kinome 预测细胞激酶信号网络'
     h.generate_headline_cover('2026-12-11', [{'title': title}], [])
-    rewrite.assert_not_called()
+    rewrite.assert_called_once()
     assert drawing_spy.core == ['Google DeepMind 发布', 'AlphaFold Kinome']
 
 
@@ -751,12 +766,12 @@ def test_alphafold_kinome_release(drawing_spy, monkeypatch):
     ("Google DeepMind 发布图像模型 Nano Banana 3，主打精确编辑", "Google DeepMind 发布", "Nano Banana 3"),
     ("Sand.ai 发布 480B 视频模型 MAGI-2，支持视频生成", "Sand.ai 发布", "MAGI-2"),
 ])
-def test_release_uses_product_not_architecture_or_parameters(drawing_spy, monkeypatch, title, intro, product):
+def test_release_falls_back_to_product_not_architecture_or_parameters(drawing_spy, monkeypatch, title, intro, product):
     rewrite = Mock(return_value=["不应覆盖原文"])
     monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
     h.generate_headline_cover("2026-12-13", [{"title": title}], [])
     assert drawing_spy.core == [intro, product]
-    rewrite.assert_not_called()
+    rewrite.assert_called_once()
 
 
 @pytest.mark.parametrize("title", [
@@ -778,7 +793,7 @@ def test_common_breaks_protect_chinese_terms(term):
     assert not cuts.intersection(range(3, 2 + len(term)))
     for lines in (h._editorial_wrap(draw, title, 210, (36,), max_lines=3)[0],
                   h._source_title_layout(draw, title * 6, 210)["headline"]["lines"],
-                  h._model_layout(draw, [title[:3], title[3:]], 210)[0]):
+                  h._layout_cover_title(draw, [title[:3], title[3:]], 210)["headline"]["lines"]):
         assert any(term in line for line in lines)
 
 
@@ -814,10 +829,10 @@ def test_news_colon_keeps_substance_not_attribution(monkeypatch):
     assert "GitHub Copilot" in text and "代码补全与编辑" in text
 
 
-def test_paper_link_falls_back_to_same_paper_english_title(drawing_spy):
+def test_paper_with_link_only_preferred_title_is_skipped(drawing_spy):
     papers = [{"title_zh": "https://example.org", "title": "First Paper"}, {"title_zh": "下一篇"}]
     h.generate_headline_cover("2026-12-13", [], papers, edition="weekly")
-    assert drawing_spy.core == ["First Paper"]
+    assert drawing_spy.core == ["下一篇"]
 
 
 # 【版本发布回归｜2026-12-15】复现真实首条新闻。只压缩封面文案，正文保留型号中的 1214。
@@ -833,7 +848,7 @@ def test_dated_model_release_keeps_version_and_action(drawing_spy, monkeypatch, 
         monkeypatch  隔离模型请求，并按需模拟插图异常。
         broken_art  为 True 时强制插图失败，验证简化绘制路径。
     """
-    rewrite = Mock(side_effect=AssertionError("明确的版本发布不应调用模型"))
+    rewrite = Mock(return_value=None)
     monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
     if broken_art:
         monkeypatch.setattr(h, "_illustrate", Mock(side_effect=OSError("插图不可用")))
@@ -841,7 +856,7 @@ def test_dated_model_release_keeps_version_and_action(drawing_spy, monkeypatch, 
     assert_png(h.generate_headline_cover("2026-12-15", news, []))
     assert drawing_spy.core == ["DeepSeek", "V4.1 Flash", "发布新版本"]
     assert news[0]["title"] == FLASH_RELEASE
-    rewrite.assert_not_called()
+    rewrite.assert_called_once()
     for text, (left, top, right, bottom) in drawing_spy.ink:
         if text in drawing_spy.core:
             assert h.SQUARE_LEFT + h.SQUARE_PADDING <= left <= right <= h.SQUARE_RIGHT - h.SQUARE_PADDING
@@ -870,3 +885,127 @@ def test_dated_release_requires_confirmed_single_model(title, expected):
     draw = ImageDraw.Draw(Image.new("RGB", (h.COVER_W, h.COVER_H)))
     layout = h._release_layout(draw, title, h.SQUARE_TITLE_WIDTH)
     assert (layout["headline"]["lines"] if layout else None) == expected
+
+
+# 【模型优先回归｜2026-12-15】模拟真实 HTTP 响应，覆盖从单条素材到 PNG 的完整流程。
+@pytest.mark.parametrize("title,segments,expected,weekly", [
+    (FLASH_RELEASE, ["DeepSeek", "V4.1 Flash", "发布新版本"],
+     ["DeepSeek", "V4.1 Flash", "发布新版本"], False),
+    ("Google DeepMind 发布 AlphaFold Kinome 预测细胞激酶信号网络",
+     ["Google DeepMind", "发布", "AlphaFold Kinome"], ["Google DeepMind 发布", "AlphaFold Kinome"], False),
+    ("Google DeepMind 发布 AlphaFold Kinome", ["Google DeepMind 发布", "AlphaFold Kinome"],
+     ["Google DeepMind 发布", "AlphaFold Kinome"], False),
+    ("开源智能模型", ["开源", "智能模型"], ["开源智能模型"], False),
+    ("星河模型正式发布", ["星河模型发布"], ["星河模型发布"], False),
+    ("Motion Mamba 2.0：用于长时程人形控制的自回归扩散Mamba",
+     ["Motion Mamba 2.0", "长时程人形控制", "自回归扩散"],
+     ["Motion Mamba 2.0", "长时程人形控制", "自回归扩散"], True),
+])
+def test_semantic_segments_to_png(monkeypatch, drawing_spy, capsys, title, segments, expected, weekly):
+    """验证每张封面只送出首条标题和摘要，语义片段由 Python 量宽和重排。
+
+    参数
+        monkeypatch  设置虚拟密钥并替换网络连接。
+        drawing_spy  捕获实际绘制的文字与边界。
+        capsys  核对最终选文来源，防止模型结果被拒绝却碰巧与兜底相同。
+        title  第一条有效内容的原题。
+        segments  模拟 DeepSeek 返回的短语列表。
+        expected  预期最终绘制的行，数量可以不同于片段数。
+        weekly  是否使用论文周报入口。
+    """
+    import json
+    from unittest.mock import MagicMock
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "fake-test-value")
+    opener = MagicMock()
+    payload = {"message": {"content": json.dumps({"segments": segments})}, "finish_reason": "stop"}
+    opener.open.return_value.__enter__.return_value.read.return_value = json.dumps({"choices": [payload]}).encode()
+    monkeypatch.setattr(h.urllib.request, "build_opener", Mock(return_value=opener))
+    # 【周报入口】与 generate_wechat_papers_weekly.py 一致，传空新闻列表以测试论文提示词。
+    news = [] if weekly else [{"title": title, "summary": "新闻摘要"}, {"title": "第二条新闻"}]
+    papers = [{"title_zh": title, "summary_zh": "论文摘要"}, {"title_zh": "第二篇论文"}]
+    assert_png(h.generate_headline_cover("2026-12-15", news, papers, edition="weekly" if weekly else "daily"))
+    opener.open.assert_called_once()
+    body = json.loads(opener.open.call_args.args[0].data)
+    assert json.loads(body["messages"][1]["content"]) == {
+        "title": title, "summary": "论文摘要" if weekly else "新闻摘要",
+    }
+    assert ("论文周报编辑" if weekly else "AI 日报编辑") in body["messages"][0]["content"]
+    assert drawing_spy.core == expected
+    assert "Cover title: rewritten" in capsys.readouterr().out
+    for text, (left, top, right, bottom) in drawing_spy.ink:
+        if text in expected:
+            assert h.SQUARE_LEFT + h.SQUARE_PADDING <= left < right <= h.SQUARE_RIGHT - h.SQUARE_PADDING
+            assert 103 <= top < bottom <= 293
+
+
+@pytest.mark.parametrize("response", [
+    [], ["一", "二", "三", "四"], ["重复", "重复"], ["  "], [None], ["第一行\n第二行"],
+    ["<b>DeepSeek</b>"], ["DeepSeek..."], ["DeepSeek", "V4.2 Flash", "发布新版本"],
+    ["DeepSeek", "V4.1 Flash"], ["DeepSeek", "V4.1 Flash", "宣布开源"],
+    ["DeepSeek", "V4.1 Flash", "发布" + "新版本" * 30],
+    TimeoutError("simulated timeout"),
+])
+def test_invalid_segments_restore_source_once(monkeypatch, drawing_spy, capsys, response):
+    """验证错误数据、失实或排不下时仍能生成完整封面，且不重试。
+
+    参数
+        monkeypatch  用模拟请求替代真实调用。
+        drawing_spy  记录兜底布局中的实际文案。
+        capsys  验证日志中的选文方式。
+        response  不可用的响应片段或网络异常。
+    """
+    rewrite = Mock(side_effect=response) if isinstance(response, Exception) else Mock(return_value=response)
+    monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
+    h.generate_headline_cover("2026-12-15", [{"title": FLASH_RELEASE}], [])
+    rewrite.assert_called_once_with(FLASH_RELEASE, "", is_paper=False)
+    assert drawing_spy.core == ["DeepSeek", "V4.1 Flash", "发布新版本"]
+    assert "Cover title: source_shortened" in capsys.readouterr().out
+
+
+def test_missing_key_uses_local_release_without_http(monkeypatch, drawing_spy):
+    """验证无密钥时无 HTTP 请求。monkeypatch 隔离网络，drawing_spy 捕获本地封面文字。"""
+    opener = Mock(side_effect=AssertionError("缺少密钥时不得连接模型服务"))
+    monkeypatch.setattr(h.urllib.request, "build_opener", opener)
+    h.generate_headline_cover("2026-12-15", [{"title": FLASH_RELEASE}], [])
+    opener.assert_not_called()
+    assert drawing_spy.core == ["DeepSeek", "V4.1 Flash", "发布新版本"]
+
+
+@pytest.mark.parametrize("raw,finish", [
+    ('{"segments":["星河模型上线"]}', "length"), ('{"segments":["星河模型上线"]}', "content_filter"),
+    ("not-json", "stop"), ('{"lines":["星河模型上线"]}', "stop"),
+])
+def test_unusable_http_result_keeps_short_title(monkeypatch, drawing_spy, raw, finish):
+    """验证响应不完整时保留短原题。raw 和 finish 分别模拟模型正文与结束原因。
+
+    monkeypatch 设置测试密钥和模拟网络，drawing_spy 记录最终绘制的标题。
+    """
+    import json
+    from unittest.mock import MagicMock
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "fake-test-value")
+    opener = MagicMock()
+    payload = {"message": {"content": raw}, "finish_reason": finish}
+    opener.open.return_value.__enter__.return_value.read.return_value = json.dumps({"choices": [payload]}).encode()
+    monkeypatch.setattr(h.urllib.request, "build_opener", Mock(return_value=opener))
+    h.generate_headline_cover("2026-12-15", [{"title": "星河模型发布"}], [])
+    opener.open.assert_called_once()
+    assert drawing_spy.core == ["星河模型发布"]
+
+
+def test_daily_paper_uses_paper_prompt_but_keeps_daily_label(monkeypatch, drawing_spy):
+    """验证只有论文的日报。monkeypatch 模拟提炼请求，drawing_spy 核对刊名与提炼后的标题。"""
+    rewrite = Mock(return_value=["共享专家", "训练策略"])
+    monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
+    papers = [{"title_zh": "共享专家的训练策略", "summary_zh": "首篇论文摘要"}, {"title_zh": "下一篇"}]
+    h.generate_headline_cover("2026-12-15", [{"title": "https://example.org"}], papers)
+    rewrite.assert_called_once_with("共享专家的训练策略", "首篇论文摘要", is_paper=True)
+    assert "AI 情报" in drawing_spy and "".join(drawing_spy.core) == "共享专家训练策略"
+
+
+@pytest.mark.parametrize("text", ["Google DeepMind 发布", "Google DeepMind 开源 AlphaFold Kinome",
+                                  "Google DeepMind 发布 AlphaFold"])
+def test_release_rewrite_must_keep_product_and_action(text):
+    """参数 text 是删掉关键名称或改变动作的候选文案，必须拒绝。"""
+    assert not h._supported_rewrite(text, "Google DeepMind 发布 AlphaFold Kinome", "")

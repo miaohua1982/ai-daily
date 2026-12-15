@@ -111,7 +111,7 @@ translation:
   enabled: true
   api_key_env: "DEEPSEEK_API_KEY"
   base_url: "https://api.deepseek.com/v1"
-  model: "deepseek-chat"
+  model: "deepseek-flash"
   # 单次翻译的论文数（批量翻译，减少 API 调用次数）
   batch_size: 5
   rate_limit_seconds: 1

@@ -7,6 +7,14 @@ wechat_base: "https://api.weixin.qq.com"
 repo_url: "https://miaohua1982.github.io/ai-daily/"
 
 # 【统一封面｜2026-12-13】日报和论文周报固定使用主题封面，无需配置样式。
+# 封面标题改写：微信日报和论文周报共用；不影响论文翻译。
+# 这里只写密钥的环境变量名，不保存真实密钥。
+cover_rewrite:
+  api_key_env: "DEEPSEEK_API_KEY"
+  base_url: "https://api.deepseek.com/v1"
+  model: "deepseek-flash"
+  timeout_seconds: 15
+
 # 草稿标题模板（{date} 替换为 YYYYMMDD 格式）
 title_template: "AI情报 | {date}"
 

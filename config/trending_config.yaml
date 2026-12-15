@@ -210,7 +210,7 @@ ai:
   api_key_env: "DEEPSEEK_API_KEY"
   # OpenAI 兼容接口
   base_url: "https://api.deepseek.com"
-  model: "deepseek-v4-flash"
+  model: "deepseek-flash"
   # 只保留评分 >= min_score 的新闻
   min_score: 0.7
   # 每批最多发送多少条标题给模型（防止上下文过长）

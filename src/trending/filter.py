@@ -125,7 +125,7 @@ def ai_filter(
         return items
 
     base_url = ai_cfg.get("base_url", "https://api.deepseek.com")
-    model = ai_cfg.get("model", "deepseek-chat")
+    model = ai_cfg.get("model", "deepseek-flash")
     min_score = float(ai_cfg.get("min_score", 0.7))
     batch_size = int(ai_cfg.get("batch_size", 30))
     interests = ai_cfg.get("interests", "")

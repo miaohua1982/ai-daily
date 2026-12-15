@@ -72,7 +72,7 @@ translation:
   # OpenAI 兼容的 chat API 地址
   base_url: "https://api.deepseek.com/v1"
   # 翻译用的大模型
-  model: "deepseek-chat"
+  model: "deepseek-flash"
   # 单次翻译的论文数（批量翻译，减少 API 调用次数）
   batch_size: 5
   # 批次间间隔（秒，避免限流）

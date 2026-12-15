@@ -438,6 +438,7 @@ def _translate_batch(
     }
     payload = {
         "model": model,
+        "thinking": {"type": "disabled"},
         "messages": [
             {
                 "role": "system",
