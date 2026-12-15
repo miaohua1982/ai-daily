@@ -666,11 +666,58 @@ _NEGATIVE = r"未能|尚未|并未|没有|否认|并非|不能|无法|不会|不
 _PENDING = r"计划|拟于|或将|预计|即将|将于|[将拟或](?:正式)?(?:发布|开源|推出|上线|开放)|可能|有望|传闻|据传|考虑"
 
 
+# 【版本发布封面｜2026-12-15】“型号 + 发布”与“机构发布 + 产品名”的语序相反。
+# 仅处理带完整版本、系列名和月日后缀的型号，避免把普通产品编号一律裁去四位。
+_DATED_RELEASE = re.compile(
+    r"(?P<brand>[A-Za-z][A-Za-z0-9]*)[- ](?P<version>V\d+(?:\.\d+)+)"
+    r"[- ](?P<variant>Flash|Pro|Lite|Mini|Max|Plus|Turbo|Ultra)[- ](?P<stamp>[0-9]{4})"
+    r"\s*(?:正式)?发布(?:新版本)?",
+    re.IGNORECASE,
+)
+
+
+def _dated_release_layout(draw, core, width):
+    """将带月日后缀的已发布型号排成品牌、版本系列、发布动作三行。
+
+    参数
+        draw  Pillow 画布的绘图对象，用于测量字形的实际宽度和高度。
+        core  已排除否定、计划和疑问语气的新闻首句，如 DeepSeek-V4.1-Flash-1214 发布。
+        width  封面中央每行可用的像素宽度。
+
+    返回值
+        可直接绘制的标题布局。若格式、月日或尺寸不符合条件，返回 None，继续常规选文。
+    """
+    match = _DATED_RELEASE.fullmatch(core)
+    if not match:
+        return None
+    stamp = match["stamp"]
+    try:
+        # 使用闰年校验月日，允许 0229，不将 0230、2026 等编号视为日期。
+        date(2000, int(stamp[:2]), int(stamp[2:]))
+    except ValueError:
+        return None
+
+    # 只在封面省去日期后缀，保留版本号与系列名；正文和归档仍使用完整型号。
+    lines = (match["brand"], f'{match["version"]} {match["variant"]}', "发布新版本")
+    for size in _SIZES:
+        font = _font(size, True)
+        if any(_editorial_width(draw, line, font) > width for line in lines):
+            continue
+        if sum(_ink_height(draw, line, font) for line in lines) + 2 * 14 <= 190:
+            return _make_cover_layout(
+                headline_lines=lines, headline_font=font, selection_method="source_shortened",
+            )
+    return None
+
+
 def _release_layout(draw, title, width):
     core = _EDITORIAL_CLAUSE.split(title, maxsplit=1)[0].strip()
     match = _EDITORIAL_RELEASE.match(core)
     if not match or re.search(rf"{_NEGATIVE}|{_PENDING}|能否|是否|[?？]|，但|，同时", title):
         return None
+    # 【动作在后】先处理“型号发布”，否则发布后没有英文产品名，会落入超长单词截断。
+    if core.endswith(("发布", "发布新版本")):
+        return _dated_release_layout(draw, core, width)
     intro = match["action"].strip()
     detail = core[match.end():].strip()
     names = []
@@ -983,6 +1030,10 @@ def _render_editorial_cover(today, news_count: int, papers_count: int, title, su
 def _render_square_fallback(today, news_count: int, papers_count: int, title, is_paper, edition):
     """绘图／改写失败时仍保留方形安全布局，不二次请求模型，不退回旧统计卡片。"""
     draw = ImageDraw.Draw(Image.new("RGB", (COVER_W, COVER_H)))
+    # 【简化绘制】插图失败时仍保留已识别的新闻发布信息，不再次请求模型。
+    release = _release_layout(draw, title, SQUARE_TITLE_WIDTH) if not is_paper else None
+    if release:
+        return _draw_square_cover(today, news_count, papers_count, PALETTES["other"], release, edition, decorate=False)
     # 【主题保留修复】绘制异常时同样保留原题，不重新请求模型，也不恢复通用口号。
     fitted = _editorial_wrap(draw, title, SQUARE_TITLE_WIDTH, (52, 46, 40, 36), max_lines=3)
     if fitted:

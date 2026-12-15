@@ -818,3 +818,55 @@ def test_paper_link_falls_back_to_same_paper_english_title(drawing_spy):
     papers = [{"title_zh": "https://example.org", "title": "First Paper"}, {"title_zh": "下一篇"}]
     h.generate_headline_cover("2026-12-13", [], papers, edition="weekly")
     assert drawing_spy.core == ["First Paper"]
+
+
+# 【版本发布回归｜2026-12-15】复现真实首条新闻。只压缩封面文案，正文保留型号中的 1214。
+FLASH_RELEASE = "DeepSeek-V4.1-Flash-1214 发布，强化 Computer Use 与并行工具调用"
+
+
+@pytest.mark.parametrize("broken_art", [False, True])
+def test_dated_model_release_keeps_version_and_action(drawing_spy, monkeypatch, broken_art):
+    """检查正常封面和简化封面都不会将发布动作截掉。
+
+    参数
+        drawing_spy  记录实际绘制的文字及像素边界。
+        monkeypatch  隔离模型请求，并按需模拟插图异常。
+        broken_art  为 True 时强制插图失败，验证简化绘制路径。
+    """
+    rewrite = Mock(side_effect=AssertionError("明确的版本发布不应调用模型"))
+    monkeypatch.setattr(h, "_rewrite_cover_title", rewrite)
+    if broken_art:
+        monkeypatch.setattr(h, "_illustrate", Mock(side_effect=OSError("插图不可用")))
+    news = [{"title": FLASH_RELEASE}]
+    assert_png(h.generate_headline_cover("2026-12-15", news, []))
+    assert drawing_spy.core == ["DeepSeek", "V4.1 Flash", "发布新版本"]
+    assert news[0]["title"] == FLASH_RELEASE
+    rewrite.assert_not_called()
+    for text, (left, top, right, bottom) in drawing_spy.ink:
+        if text in drawing_spy.core:
+            assert h.SQUARE_LEFT + h.SQUARE_PADDING <= left <= right <= h.SQUARE_RIGHT - h.SQUARE_PADDING
+            assert 103 <= top <= bottom <= 293
+
+
+@pytest.mark.parametrize("title,expected", [
+    ("Example V2.0 Pro 0229 正式发布", ("Example", "V2.0 Pro", "发布新版本")),
+    ("DeepSeek-V4.1-Flash-1214 发布新版本", ("DeepSeek", "V4.1 Flash", "发布新版本")),
+    ("DeepSeek-V4.1-Flash-0230 发布", None),
+    ("DeepSeek-V4.1-Flash-2026 发布", None),
+    ("DeepSeek-V4.1-Flash-1214 尚未发布", None),
+    ("DeepSeek-V4.1-Flash-1214 即将发布", None),
+    ("DeepSeek-V4.1-Flash-1214 发布？", None),
+    ("DeepSeek-V4.1-Flash-1214 发布，随后取消", None),
+    ("DeepSeek-V4.1-Flash-1214 与 Example-V2.0-Pro-1214 发布", None),
+    ("DeepSeek-V4.1-Flash-1214 发布使用指南", None),
+])
+def test_dated_release_requires_confirmed_single_model(title, expected):
+    """检查日期与发布语气，避免根据数字后缀猜测发布事实。
+
+    参数
+        title  包含版本号、日期或易混淆信息的新闻标题。
+        expected  预期的三行封面内容，None 表示应交回常规排版流程。
+    """
+    draw = ImageDraw.Draw(Image.new("RGB", (h.COVER_W, h.COVER_H)))
+    layout = h._release_layout(draw, title, h.SQUARE_TITLE_WIDTH)
+    assert (layout["headline"]["lines"] if layout else None) == expected
