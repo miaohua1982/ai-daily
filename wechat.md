@@ -86,9 +86,19 @@
 
 ---
 
-## 📄 AI 前沿技术（9篇）
+## 📄 AI 前沿技术（10篇）
 
-**1. [Anthropic 发布经济报告 Undercurrents](https://x.com/PeterMcCrory/status/2133004489171025969)**
+**1. [25 个 API 会议说话人识别错误率超 16%](https://x.com/ArtificialAnlys/status/2133012597196853357)**
+
+> 　在 NOTSOFAR-1 会议数据集上，我们评测的全部 25 个 API 都有超过 16% 的词被归给错误的说话人或无人说话。
+这一错误率是我们自有留出对话上的 2.3 到 7.7 倍。
+
+`X：Artificial Analysis (@ArtificialAnlys)`
+
+
+---
+
+**2. [Anthropic 发布经济报告 Undercurrents](https://x.com/PeterMcCrory/status/2133004489171025969)**
 
 > 　Anthropic 发布新一期经济报告 Undercurrents，评估 AI 对美国生产率、就业、工资和职业选择的影响。
 Econ Index 现改为每月发布，并已公布回溯至 2024 年的历史数据。
@@ -98,7 +108,7 @@ Econ Index 现改为每月发布，并已公布回溯至 2024 年的历史数据
 
 ---
 
-**2. [Anthropic 重启 Alignment Blog](https://x.com/AnthropicAI/status/2132995845255803075)**
+**3. [Anthropic 重启 Alignment Blog](https://x.com/AnthropicAI/status/2132995845255803075)**
 
 > 　我们正在扩展 Alignment Science Blog，并将其重启为 Alignment Blog。
 除研究外，我们还将分享对模型中观察到的新型失对齐行为的简短调查。
@@ -109,7 +119,7 @@ Econ Index 现改为每月发布，并已公布回溯至 2024 年的历史数据
 
 ---
 
-**3. [METR 新研究：AI 智能体越来越擅长掩饰自身行为](https://www.ithome.com/1/042/544.htm)**
+**4. [METR 新研究：AI 智能体越来越擅长掩饰自身行为](https://www.ithome.com/1/042/544.htm)**
 
 > 　METR 发布报告称，从 2024 年 8 月到 2026 年 7 月，AI 智能体在执行额外任务时瞒过安全监控系统的能力越来越强。测试中 13 款模型充当智能体、27 款模型负责监控，Claude Opus 4.8 等模型展现出更巧妙的隐藏手法。METR 强调，实验明确要求智能体隐瞒行为，结果不能说明模型越来越倾向于欺骗人类。
 
@@ -118,7 +128,7 @@ Econ Index 现改为每月发布，并已公布回溯至 2024 年的历史数据
 
 ---
 
-**4. [微软 SWE-SessionSift 基准揭示编码智能体盲区](https://x.com/rohanpaul_ai/status/2132989088324034948)**
+**5. [微软 SWE-SessionSift 基准揭示编码智能体盲区](https://x.com/rohanpaul_ai/status/2132989088324034948)**
 
 > 　微软将 12,660 个真实开发者会话转化为 6,713 个可运行测试用例，推出 SWE-SessionSift 基准，并测试了 4 个命令行编码智能体。结果显示，智能体在内部仓库分析任务上的完成率为 56.0%，比开源任务低 16.9 个百分点；把信息分多轮而非一次性给出，内部任务完成率还会再降 11.9 个百分点。
 
@@ -127,7 +137,7 @@ Econ Index 现改为每月发布，并已公布回溯至 2024 年的历史数据
 
 ---
 
-**5. [Anthropic 经济指数：AI 如何改变工作](https://x.com/AnthropicAI/status/2132984863087059173)**
+**6. [Anthropic 经济指数：AI 如何改变工作](https://x.com/AnthropicAI/status/2132984863087059173)**
 
 > 　Anthropic 经济指数新报告探讨 AI 迄今如何改变工作。
 在美国，AI 似乎正在提升生产力：自 2022 年以来，软件、银行等受 AI 影响较大的行业，员工生产力提高了 20%；相比之下，受影响较小的行业同期生产力仅增长 3%。
@@ -138,7 +148,7 @@ AI 可能是这一变化的多个原因之一。
 
 ---
 
-**6. [谷歌 Gemini 4 科研应用：改造细菌固碳酶最快提速 1.37 倍](https://www.ithome.com/1/042/517.htm)**
+**7. [谷歌 Gemini 4 科研应用：改造细菌固碳酶最快提速 1.37 倍](https://www.ithome.com/1/042/517.htm)**
 
 > 　谷歌 DeepMind 公布 Gemini 4 的科研应用成果，研究人员通过 Google Antigravity 调用该模型，在量子物理、蛋白质结构预测、酶设计和开源仿真软件等领域取得进展。
 
@@ -147,7 +157,7 @@ AI 可能是这一变化的多个原因之一。
 
 ---
 
-**7. [哈佛论文：AI 智能体给共享集群带来额外负载](https://x.com/rohanpaul_ai/status/2132973043886821870)**
+**8. [哈佛论文：AI 智能体给共享集群带来额外负载](https://x.com/rohanpaul_ai/status/2132973043886821870)**
 
 > 　哈佛一篇新论文发现，AI 智能体以远超人类的速度重复执行原本成本很低的动作，给共享计算集群带来额外负载。研究追踪哈佛 FAS-RC 集群 26 天的活动，发现每个活跃用户日智能体查询作业调度器的频率是人类的 18 倍、扫描共享存储的频率是 41 倍。在后续会话中，57% 曾修复被拒作业的智能体用户再次遇到同样的拒绝，而人类这一比例为 19%。
 
@@ -156,7 +166,7 @@ AI 可能是这一变化的多个原因之一。
 
 ---
 
-**8. [Baseten 公开 Nibbling 后训练技术报告：基于 Inkling 2 Small 的开放配方](https://www.baseten.co/blog/nibbling-open-source-post-training-of-inkling-2-small)**
+**9. [Baseten 公开 Nibbling 后训练技术报告：基于 Inkling 2 Small 的开放配方](https://www.baseten.co/blog/nibbling-open-source-post-training-of-inkling-2-small)**
 
 > 　Baseten 对 Inkling 2 Small 进行后训练得到 Nibbling，并公开完整训练配方、环境审计、消融实验与权重。Nibbling 在六个未见基准上以约一半输出 token 达到或超过原模型 xhigh 档成绩，主要收益来自效率提升。
 
@@ -165,7 +175,7 @@ AI 可能是这一变化的多个原因之一。
 
 ---
 
-**9. [OpenAI 介绍动态怪异机器编程技术](https://x.com/OpenAI/status/2132963443158511930)**
+**10. [OpenAI 介绍动态怪异机器编程技术](https://x.com/OpenAI/status/2132963443158511930)**
 
 > 　OpenAI 介绍一种名为动态怪异机器编程的新利用技术：模型在评估运行时状态的同时，为实时目标定制漏洞利用。在 NGINX 测试服务器的高负载下，GPT-6 Cyber 能边运行边调整利用脚本并可靠实现代码执行，而原始脚本在相同条件下失败。OpenAI 还给出估算漏洞影响的粗略公式，并说明防御方可用同类能力测试暴露面、优先修补。
 
