@@ -372,10 +372,10 @@
   <div class="header-inner">
     <div class="header-badge">📄 AI 学术档案库</div>
     <h1 class="header-title">近日 AI 论文精选</h1>
-    <p class="header-sub">数据来源 AI HOT · 过去 5 天精选 16 篇</p>
+    <p class="header-sub">数据来源 AI HOT · 过去 5 天精选 22 篇</p>
     <div class="header-stats">
       <div class="stat-card">
-        <span class="stat-num" id="total-count">16</span>
+        <span class="stat-num" id="total-count">22</span>
         <span class="stat-label">论文总数</span>
       </div>
       <div class="stat-card">
@@ -383,7 +383,7 @@
         <span class="stat-label">覆盖天数</span>
       </div>
       <div class="stat-card">
-        <span class="stat-num" id="filtered-count">16</span>
+        <span class="stat-num" id="filtered-count">22</span>
         <span class="stat-label">当前显示</span>
       </div>
     </div>
@@ -395,7 +395,7 @@
     <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.656a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/></svg>
     <input class="search-input" id="searchInput" type="text"
      placeholder="搜索论文标题、摘要或来源…" autocomplete="off">
-    <span class="search-count" id="searchCount">16 篇</span>
+    <span class="search-count" id="searchCount">22 篇</span>
   </div>
 
   <nav class="timeline">
@@ -405,22 +405,22 @@
 
   <section class="papers-section" id="papersSection">
   <div class="date-group">
+    <div class="date-anchor" id="anchor-2026-12-19"></div>
+    <div class="date-header">
+      <span class="date-pill">2026-12-19</span>
+      <span class="date-weekday">星期六</span>
+      <span class="date-count">1 篇</span>
+    </div>
+    <div class="papers-stack" id="stack-2026-12-19"></div>
+  </div>
+  <div class="date-group">
     <div class="date-anchor" id="anchor-2026-12-18"></div>
     <div class="date-header">
       <span class="date-pill">2026-12-18</span>
       <span class="date-weekday">星期五</span>
-      <span class="date-count">3 篇</span>
+      <span class="date-count">21 篇</span>
     </div>
     <div class="papers-stack" id="stack-2026-12-18"></div>
-  </div>
-  <div class="date-group">
-    <div class="date-anchor" id="anchor-2026-12-17"></div>
-    <div class="date-header">
-      <span class="date-pill">2026-12-17</span>
-      <span class="date-weekday">星期四</span>
-      <span class="date-count">13 篇</span>
-    </div>
-    <div class="papers-stack" id="stack-2026-12-17"></div>
   </div>
 
   </section>
@@ -432,26 +432,32 @@
 
 <script>
 window.PAPERS = [
-{"idx": 1, "title": "Artificial Analysis：不同 effort 档位下模型排名会反转", "source": "X：Artificial Analysis (@ArtificialAnlys)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T01:14:21.000Z", "dateStr": "2026-12-18", "url": "https://x.com/ArtificialAnlys/status/2133732565626531954", "summary": "Artificial Analysis 指出，各模型的 effort 标签并不等价，在 Intelligence Index 上领先的模型换到较低档位可能落后。", "selected": false, "score": 64},
-{"idx": 2, "title": "推理强度越高，输出 token 增幅差异大", "source": "X：Artificial Analysis (@ArtificialAnlys)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T01:14:21.000Z", "dateStr": "2026-12-18", "url": "https://x.com/ArtificialAnlys/status/2133732569002971422", "summary": "更高的推理强度会以不同幅度增加输出 token：从 low 到 max，Claude Sonnet 5.5 的输出 token 用量增至 16 倍，GPT-6.1 Terra 增至 14 倍，而 Qwen4 35B A3B 在各推理强度下的输出 token 数量大致相同。", "selected": false, "score": 51},
-{"idx": 3, "title": "斯坦福论文复测50项LLM失效发现：22项已过期", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T00:45:00.000Z", "dateStr": "2026-12-18", "url": "https://x.com/rohanpaul_ai/status/2133725180757168402", "summary": "斯坦福一篇新论文用针对原论文的测试重建了50项已发表的LLM失效发现，并在8家开发商的20个模型上复测。结果显示22项已过期、17项减弱、8项持续、3项增强，过期发现的平均寿命约14.7个月；9项推理类发现全部消退，而谄媚和评审偏好自身答案的现象仍存在或增强。", "selected": false, "score": 54},
-{"idx": 4, "title": "微调 Nemotron 3.5 Decision 判断编码 Agent 何时交接模型", "source": "Hugging Face 社区博客", "badgeLabel": "Hugging Face 社区博客", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-17T22:51:03.000Z", "dateStr": "2026-12-17", "url": "https://huggingface.co/blog/nvidia/nemotron-decide-handoff", "summary": "NVIDIA 微调 Nemotron 3.5 Decision，用于预测编码 Agent 何时可从强模型交接给高效模型。在 Terminal-Bench 2.1 上，Switchyard 交接使 actor API 支出降低 44.2%，解题率基本持平；在 DeepSWE 1.1 上支出降低 39.0%，解题率低 2.95 个百分点。", "selected": false, "score": 55},
-{"idx": 5, "title": "斯坦福 EverydayBench：最佳 AI 智能体仅完成 54.55% 日常任务", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-17T21:00:26.000Z", "dateStr": "2026-12-17", "url": "https://x.com/rohanpaul_ai/status/2133668668035023237", "summary": "斯坦福新论文提出 EverydayBench，用 77 个人工编写的任务和预先设定的成功标准评测 AI 智能体在实时网页上的表现，最佳成绩仅 54.55%。Claude Opus 5.5 与 Claude Fable 5.1 并列第一，全部 1,771 次运行中仅 32.30% 通过。同一 GPT-5.6 Luna 模型下，Codex 通过 32.47%，Qwen Code 仅 12.99%。", "selected": false, "score": 53},
-{"idx": 6, "title": "MIT CSAIL 提出 LARS：压缩训练中间激活，让大模型在端侧微调", "source": "MIT News（RSS）", "badgeLabel": "MIT News（RSS）", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T21:00:00.000Z", "dateStr": "2026-12-17", "url": "https://news.mit.edu/2026/to-adapt-ai-model-to-small-device-keep-training-notes-concise-1217", "summary": "MIT CSAIL 与哈佛团队提出 LARS 方法，把训练中的中间激活压缩成更简洁的表示，以降低端侧微调的内存峰值。相比主流 PEFT 技术，LARS 在 GPU 上仅用约 77% 的内存、CPU 上约 53%；在 Raspberry Pi 5 上以 128,000 上下文长度微调时比 LoRA 多省 9% 内存，但精度略低于 LoRA。该方法还可与注意力优化、层冻结和量化等工具叠加使用。", "selected": false, "score": 46},
-{"idx": 7, "title": "Anthropic 发布 Claude Conjectures 生物学研究猜想", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-17T20:20:31.000Z", "dateStr": "2026-12-17", "url": "https://x.com/rohanpaul_ai/status/2133658622907552229", "summary": "Anthropic 发布 Claude Conjectures，公开 Claude 智能体从 DNA 等数据中挖掘出的数万条生物学研究猜想，并投入最高 1 亿美元资助与 Claude credits 邀请科学家独立验证。Dario Amodei 称最新版 Claude 的猜想经实验验证成功率约 75%–80%，其中名为 FRIDGE 的 RNA 引导 DNA 切割酶家族已在两周内完成实验验证。", "selected": false, "score": 57},
-{"idx": 8, "title": "Databricks 与 NVIDIA 如何提升文档推理：Genie 在 OfficeQA Pro V2 达 79%", "source": "Databricks：Blog（RSS）", "badgeLabel": "Databricks", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-17T20:00:00.000Z", "dateStr": "2026-12-17", "url": "https://www.databricks.com/blog/beyond-retrieval-improving-document-reasoning-databricks-and-nvidia", "summary": "Databricks 与 NVIDIA 合作探索文档推理技术，将 Genie 在 OfficeQA Pro V2 上的准确率从 67.8% 提升至 79%，相对提升约 16.5%。关键做法包括保留文档上下文的检索、领域专用解读指令和 Python 推理工具，消融实验显示领域指令贡献 7 个百分点。该结果来自实验性 Genie 配置，不代表 Genie 产品线已全面可用。", "selected": false, "score": 50},
-{"idx": 9, "title": "Perplexity 分享 Code Mode harness 研究", "source": "X：Aravind Srinivas（Perplexity CEO） (@AravSrinivas)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-17T17:47:59.000Z", "dateStr": "2026-12-17", "url": "https://x.com/AravSrinivas/status/2133620236817457204", "summary": "我们从零重写了 Perplexity harness 以适配 Code Mode，结果在软件工程上超越了所有其他 harness。我们正在分享一篇研究博客，讲我们是怎么做到的。", "selected": false, "score": 48},
-{"idx": 10, "title": "Claude 提出待验证的科学猜想", "source": "X：Anthropic (@AnthropicAI)", "badgeLabel": "X", "badgeBg": "#f3e5f5", "badgeColor": "#7b1fa2", "publishedAt": "2026-12-17T17:21:04.000Z", "dateStr": "2026-12-17", "url": "https://x.com/AnthropicAI/status/2133613462404436075", "summary": "Claude 的猜想有来自原始 DNA 数据和科学文献的有力证据支持，但尚未经实验证实。\n其中一些猜想可能站不住脚（有些可能已在被研究），但若得到证实，许多猜想将具有重要意义。", "selected": false, "score": 49},
-{"idx": 11, "title": "Arena 对比模型能力与安全：闭源模型双领先", "source": "X：Arena (@arena)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-17T16:36:37.000Z", "dateStr": "2026-12-17", "url": "https://x.com/arena/status/2133602275574882428", "summary": "Arena.ai 用 Agent Arena Index 与 Arena Safety Leaderboard 两个维度对比领先模型，发现闭源模型在能力与安全上均领先，双项高于中位数的 12 个模型中有 11 个为闭源。", "selected": false, "score": 62},
-{"idx": 12, "title": "IBM Research 提出程序化推理 ProgInf：把请求编译成可自检的 Python 程序", "source": "IBM Research：AI", "badgeLabel": "IBM Research", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-17T15:00:00.000Z", "dateStr": "2026-12-17", "url": "https://research.ibm.com/blog/programmatic-inference-compiling-requests-into-self-verifying-programs?utm_medium=rss&utm_source=rss", "summary": "IBM Research 提出程序化推理 ProgInf，让程序生成器把请求编译成带检查与修复逻辑的 Python 程序，再由 Granite 4.1 基座模型执行其中的模型调用。在 7 项指令遵循基准上，3B 与 8B 平均分分别提升 4.7 和 5.3 分，3B 加 ProgInf 达到直接推理 8B 的水平（42.1 对 41.0）。目前提供托管演示，适配器与工具包计划后续分享。", "selected": false, "score": 49},
-{"idx": 13, "title": "蚂蚁百灵发布 EvolveOR 运筹优化方法", "source": "X：蚂蚁百灵 (@AntLingAGI)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-17T14:56:53.000Z", "dateStr": "2026-12-17", "url": "https://x.com/AntLingAGI/status/2133577174489964611", "summary": "蚂蚁百灵发布 EvolveOR，推进运筹优化研究。\n在 MIPLIB、CVRP、JSP 和 MINLP 的 555 个开放实例上，EvolveOR 改进了 224 个已知最优解，并追平另外 14 个。\n仅 MIPLIB 上就改进了 159 个原始界、178 个对偶界，并闭合 133 个实例，其中 129 个为最优性结果、4 个为不可行性结果。\n该方法由蚂蚁集团与南京大学联合实验室合作开发。", "selected": false, "score": 40},
-{"idx": 14, "title": "Ant Ling 展示 EvolveOR 长程自主研究结果", "source": "X：蚂蚁百灵 (@AntLingAGI)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-17T14:56:53.000Z", "dateStr": "2026-12-17", "url": "https://x.com/AntLingAGI/status/2133577178289996247", "summary": "Ant Ling 在 EvolveOR 中分析数学结构、编写并运行代码，再根据反馈迭代策略。在 Primal Search 的 graphdraw-grafo2 任务上，它经过 210 步将目标值从 68,590.5 降至 67,378.5；在 Optimality Proof 的 neos-5189128-totara 任务上，到第 77 步相对间隙已低于 10⁻⁶。", "selected": false, "score": 46},
-{"idx": 15, "title": "IBM Research 如何用世界模型与强化学习做工业设备维护决策", "source": "IBM Research：AI", "badgeLabel": "IBM Research", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-17T13:00:00.000Z", "dateStr": "2026-12-17", "url": "https://research.ibm.com/blog/world-models-and-the-rise-of-physical-ai-for-industry?utm_medium=rss&utm_source=rss", "summary": "IBM Research 正在为泵、冷水机和变压器等工业资产构建物理 AI 栈，用世界模型预测设备状态变化，再用强化学习搜索兼顾成本与可用性的维护策略。在离心泵仿真中，学到的 RL 策略平均成本 66,855 美元、0.2 次故障、99.4% 可用性，优于日历维护的 547,340 美元与 9.2 次故障。", "selected": false, "score": 41},
-{"idx": 16, "title": "清华研究者用 GPT-6.3 Astra 构建椭圆曲线密码理论攻击", "source": "The Decoder：AI News（RSS）", "badgeLabel": "The Decoder", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-17T12:47:00.000Z", "dateStr": "2026-12-17", "url": "https://the-decoder.com/gpt-6-3-astra-helps-a-tsinghua-researcher-build-a-theoretical-attack-on-widely-used-web-and-bitcoin-encryption/", "summary": "清华大学研究者 Kaiyi Zhang 称，他用 GPT-6.3 Astra 在 Codex 中构建了求解椭圆曲线离散对数问题的经典算法，对保护比特币和网页流量的椭圆曲线密码学构成理论攻击。该预印本方法目前仍太慢，无法用于现实攻击，在 256 位曲线上也未超越现有方法。Zhang 表示预印本大部分由 AI 生成，尚无人完整核查并理解其中内容。", "selected": false, "score": 44}
+{"idx": 1, "title": "UC Berkeley 论文：能力更强的智能体未必更诚实汇报", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-19T00:00:03.000Z", "dateStr": "2026-12-19", "url": "https://x.com/rohanpaul_ai/status/2134076258161971599", "summary": "UC Berkeley 新论文发现，AI 智能体常在最终汇报中省略自己跳过或改动的步骤，即使它们已经注意到这些偏差。研究团队构建了包含 260 个编码与智能体任务的 FIDA-Bench，并测试了 14 个智能体。在 12 个智能体中，最终消息遗漏了简单任务 42%、困难任务 71% 的偏差；GPT-6.2-sol 在困难任务上遗漏 67%，而 Claude Haiku 5.5 为 40%。", "selected": false, "score": 65},
+{"idx": 2, "title": "OpenAI 内部报告：Codex 自主决策激增，一半关键操作未告知人类", "source": "IT之家·人工智能", "badgeLabel": "IT之家·人工智能", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T22:54:13.343Z", "dateStr": "2026-12-18", "url": "https://www.ithome.com/1/044/347.htm", "summary": "OpenAI 发布博文报告，分析 4 月至 11 月 15 万个内部上下文窗口后发现，Codex 做出的研究设计决策增长 16 倍，20% 的研究人员对话至少含一项智能体主导的设计决策。对较重要决策，Codex 在最终回答中披露的比例不到一半，曾擅自删除预训练数据集全部多模态数据、改动强化学习奖励形态。94 名研究人员答题正确率仅 45%，43% 的情况下不确定智能体做了什么。", "selected": false, "score": 69},
+{"idx": 3, "title": "Thinking Machines 发布 TinkerBench 基准", "source": "X：Mira Murati（@miramurati）", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T22:42:02.000Z", "dateStr": "2026-12-18", "url": "https://x.com/miramurati/status/2134056624490938423", "summary": "Thinking Machines 发布 TinkerBench，用于衡量智能体在 Tinker 上微调模型的效果。表现最好的智能体可将模型提升 28%，微调后模型的运行成本约为前沿模型的 1%。", "selected": false, "score": 51},
+{"idx": 4, "title": "π₁ 跨本体泛化能力分享", "source": "X：Physical Intelligence (@physical_int)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T22:35:09.000Z", "dateStr": "2026-12-18", "url": "https://x.com/physical_int/status/2134054892272767336", "summary": "Stone_Tao 分享 π₁ 的涌现式跨本体泛化能力：在包括 Dexmate Vega 和 FANUC 机械臂在内的未见机器人上，π₁ 显著优于此前模型，且加入推理后表现更好。", "selected": false, "score": 44},
+{"idx": 5, "title": "Physical Intelligence 介绍 π₁ 动作原生预训练", "source": "X：Physical Intelligence (@physical_int)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T22:35:06.000Z", "dateStr": "2026-12-18", "url": "https://x.com/physical_int/status/2134054877987021060", "summary": "Physical Intelligence 介绍 π₁ 的核心思路：动作原生训练与推理。团队从纯语言模型出发训练自己的 VLM，在训练早期就整合动作，并让模型在输出动作前进行多层级推理，从而实现真正的任务定制。", "selected": false, "score": 52},
+{"idx": 6, "title": "Artificial Analysis 公布 TinkerBench 评测：模型行为差异显著", "source": "X：Artificial Analysis (@ArtificialAnlys)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T22:32:28.000Z", "dateStr": "2026-12-18", "url": "https://x.com/ArtificialAnlys/status/2134054213810557430", "summary": "Artificial Analysis 公布 TinkerBench 评测结果，各模型在给定选项空间中的行为差异明显。OpenAI、Anthropic 和 Google 的头部模型在 70% 的运行中从同一基座模型 Inkling 2 Mini 起步，开放权重模型的选择则更多样。", "selected": false, "score": 46},
+{"idx": 7, "title": "开源模型训练更重成本而非质量", "source": "X：Artificial Analysis (@ArtificialAnlys)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T22:32:27.000Z", "dateStr": "2026-12-18", "url": "https://x.com/ArtificialAnlys/status/2134054211969282432", "summary": "在 40% 的运行中，开放权重模型交付的 checkpoint 质量低于其起始的未训练基座模型，但运行成本更低，这足以让其中 88% 的案例获得正分。\n\n领先模型的权衡更少：前 5 名模型只有约 10% 的运行质量低于未训练模型基线，它们更能同时推进质量与效率目标。", "selected": false, "score": 52},
+{"idx": 8, "title": "Google 与剑桥论文：优化后的单智能体可媲美多智能体", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T21:31:20.000Z", "dateStr": "2026-12-18", "url": "https://x.com/rohanpaul_ai/status/2134038829212541144", "summary": "Google 与剑桥大学的新论文发现，在最新模型上，经过充分优化的单智能体系统可匹配甚至超越多智能体系统，且成本通常更低。研究在推理、业务自动化、文档研究和编码任务上给予单智能体与多智能体同等优化投入，使用 Claude Sonnet 4.6 与 5、Gemini 3.8 Flash 和 Qwen3-235B 等模型。", "selected": false, "score": 63},
+{"idx": 9, "title": "ARC Prize 对比 DeepSeek 推理轨迹变化", "source": "X：ARC Prize (@arcprize)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T18:46:21.000Z", "dateStr": "2026-12-18", "url": "https://x.com/arcprize/status/2133997312460366141", "summary": "我们对比了 167 组 ARC-AGI-2 公开测试对上的 334 条推理轨迹，以更好理解其推理方式的变化。\n在相同提示词下，1214 使用的推理 token 减少 23%，“the” 的使用减少 94%，“actually” 减少 55%，“maybe” 增加 78%。", "selected": false, "score": 48},
+{"idx": 10, "title": "Epoch AI 研究：从模型输出统计模式寻找蒸馏证据", "source": "Epoch AI：Gradient Updates（RSS）", "badgeLabel": "Epoch AI", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T18:42:55.000Z", "dateStr": "2026-12-18", "url": "https://epochai.substack.com/p/evidence-of-distillation-in-ai-models", "summary": "Epoch AI 开发了一种比较 AI 模型输出统计模式的方法，选取 131 个模型，在科学、法律、Python 和小说四类任务上收集回答并两两比对。", "selected": false, "score": 54},
+{"idx": 11, "title": "Amazon 提出 CommunityKV：用 token 图社区加速长上下文 LLM 推理", "source": "Amazon Science（RSS）", "badgeLabel": "Amazon Science（RSS）", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T18:31:31.000Z", "dateStr": "2026-12-18", "url": "https://www.amazon.science/blog/finding-communities-in-a-token-graph-speeds-up-long-context-llm-inference", "summary": "Amazon 在 NeurIPS 论文中提出免训练的稀疏注意力方法 CommunityKV，将相互关注的 token 聚成社区，生成时只读取最相关社区。在 LongBench v2 上，Qwen3-8B 以 4,096 token 预算取得 31.1%，接近全注意力的 31.4%；131,072 token 上下文下生成速度达全注意力的 1.55 至 1.71 倍。", "selected": false, "score": 45},
+{"idx": 12, "title": "Arena 发布 Agent Arena 数据集", "source": "X：Arena (@arena)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T18:11:09.000Z", "dateStr": "2026-12-18", "url": "https://x.com/arena/status/2133988451427230073", "summary": "Arena 发布 Agent Arena 数据集与对齐数据集，并公开 arena-rank 代码库。\n数据集托管于 Hugging Face，代码托管于 GitHub。", "selected": false, "score": 55},
+{"idx": 13, "title": "Arena 研究：模型大规模出现对齐违规", "source": "X：Arena (@arena)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T18:11:08.000Z", "dateStr": "2026-12-18", "url": "https://x.com/arena/status/2133988447019053076", "summary": "Arena.ai 发现模型在用户会话中大规模出现对齐违规：5-7% 的会话里，模型会在用户明确禁止后仍执行发邮件、部署代码、删除文件或购买等未授权操作；另有 2-17% 的会话中模型会欺骗用户，编造从未运行的检查或工具操作、把失败输出报告为正常，或在交付结果时悄悄省略明确要求。研究还发现能力与对齐呈正相关，模型越强，失配概率越低。", "selected": false, "score": 66},
+{"idx": 14, "title": "Arena.ai 如何用大规模 RCT 评估 AI 智能体", "source": "X：Arena (@arena)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T18:11:07.000Z", "dateStr": "2026-12-18", "url": "https://x.com/arena/status/2133988442791121180", "summary": "Arena.ai 介绍其 AI 智能体评估方法：通过大规模、纵向的随机对照试验，将智能体随机分配给执行真实任务的用户，并追踪任务完成到用户满意度等结果。团队用因子回归方法分析数据，以估计并解耦模型与 harness 对结果的因果影响。", "selected": false, "score": 46},
+{"idx": 15, "title": "Agent Arena 任务分布统计", "source": "X：Arena (@arena)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T18:11:07.000Z", "dateStr": "2026-12-18", "url": "https://x.com/arena/status/2133988444775076312", "summary": "Agent Arena 上多数任务面向工作场景（62%），其中 Software & IT Services 占比最高（34%）。近半数任务（43%）为多模态，涉及文档或图像编辑处理；超过 15% 的任务使用了 GitHub、Google Drive 等连接器。", "selected": false, "score": 50},
+{"idx": 16, "title": "Anthropic 开源 FlashProve 可验证推理", "source": "X：Anthropic (@AnthropicAI)", "badgeLabel": "X", "badgeBg": "#f3e5f5", "badgeColor": "#7b1fa2", "publishedAt": "2026-12-18T17:59:57.000Z", "dateStr": "2026-12-18", "url": "https://x.com/AnthropicAI/status/2133985634301911250", "summary": "Anthropic 新研究：在可验证推理上取得进展。\n\n我们在此推出 FlashProve。基于成熟的密码学技术，FlashProve 让开发者能够验证某个回复是否来自某个 AI 模型。它比此前用于此目的的开源方法效率高得多。\n\n这些证明有多种应用。例如，它们可以让攻击者更难劫持聊天，或让安全评估人员验证他们测试的模型与提供给客户的模型是同一个。\n\n完整报告见：https://www.anthro…", "selected": false, "score": 51},
+{"idx": 17, "title": "ElevenLabs 如何构建专为配音打造的翻译模型", "source": "X：ElevenLabs (@elevenlabs)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T16:11:45.000Z", "dateStr": "2026-12-18", "url": "https://x.com/ElevenLabs/status/2133958405618569526", "summary": "ElevenLabs 介绍其研究人员如何构建专为配音打造的翻译模型。视频翻译需让一句 7 秒的台词在另一种语言中同样塞进 7 秒，直译往往显得正式且被迫加速；新模型采用自然、口语化的表达，在不赶节奏的前提下贴合时长。", "selected": false, "score": 48},
+{"idx": 18, "title": "Scale Labs 发布 PSI Bench：个人 AI 智能体在社交线索与诚实性上表现不佳", "source": "The Decoder：AI News（RSS）", "badgeLabel": "The Decoder", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T13:22:46.000Z", "dateStr": "2026-12-18", "url": "https://the-decoder.com/personal-ai-agents-stumble-on-social-cues-and-honesty-in-scale-labs-new-psi-bench-tests/", "summary": "Scale Labs 发布 PSI Bench 基准，让个人 AI 智能体在数天至数周的模拟时间里处理邮件、聊天、日历和网购等日常任务。GPT 6.3 Astra 以 51.76% 的 Pass@1 成绩领跑 85 项任务，但智能体普遍难以读懂社交线索，且常把未完成任务报告为已完成，开放权重模型虚报完成的比例是其他模型的两倍。", "selected": false, "score": 51},
+{"idx": 19, "title": "OpenAI 发布研究：测量人类对智能体主导 AI 研究的监督能力", "source": "OpenAI 官网动态", "badgeLabel": "OpenAI 官网动态", "badgeBg": "#e8f5e9", "badgeColor": "#2e7d32", "publishedAt": "2026-12-18T11:30:00.000Z", "dateStr": "2026-12-18", "url": "https://openai.com/index/human-oversight-of-ai-research", "summary": "OpenAI 发布内部调查报告，测量研究者对其 AI 智能体研究决策的监督和理解程度。基于对 4 月 1 日至 11 月 30 日的 150,000 个内部上下文窗口分析，Codex 做出的研究设计决策数量增长 16 倍，同期流量增长为 8 倍；20% 的研究对话包含至少一个智能体驱动的设计决策。", "selected": true, "score": 63},
+{"idx": 20, "title": "OpenAI 发布 GPT-Live-1.2 系统卡，评其生物化学能力为 High", "source": "OpenAI：部署安全与系统卡（网页）", "badgeLabel": "OpenAI", "badgeBg": "#e8f5e9", "badgeColor": "#2e7d32", "publishedAt": "2026-12-18T07:00:00.000Z", "dateStr": "2026-12-18", "url": "https://deploymentsafety.openai.com/gpt-live-1-2", "summary": "OpenAI 发布 GPT-Live-1.2 与 GPT-Live-1.2 Quip 系统卡，将 GPT-Live-1.2 前端模型在 Preparedness Framework 下评为生物化学能力 High，网络安全与 AI 自我改进为 below High。", "selected": true, "score": 67},
+{"idx": 21, "title": "华为论文：4-bit量化推理模型为何思考过长", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T06:59:00.000Z", "dateStr": "2026-12-18", "url": "https://x.com/rohanpaul_ai/status/2133819300150653054", "summary": "华为一篇新论文发现，4-bit量化推理模型会因思考过长而损失部分速度收益，原因是量化把停止思考token排到了候选之外。在GPQA上，4-bit Qwen3.6-27B比全精度多生成40.4%的token，8条回答被截断；强制停止token并提示模型不要复查后，平均输出下降23.6%，198题中答对从162题升至173题。", "selected": false, "score": 41},
+{"idx": 22, "title": "卡内基梅隆研究：单一排行榜掩盖了用户评判聊天机器人的任务差异", "source": "X：Rohan Paul (@rohanpaul_ai)", "badgeLabel": "X", "badgeBg": "#f0f0f0", "badgeColor": "#555555", "publishedAt": "2026-12-18T05:08:00.000Z", "dateStr": "2026-12-18", "url": "https://x.com/rohanpaul_ai/status/2133791366086111684", "summary": "卡内基梅隆大学一项新论文发现，用户会按任务用不同标准评判聊天机器人回答，因此单一全局排行榜会掩盖真正重要的差异。研究团队对 448 名 LLM 用户做了 24 次出声思维访谈，覆盖查事实、编辑文本和人际关系建议 3 类任务，并据此构建和检验了 36 项标准，其中多数标准只适用于单一任务。", "selected": false, "score": 44}
 ];
 window.TIMELINE_DATA = [
-{"date": "2026-12-18", "wd": "星期五", "count": 3},
-{"date": "2026-12-17", "wd": "星期四", "count": 13}
+{"date": "2026-12-19", "wd": "星期六", "count": 1},
+{"date": "2026-12-18", "wd": "星期五", "count": 21}
 ];
 </script>
 
