@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 学术档案库 · 近日论文精选</title>
+<style>
+    :root {
+        --hero-from: #ff5e3a;
+        --hero-mid: #f73b4a;
+        --hero-to: #c0392b;
+        --accent: #ff6b35;
+        --accent-dark: #e0552b;
+        --accent-light: rgba(255,107,53,.08);
+        --bg: #faf8f6;
+        --card-bg: #ffffff;
+        --card-border: #ede8e2;
+        --text: #2c2c2c;
+        --text-secondary: #6b6b6b;
+        --text-muted: #999999;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+        --shadow-md: 0 4px 12px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.04);
+        --shadow-lg: 0 12px 32px rgba(0,0,0,.1), 0 4px 8px rgba(0,0,0,.05);
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --timeline-dot: #ff6b35;
+        --timeline-line: #ede8e2;
+        --timeline-active-bg: rgba(255,107,53,.06);
+      }
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        font-size: 14px;
+      }
+
+      /* ========= HEADER (matching daily hero) ========= */
+      .header {
+        position: relative; overflow: hidden;
+        background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-mid) 40%, var(--hero-to) 100%);
+        color: #fff;
+        padding: 40px 24px 36px;
+        text-align: center;
+        z-index: 100;
+        box-shadow: 0 4px 20px rgba(0,0,0,.15);
+      }
+      .header::before {
+        content: '';
+        position: absolute; inset: 0;
+        background: radial-gradient(ellipse at 70% 30%, rgba(255,255,255,.15) 0%, transparent 60%),
+                    radial-gradient(ellipse at 20% 80%, rgba(255,200,120,.12) 0%, transparent 50%);
+      }
+      .header-inner {
+        position: relative; z-index: 1;
+        max-width: 720px; margin: 0 auto;
+        display: flex; flex-direction: column; align-items: center; gap: 16px;
+      }
+      .header-badge {
+        display: inline-block;
+        background: rgba(255,255,255,.2);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 100px;
+        padding: 4px 16px;
+        font-size: 13px; font-weight: 600; letter-spacing: 0.5px;
+      }
+      .header-title {
+        font-size: clamp(22px, 4vw, 32px);
+        font-weight: 800;
+        letter-spacing: -0.5px;
+      }
+      .header-sub {
+        font-size: 14px;
+        opacity: 0.85;
+      }
+      .header-stats {
+        display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+      }
+      .stat-card {
+        display: flex; flex-direction: column; align-items: center;
+        background: rgba(255,255,255,.15);
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: var(--radius-md);
+        padding: 10px 18px; min-width: 80px;
+      }
+      .stat-num { font-size: 24px; font-weight: 800; line-height: 1.2; }
+      .stat-label { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+
+      /* ========= LAYOUT ========= */
+      .main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 24px 48px;
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      /* ========= TIMELINE ========= */
+      .timeline {
+        position: sticky;
+        top: 24px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        padding: 16px 12px;
+        box-shadow: var(--shadow-sm);
+      }
+      .timeline-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--card-border);
+      }
+      .timeline-list { list-style: none; position: relative; }
+      .timeline-list::before {
+        content: '';
+        position: absolute;
+        left: 8px; top: 4px; bottom: 4px;
+        width: 2px;
+        background: linear-gradient(to bottom, var(--timeline-dot), var(--card-border));
+        border-radius: 2px;
+      }
+      .timeline-item {
+        position: relative;
+        padding: 5px 0 5px 22px;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: background .15s;
+      }
+      .timeline-item:hover { background: var(--accent-light); }
+      .timeline-item.active { background: var(--accent-light); }
+      .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: 4px; top: 50%;
+        transform: translateY(-50%);
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        background: var(--card-bg);
+        border: 2px solid var(--card-border);
+        transition: border-color .15s, background .15s;
+      }
+      .timeline-item:hover::before,
+      .timeline-item.active::before {
+        border-color: var(--timeline-dot);
+        background: var(--timeline-dot);
+      }
+      .timeline-date { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+      .timeline-count { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+      /* ========= PAPER LIST ========= */
+      .papers-section { display: flex; flex-direction: column; gap: 0; }
+      .date-group { margin-bottom: 32px; }
+      .date-anchor { display: block; height: 1px; margin-top: -90px; padding-top: 90px; pointer-events: none; }
+      .date-header {
+        display: flex; align-items: center; gap: 10px;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--card-border);
+      }
+      .date-pill {
+        background: var(--accent);
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 12px;
+        border-radius: 100px;
+      }
+      .date-weekday { font-size: 12px; color: var(--text-muted); }
+      .date-count { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+
+      .papers-stack { display: flex; flex-direction: column; gap: 12px; }
+
+      /* ========= PAPER CARD ========= */
+      .paper-card {
+        position: relative;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        padding: 20px 20px 16px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+        transition: var(--transition);
+        display: flex; flex-direction: column;
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      .paper-card.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .paper-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,.07);
+        transform: translateY(-2px);
+      }
+      .paper-card.visible:hover {
+        transform: translateY(-2px);
+      }
+      .paper-card.selected-card {
+        border-left: 3px solid var(--accent);
+      }
+
+      .card-header {
+        display: flex; align-items: flex-start; gap: 10px;
+        margin-bottom: 10px;
+      }
+      .card-num {
+        position: absolute; top: -10px; left: 14px;
+        background: var(--accent); color: #fff;
+        font-size: 11px; font-weight: 700;
+        width: 24px; height: 24px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 2px 6px rgba(255,107,53,.35);
+        flex-shrink: 0;
+      }
+      .selected-card .card-num {
+        background: var(--accent-dark);
+        box-shadow: 0 2px 8px rgba(255,107,53,.5);
+      }
+
+      .card-title-wrap { flex: 1; min-width: 0; margin-top: 6px; }
+      .card-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.5;
+        text-decoration: none;
+        display: block;
+      }
+      .card-title:hover { color: var(--accent); }
+
+      .card-meta {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        margin-top: 6px;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11px; font-weight: 600;
+        padding: 3px 10px; border-radius: 100px;
+        white-space: nowrap;
+        max-width: 160px;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .rel-time {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+      .score-dot {
+        margin-left: auto;
+        font-size: 11px;
+        color: var(--text-muted);
+        display: flex; align-items: center; gap: 3px;
+      }
+      .score-star { color: #F6C90E; }
+
+      .card-summary {
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.65;
+        margin-bottom: 14px;
+        flex: 1;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .card-footer {
+        display: flex; align-items: center; justify-content: flex-end;
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px solid var(--card-border);
+      }
+      .read-link {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: 13px; font-weight: 600;
+        color: var(--accent);
+        text-decoration: none;
+        padding: 6px 14px;
+        border-radius: 100px;
+        background: var(--accent-light);
+        transition: var(--transition);
+      }
+      .read-link:hover {
+        background: rgba(255,107,53,.16);
+        color: var(--accent-dark);
+      }
+      .read-link svg { width: 14px; height: 14px; }
+
+      /* ========= SEARCH BAR ========= */
+      .search-bar {
+        grid-column: 1 / -1;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        padding: 10px 16px;
+        box-shadow: var(--shadow-sm);
+        display: flex; align-items: center; gap: 10px;
+        margin-bottom: 4px;
+      }
+      .search-input {
+        border: none; outline: none;
+        width: 100%;
+        font-size: 14px;
+        color: var(--text);
+        background: transparent;
+      }
+      .search-input::placeholder { color: var(--text-muted); }
+      .search-icon { color: var(--text-muted); flex-shrink: 0; }
+      .search-count { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+      /* ========= FOOTER ========= */
+      .footer {
+        text-align: center;
+        padding: 32px 16px 40px;
+        border-top: 1px solid var(--card-border);
+        color: var(--text-muted);
+        font-size: 13px;
+        max-width: 1200px; margin: 0 auto;
+      }
+      .footer a { color: var(--accent); text-decoration: none; }
+      .footer a:hover { text-decoration: underline; }
+
+      /* ========= BACK TO TOP ========= */
+      .quick-top {
+        position: fixed; bottom: 24px; right: 24px;
+        width: 44px; height: 44px; border-radius: 50%;
+        background: var(--accent); color: #fff;
+        border: none; cursor: pointer; font-size: 20px;
+        box-shadow: 0 12px 32px rgba(0,0,0,.1);
+        opacity: 0; transform: translateY(12px);
+        pointer-events: none; transition: var(--transition); z-index: 200;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .quick-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+      .quick-top:hover { background: var(--accent-dark); }
+
+      /* ========= RESPONSIVE ========= */
+      @media (max-width: 768px) {
+        .header { padding: 32px 16px 28px; }
+        .header-stats { gap: 10px; }
+        .stat-card { padding: 8px 14px; min-width: 64px; }
+        .stat-num { font-size: 20px; }
+        .main {
+          grid-template-columns: 1fr;
+          padding: 16px;
+        }
+        .timeline { position: static; display: none; }
+        .search-bar { grid-column: 1; }
+        .card-title { font-size: 14px; }
+        .paper-card { padding: 16px 16px 14px; }
+      }
+    
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-badge">📄 AI 学术档案库</div>
+    <h1 class="header-title">近日 AI 论文精选</h1>
+    <p class="header-sub">数据来源 AI HOT · 过去 5 天精选 60 篇</p>
+    <div class="header-stats">
+      <div class="stat-card">
+        <span class="stat-num" id="total-count">60</span>
+        <span class="stat-label">论文总数</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">3</span>
+        <span class="stat-label">覆盖天数</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="filtered-count">60</span>
+        <span class="stat-label">当前显示</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="search-bar">
+    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.656a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/></svg>
+    <input class="search-input" id="searchInput" type="text"
+     placeholder="搜索论文标题、摘要或来源…" autocomplete="off">
+    <span class="search-count" id="searchCount">60 篇</span>
+  </div>
+
+  <nav class="timeline">
+    <div class="timeline-title">时间轴</div>
+    <ul class="timeline-list" id="timelineList"></ul>
+  </nav>
+
+  <section class="papers-section" id="papersSection">
+  <div class="date-group">
+    <div class="date-anchor" id="anchor-2026-12-17"></div>
+    <div class="date-header">
+      <span class="date-pill">2026-12-17</span>
+      <span class="date-weekday">星期四</span>
+      <span class="date-count">39 篇</span>
+    </div>
+    <div class="papers-stack" id="stack-2026-12-17"></div>
+  </div>
+  <div class="date-group">
+    <div class="date-anchor" id="anchor-2026-12-16"></div>
+    <div class="date-header">
+      <span class="date-pill">2026-12-16</span>
+      <span class="date-weekday">星期三</span>
+      <span class="date-count">9 篇</span>
+    </div>
+    <div class="papers-stack" id="stack-2026-12-16"></div>
+  </div>
+  <div class="date-group">
+    <div class="date-anchor" id="anchor-2026-12-15"></div>
+    <div class="date-header">
+      <span class="date-pill">2026-12-15</span>
+      <span class="date-weekday">星期二</span>
+      <span class="date-count">12 篇</span>
+    </div>
+    <div class="papers-stack" id="stack-2026-12-15"></div>
+  </div>
+
+  </section>
+</main>
+
+<footer class="footer">
+  数据来源：<a href="https://aihot.virxact.com" target="_blank" rel="noopener">AI HOT</a> · 精选论文 · 仅供学术参考
+</footer>
+
+<script>
+window.PAPERS = [
+{"idx": 1, "title": "AMoMo：以未来为查询的世界运动模型", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:59Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29449v1", "summary": "我们提出AMoMo，一种世界运动模型，以未来为查询，从单张RGB图像和语言指令预测接触及随后的度量3D运动。在预训练视频扩散Transformer的一次前向传播中，我们在图像网格上聚合未来token对观测token的注意力，并将其与来自观测帧的指令条件特征融合，而无需生成任何未来图像。解码器将该读出与观测深度结合以预测……", "selected": false, "score": 0},
+{"idx": 2, "title": "论文本嵌入的事后降维", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:59Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29450v1", "summary": "文本嵌入是现代自然语言处理中的核心表示，支持检索、聚类、分类和语义搜索等任务。然而，嵌入通常具有数百或数千个维度，在大规模场景下造成显著的存储和效率挑战。在本工作中，我们对多种现代嵌入骨干模型、压缩比和下游任务下的事后降维方法进行了系统研究。作为额外贡献，我们引入了GeoPre……", "selected": false, "score": 0},
+{"idx": 3, "title": "RankGPO：通过列表排序实现视频流模型的高效奖励对齐", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:58Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29448v1", "summary": "组相对策略优化（GRPO）推动了大语言模型对齐的显著进展，但将其扩展到视频扩散模型仍是一个严重瓶颈。最高效的视频采样器是基于确定性ODE生成过程的流匹配模型，而这种确定性从根本上与GRPO策略梯度框架所需的随机采样相冲突。现有工作通过ODE到SDE的转换来弥合这一差距，将确定性……", "selected": false, "score": 0},
+{"idx": 4, "title": "联合嵌入预测架构中的自稀疏化表示", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:58Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29447v1", "summary": "Rectified LpJEPA能够直接控制联合嵌入预测架构（JEPA）中的表示稀疏性，但当表示接近极端稀疏时其性能会下降。我们表明，这种下降很大程度上是优化代价而非稀疏编码的极限，因为激进的稀疏化会缩小梯度并限制信息性特征的早期形成。因此，我们引入S$^2$-JEPA，一种自稀疏化JEPA，它根据损失曲率调节稀疏化进程，并……", "selected": false, "score": 0},
+{"idx": 5, "title": "通过缺陷自适应重锚定在边缘加速视频世界模型", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:57Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29444v1", "summary": "视频世界模型在其采样轨迹上需要大量昂贵的神经评估。缓存可以跳过其中一些评估，但每个近似输出都会改变后续轨迹，而其误差恰好在跳过评估时不可观测。我们引入缺陷自适应重锚定控制器（DARC），一种免训练方法，它将每次新鲜评估使用两次：作为预测完整模型输出的锚点，以及作为对其所替代预测的反馈。DARC预测输出……", "selected": false, "score": 0},
+{"idx": 6, "title": "OctoPhys：面向物理合理视频生成的并发事件正交解耦", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:57Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29445v1", "summary": "近期视频生成模型能够生成视觉上引人入胜的视频，但往往难以刻画物理上合理的动力学过程。当多个物理事件同时发生时，这一挑战更为突出：模型可能会混淆不同行为，将一个事件的效果错误地归因于另一事件中的物体。例如，描绘“香从香炉中升起、蜂蜜从勺子滴落”的场景，可能反而显示烟雾从勺子中冒出。为解决这一问题，", "selected": false, "score": 0},
+{"idx": 7, "title": "何者可信，何者当学：面向自演化大型多模态模型的接地学习课程", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:57Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29446v1", "summary": "在大型多模态模型的自演化范式中，源自共享骨干网络的提议者（Proposer）与求解者（Solver）在闭环训练中协作：提议者根据视觉输入生成问题，求解者最频繁的答案作为自定义的“黄金标签”。这避免了人工标注，但引出一个根本性问题：自演化是如何被引导的，其自奖励信号是否可信？我们识别出两种失效模式：提议者偏差，即问题奖励偏向无效", "selected": false, "score": 0},
+{"idx": 8, "title": "基于潜在表征的前馈式新视角合成：面向自然场景图像", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:51Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29443v1", "summary": "近期前馈模型在从无约束照片集合进行新视角合成（NVS）方面展现出潜力。然而，现有训练设置对真实世界外观变化、瞬态遮挡或多样源视角配置的覆盖有限，且评估协议的差异使比较变得复杂。我们提出了Wild-NVS数据集与基准，其整理自互联网照片集合，并采用一种采样策略，利用双向", "selected": false, "score": 0},
+{"idx": 9, "title": "DriveMirror：从视频与语言构建可执行驾驶场景的基准测试", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:50Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29442v1", "summary": "编程智能体可以通过可执行程序构建三维场景，但其从视觉与文本输入构建动态驾驶场景的能力尚未得到系统评估。与静态物体或房间不同，驾驶场景需要分离自车与参与者的运动、保持交通交互，并确保运动在相机视野之外仍保持合理。因此，我们提出了DriveMirror，一个从复杂真实世界驾驶片段构建可执行Blender场景的基准。两项", "selected": false, "score": 0},
+{"idx": 10, "title": "MEO-WM：面向更优零样本机器人规划的多视角效率导向世界模型", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:45Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29441v1", "summary": "基于潜在世界模型的零样本机器人规划是一种无需任务特定训练即可实现操作的有前景方法。现有方法通常依赖单一相机视角，限制了三维感知的精度以及对遮挡的鲁棒性。将这些模型扩展到多视角可提升规划精度，但会显著增加计算成本，使重复的世界模型推理代价高昂。在本工作中，我们提出了多视角", "selected": false, "score": 0},
+{"idx": 11, "title": "联合离散扩散", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:35Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29437v1", "summary": "离散扩散语言模型可以并行生成多个词元，但通常在一个步骤内独立采样每个词元。在低步数下质量急剧下降，这促使我们构建可处理的联合词元分布模型。我们提出联合离散扩散（JoDD），它在冻结的扩散骨干网络上添加一个小型线性链条件随机场（CRF）头，以精确的全词表归一化和边缘化来建模缺失词元上的联合分布。", "selected": false, "score": 0},
+{"idx": 12, "title": "深入视觉词元内部：用沃尔什振幅建模比特依赖关系", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:59:19Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29435v1", "summary": "将精确的比特边缘概率相乘仍可能低估常见视觉词元的概率。WalshDeg2通过用平方的二阶沃尔什振幅和正尾部对学习到的乘积分布进行重加权，来联合建模比特。每个上下文分支一次网络前向即可支持精确似然，并对M个通道和k个比特实现O(Mk^2)采样。在两个冻结的Imagenette上下文上，四个通道恢复了从独立比特到比特自回归约74%的验证NLL增益，而对比方法……", "selected": false, "score": 0},
+{"idx": 13, "title": "物理仿真的混合解析可微性", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:58:36Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29429v1", "summary": "GPU批处理的可微仿真器通常通过对前向动力学进行源到源的自动微分来获取梯度，这些微分以张量框架中的操作实现。以这种方式获得稳定梯度可能需要对动力学、求解器或积分器进行临时平滑和修改，从而改变前向仿真。原则上，MuJoCo的软接触和软约束公式将约束原问题简化为关于加速度的无约束凸优化……", "selected": false, "score": 0},
+{"idx": 14, "title": "FrontierCutBench：面向专业视频编辑与创作的AI智能体基准测试", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:58:00Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29424v1", "summary": "真实世界的视频制作要求智能体完成整个闭环：理解原始多模态素材、规划剪辑、调用代码或编辑工具，并渲染出成片。然而，现有基准测试要么孤立地考察视觉子任务，要么聚焦短视频扩散编辑，要么仅使用纯文本代理。我们提出FrontierCutBench，这是一个端到端基准测试，包含跨越9个类别的225个真实世界任务，涵盖从短到长视听素材的日常后期制作，以及前沿的Code2Video和程序化创作……", "selected": false, "score": 0},
+{"idx": 15, "title": "在关键之处分配词元：面向3D掩码自编码的惊喜驱动自适应词元化", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:57:40Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29421v1", "summary": "大多数3D点云编码器使用固定的几何先验（如体素网格或最远点采样）将点云分割为词元，因此一个区域内的词元数量取决于其大小而非其内容的复杂度。在本工作中，我们研究词元的选择如何影响3D场景表示的自监督学习。我们提出ATOM（面向掩码自编码器的自适应词元），它无需标签即可学习适应场景内容的词元。一个轻量级模型学习……", "selected": false, "score": 0},
+{"idx": 16, "title": "HierGeo：面向地球观测的位置感知图文检索", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:57:06Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29418v1", "summary": "地球观测（EO）视觉语言模型日益普及，但仍存在两个局限。第一，现有EO训练数据依赖简短的类别标签或描述某类别典型场景的通用说明，很少指明图像拍摄地点。这限制了对超出粗粒度场景类别的查询的性能。第二，现有EO视觉语言模型按整体图文相似度对图像排序，往往忽略查询中指明的地点。它们在处理……时表现不佳。", "selected": false, "score": 0},
+{"idx": 17, "title": "SAE特征的可执行标注", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:56:59Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29416v1", "summary": "稀疏自编码器（SAE）特征在实践中通过其描述来使用。尽管特征激活的普遍程度为$10^{-4}$，大语言模型生成的描述却在平衡准确率上评估。按自然普遍程度重新评分后，描述的性能降至0.01-0.05 $F_1$，且所描述概念的普遍程度比该特征高40-200$\\times$。在本工作中，我们表明标注一个特征等价于在token及其上下文的独热编码上学习一个布尔函数。我们标注了每个……", "selected": false, "score": 0},
+{"idx": 18, "title": "DuplexKV：理解与学习全双工语音模型中的KV缓存驱逐", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:56:48Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29415v1", "summary": "全双工口语对话模型同时听和说，双方说话者的每个音频帧都会向缓存追加键值状态，因此其内存随会话经过时间增长，即使在静默期间也是如此，而不仅仅随交换的语音量增长。我们首先分析了两个全双工模型MiniCPM-o 4.5和Raon-SpeechChat的缓存内容。丢失一个token的代价不仅取决于其新近度和累积注意力，还取决于其内容以及该token是否属于……", "selected": false, "score": 0},
+{"idx": 19, "title": "CrowdDirector：通过稀疏社交协调实现可控多人运动生成", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:56:38Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29413v1", "summary": "生成多人运动需要同时建模个体行为和群体层面的社交协调。现有方法要么组合成对交互，限制了全局协调，要么联合生成全身运动，随群体规模增大而增加复杂度。我们的关键洞见是：社交协调可以在一个紧凑、具有社交表达力的运动空间中联合建模，而无需联合合成每个人的全身运动。我们提出CrowdDirector，一种分层生成……", "selected": false, "score": 0},
+{"idx": 20, "title": "你的策略看不到什么：通过可观测性估计进行机器人数据筛选", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:56:28Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29411v1", "summary": "机器人模仿学习性能关键取决于示范数据的质量。即使成功的示范也可能遗漏与动作相关的信息，这是机器人数据筛选中尚未充分探索的一个数据质量方面。我们提出FOCUS，一个信息论框架，用于量化离线机器人示范中的可观测性，其定义为策略观测包含确定合适动作所需的动作相关信息程度。我们的关键……", "selected": false, "score": 0},
+{"idx": 21, "title": "问两次：用于忠实度评估的双向交叉编码器评分", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:55:38Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29410v1", "summary": "当前基于大语言模型（LLM）的问答系统为其论断提供引用证据。然而，判断生成回答中的每个论断是否得到其引用证据的充分支持仍是一个持续研究的问题。评估归因质量（即对源文本的忠实度）的任务超越了早期问答任务中用于相关性的传统词汇匹配思路，而基于语义距离或词重叠的词汇模型的使用已经减少，转而青睐……", "selected": false, "score": 0},
+{"idx": 22, "title": "AutoCV-Bench：前沿模型能否自主解决计算机视觉问题？", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:54:49Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29408v1", "summary": "前沿模型展现出强大的语义理解能力，但在精度要求高的任务上直接进行视觉推理仍然不可靠，且在大规模应用时成本高昂。我们不再将它们用作预测器，而是研究自主计算机视觉工程，即由前沿模型构建可部署的视觉系统。我们提出了 AutoCV-Bench，涵盖六个领域的 46 个应用级计算机视觉问题、多样的视觉输入和实际挑战，每个问题都配有专家参考和计算预算。我们评估了……", "selected": false, "score": 0},
+{"idx": 23, "title": "最小前门调整集：广义完备准则的快速算法", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:54:10Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29405v1", "summary": "前门调整能够从观测数据中识别因果效应，即使处理与结果之间存在未观测的混杂因素。Pearl 的前门准则给出了前门公式有效性的充分但非必要的图条件。最近，Wu 和 Robeva 提出了一种广义前门准则，允许严格更多的前门调整集。我们研究其算法方面，并将其归约为 d-分离陈述。这产生了线性时间算法……", "selected": false, "score": 0},
+{"idx": 24, "title": "语料库的诅咒：模型能否超越计数与组合进行推理？", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:53:52Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29403v1", "summary": "过程奖励模型通常使用逐步 AUROC 进行评估，按语料库计算或在语料库间取平均。在吸收标签约定下（将第一个错误步骤及之后所有步骤标记为错误），该数值可能奖励一个不读取推理内容、只知道步骤在解答中位置的验证器。在多个语料库上汇总时，它还会奖励知道步骤来自哪个语料库。由于 AUROC 是步骤对的平均值，这两种捷径都可以被精确测量。在我们的……", "selected": false, "score": 0},
+{"idx": 25, "title": "CRISP：基于干预的思维链忠实度的有效性准则", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:52:22Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29399v1", "summary": "基于干预的度量通过向模型提供修改后的推理链并记录答案变化来评估思维链忠实度。只有当对模型未修改链的教师强制重放能够在自由生成下复现其答案，且干预改变了链所蕴含的内容时，答案变化才具有可解释性。这两个假设通常都未被检验。我们提出了 CRISP，一种带有风格匹配扰动的受控推理干预。一个生成器编写……", "selected": false, "score": 0},
+{"idx": 26, "title": "不投降的团队协作：衡量人机团队如何共同适应", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:52:19Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29398v1", "summary": "人机团队协作的一个长期目标是使团队表现优于其最佳成员。然而，一项涵盖106个实验的元分析发现，人机团队平均而言优于单独的人类（Hedges' g = 0.64），但低于人类与AI中较优者的表现（g = -0.23）。我们提出了一种新的人机团队协作数学框架，其中共同适应本身可能使团队协作变得困难。我们将团队建模为两个伙伴，各自通过心智模型适应对方", "selected": false, "score": 0},
+{"idx": 27, "title": "EVidRL：通过跨阶段执行编排的高效长视频强化学习", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:52:00Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29397v1", "summary": "长视频强化学习（RL）对于提升视觉语言模型在电影理解和视频问答等任务中的视觉理解能力至关重要。然而，基于组的RL算法（如GRPO）会生成并优化共享相同视觉提示的多条轨迹，在执行阶段产生大量计算冗余。现有系统缺乏统一的方法来跨训练轨迹复用计算，执行环", "selected": false, "score": 0},
+{"idx": 28, "title": "测量不足：智能体AI责任的因果验证", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:51:12Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29395v1", "summary": "智能体AI代表用户在世界中自主行动，从而引发委托-代理问题，法律系统通过忠诚义务和谨慎义务来解决这些问题。相应的智能体AI治理提案只有在忠诚和谨慎能够被外部审计者验证时才有效。我们探讨外部验证者在什么条件下能够确定智能体AI系统是忠诚或谨慎的。我们将系统、其用户及其环境建模为结构因果模型，并定义忠诚和", "selected": false, "score": 0},
+{"idx": 29, "title": "具身流体智能基准测试", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:51:00Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29393v1", "summary": "我们研究具身流体智能，即在沉浸式三维环境中从第一人称视角高效推断和利用陌生环境可操作结构的能力。我们提出了Flint，一个包含283个物理谜题的基准测试，这些谜题设置在沉浸式环境中。智能体从第一人称视角通过视觉感知每个环境，没有特权信息。智能体必须从环境的布局和外观推断其目标", "selected": false, "score": 0},
+{"idx": 30, "title": "通过语义变异学习训练代码热力学语言模型", "source": "arxiv", "badgeLabel": "arxiv", "badgeBg": "#fce4ec", "badgeColor": "#c0392b", "publishedAt": "2026-12-17T18:50:48Z", "dateStr": "2026-12-17", "url": "https://arxiv.org/abs/2612.29391v1", "summary": "代码大语言模型（LLM）学习句法合理性的单序列（单体）分布，然而token似然无法区分满足规范的程​​序与流畅的幻觉，正如蛋白质语言模型评估可折叠性而不预测抗原结合。Softmax注意力具有玻尔兹曼分布的形式，序列负对数概率具有自由能的形式：这一收敛定义了计算热力学并规定了热力学", "selected": false, "score": 0},
+{"idx": 31, "title": "ARC-AGI-3D：在模拟3D环境中基于抽象目标的任务执行基准测试", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-17T14:40:56.000Z", "dateStr": "2026-12-17", "url": "https://huggingface.co/papers/2612.28817", "summary": "智能体在3D环境中通过视觉交互执行抽象目标任务的表現如何？我们推出ARC-AGI-3D，这是一个基于物理的基准测试，涵盖12个场景、5个领域和48个任务（L1-L4），沿两个互补维度展开：两个指令抽象层级和两个机器人控制层级。每个任务在匹配的初始状态和谓词下配对标准提示与抽象提示（共96个变体），考察规则发现、规划、记忆和紧急情况应对能力。在控制维度上，High", "selected": true, "score": 82},
+{"idx": 32, "title": "ESPA：在消费设备上由万亿参数模型驱动的高效安全个人助手", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-17T17:08:15.000Z", "dateStr": "2026-12-17", "url": "https://huggingface.co/papers/2612.29160", "summary": "ESPA通过协同优化内存、计算和上下文处理，使大语言模型能够在消费设备上本地运行，同时通过沙箱化数据访问保护隐私。", "selected": true, "score": 67},
+{"idx": 33, "title": "WorldAtlas：面向世界智能的世界生成统一大规模基准测试", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-17T17:43:42.000Z", "dateStr": "2026-12-17", "url": "https://huggingface.co/papers/2612.29238", "summary": "世界生成旨在合成持久的世界，其状态在不同视角和时间下保持一致，在物理合理的动力学下演化，并忠实响应相机和动作控制。然而，视频合成、相机条件视频生成、显式3D和4D生成以及交互式世界模型使用不同的任务、接口和指标进行评估，掩盖了视觉质量是否反映一致世界的问题。我们提出WorldAtlas，一个包含5,000个核心i的统一基准测试", "selected": true, "score": 58},
+{"idx": 34, "title": "Recurva：通过嵌套循环实现显式递归自我改进", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-17T16:56:37.000Z", "dateStr": "2026-12-17", "url": "https://huggingface.co/papers/2612.29132", "summary": "递归自我改进（RSI）承诺AI系统不仅能提升任务性能，还能强化产生后续改进的机制。然而在实践中，这种递归效应很少是显式的：仅凭任务增益无法区分更好的系统与更好的改进者；当系统状态、任务和预算变化时，增益难以归因；优化过程中消耗的反馈可能掩盖泛化能力不足的问题。我们推出Recurva，一个用于设计", "selected": true, "score": 50},
+{"idx": 35, "title": "PEAR-Go：学习高效使用机器人", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-17T16:26:37.000Z", "dateStr": "2026-12-17", "url": "https://huggingface.co/papers/2612.29072", "summary": "PEAR-Go是一种高效的后训练方法，通过原子任务训练、思考额度奖励和动作感知上下文丢弃，在降低训练和推理成本的同时提高机器人使用智能体的成功率。", "selected": false, "score": 46},
+{"idx": 36, "title": "基于SubtleLens的智能体行为感知：面向二元互动中非言语变化的演化式框架", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-17T15:58:28.000Z", "dateStr": "2026-12-17", "url": "https://huggingface.co/papers/2612.29005", "summary": "在面对面交谈中，未言明的含义往往通过转瞬即逝的非言语变化显现：二元情境中相对于个人基线的短暂视觉或声音偏离。以往范式将行为视为固定标签的片段分类或通用视频问答，忽略了二元互动。我们引入智能体行为感知，将行为观察构建为对完整二元流进行主动、基于情境的调查。我们构建了DyadKit，一个用于二元互动的多模态提取与查询引擎", "selected": false, "score": 42},
+{"idx": 37, "title": "StereoGraft：通过立体分支实现免训练的文本到立体视频生成", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-17T16:53:57.000Z", "dateStr": "2026-12-17", "url": "https://huggingface.co/papers/2612.29130", "summary": "StereoGraft通过深度引导的潜在扭曲和保持跨视角一致性的供体链，从左视角的采样轨迹分支生成右视角，从而无需训练即可将冻结的文本到视频模型转换为立体视频生成器。", "selected": false, "score": 22},
+{"idx": 38, "title": "RoboForcing：跨具身形态的流式动作条件世界模型", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-17T13:00:36.000Z", "dateStr": "2026-12-17", "url": "https://huggingface.co/papers/2612.28590", "summary": "动作条件视频世界模型为具身AI模拟物理交互提供了一种有前景的方法。为支持策略学习、评估和规划等应用，这些模型需要从多样化的物理交互来源中学习、忠实遵循指令动作，并高效生成未来观测。然而，由于不同来源在动作空间和相机配置上的差异，从多样化来源中学习具有挑战性。我们提出RoboForcing，一种……", "selected": false, "score": 22},
+{"idx": 39, "title": "DirectAct：动作专家无需去噪即可直接预测动作块", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-17T16:11:43.000Z", "dateStr": "2026-12-17", "url": "https://huggingface.co/papers/2612.29037", "summary": "世界动作模型（WAM）和视觉-语言-动作模型（VLA）中的流匹配动作专家通常通过迭代去噪生成动作块。直接预测能否在保持控制性能的同时减少计算？我们提出DirectAct，一种确定性方法，保留了条件主干和动作专家的架构。我们将投影后的动作内容嵌入设为零，并使用机器人演示数据直接监督完整动作块……", "selected": false, "score": 19},
+{"idx": 40, "title": "COOK-E：超越单人任务，迈向长时程厨房任务中的人机协作", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-16T19:04:53.000Z", "dateStr": "2026-12-16", "url": "https://huggingface.co/papers/2612.27404", "summary": "当前的具身策略是否已准备好与真实人类协作？可靠的人机协作（HRC）需要联合评估机器人操作、规划、通信和延迟，但现有基准通常在无人环境、脚本化伙伴或简化设置中评估这些能力，且忽略了推理延迟。因此，当前具身策略在实践中与人类协作的能力仍不明确。我们引入", "selected": true, "score": 50},
+{"idx": 41, "title": "SceneCompiler：少构建、见更清——面向视频令牌高效空间推理", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-16T09:25:33.000Z", "dateStr": "2026-12-16", "url": "https://huggingface.co/papers/2612.26210", "summary": "从单目视频回答空间问题需要从一系列局部2D视角中推断3D关系。问题的证据分散在时间和视角上，因此模型必须识别相关观测并在共同参考系中建立关联。处理整个视频以收集这些证据会消耗大量令牌预算，尽管许多帧几乎不提供新的空间信息。我们提出SceneCompiler，一个无需训练的框架，用于回答空间……", "selected": false, "score": 21},
+{"idx": 42, "title": "超越试错：迈向可靠全模态视频生成的范式转变", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-16T00:00:00.000Z", "dateStr": "2026-12-16", "url": "https://huggingface.co/papers/2612.25958", "summary": "我们推出PixVerse-Omni，据我们所知，这是全球首个原生生成90秒2K分辨率视频的视频模型。单一主干支持基于文本、图像和多模态参考的生成与编辑，无需按任务或模态路由到独立的专家模型。我们的多模态架构PixVerse Omni-One运行在OmniCore计算引擎上。对于超过一百万令牌的时空上下文，流自适应稀疏注意力控制……", "selected": true, "score": 59},
+{"idx": 43, "title": "协调过去与现在：通过互补在线策略自蒸馏实现流式视频理解", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-16T00:00:00.000Z", "dateStr": "2026-12-16", "url": "https://huggingface.co/papers/2612.26075", "summary": "StreamDuo通过将历史教师和实时教师蒸馏到统一学生模型中，在固定内存下协调过去与现在，实现流式视频理解。", "selected": false, "score": 43},
+{"idx": 44, "title": "AuraWorld：面向从代码到世界的自进化智能体框架", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-16T00:00:00.000Z", "dateStr": "2026-12-16", "url": "https://huggingface.co/papers/2612.26709", "summary": "在代码驱动的世界模型中，编码智能体将世界编写为可执行程序，其粗略代理视频引导视频扩散模型生成逼真观测。作为该世界的创造者，智能体应负责观察、修订它，并使其日益逼真且忠实于预期设计。我们提出AuraWorld，一个用于自进化代码世界模型的智能体框架，其中智能体利用其编码与审查能力持续改进……", "selected": false, "score": 38},
+{"idx": 45, "title": "VideoFoundry：面向可扩展视频采集与标注的自进化智能体数据引擎", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-16T00:00:00.000Z", "dateStr": "2026-12-16", "url": "https://huggingface.co/papers/2612.26190", "summary": "VideoFoundry是一个自进化智能体数据引擎，利用验证器反馈自动化视频采集与标注，以提升目标VideoLLM在多样领域中的性能，并以更低成本和更快速度超越人工标注。", "selected": false, "score": 21},
+{"idx": 46, "title": "面向少步自回归视频生成的因果并行解码蒸馏", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-16T00:00:00.000Z", "dateStr": "2026-12-16", "url": "https://huggingface.co/papers/2612.27215", "summary": "因果PDD是一种用于自回归少步视频扩散的单阶段蒸馏方法，通过使用可学习的KV压缩器和选择器实时保持长时程一致性，从而提升质量与多样性。", "selected": false, "score": 19},
+{"idx": 47, "title": "玩具挑战：视觉智能体对基本动作能力的掌握程度如何？", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-16T00:00:00.000Z", "dateStr": "2026-12-16", "url": "https://huggingface.co/papers/2612.26079", "summary": "一项新的交互式玩具任务基准表明，前沿AI智能体在静态视觉感知方面表现良好，但在主动探索和规则归纳方面存在困难，并将感知-动作闭环确定为关键瓶颈。", "selected": false, "score": 18},
+{"idx": 48, "title": "DeFormer：超越四轨的基于潜变量的音乐源分离", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-16T00:00:00.000Z", "dateStr": "2026-12-16", "url": "https://huggingface.co/papers/2612.27220", "summary": "DeFormer将音乐混合信号分离为12个乐器组音轨，并通过结合跨源交互与适应稀疏且偏斜监督的训练，在客观和主观性能上均优于基线。", "selected": false, "score": 17},
+{"idx": 49, "title": "FEAL：首个智能体实验室考试", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.25628", "summary": "AI智能体正在通过帮助科学家生成假设、设计实验和解读数据来重塑科学发现。在一些实验室中，智能体现已能够操作设备并决定下一步测量什么。这种自主性要求智能体能够识别测量何时失败。例如，计数细胞的智能体可能从空白显微镜图像中报告零，而不检查染色是否成功。为评估智能体自主开展实验室实验的可靠性和安全性", "selected": true, "score": 51},
+{"idx": 50, "title": "拉推向量量化：无需辅助损失即可学习每个码字", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.21769", "summary": "拉推向量量化通过高斯核将重建梯度传递给所有码字，从而取代辅助码本损失和承诺损失，改善了VQ分词器的训练和自回归图像生成。", "selected": false, "score": 42},
+{"idx": 51, "title": "Cosmos-Latent-Policy：视频基础模型是潜在空间中的动作策略学习器", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.23913", "summary": "Cosmos-Latent-Policy在冻结的视频世界模型内使用轻量级潜在网关和动作专家，无需视频生成即可实现高效的机器人控制，在仿真和真实世界中均取得强劲性能。", "selected": false, "score": 37},
+{"idx": 52, "title": "Apriel Agent Preview：面向企业智能体的高效后训练", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.25636", "summary": "我们推出Apriel Agent Preview，这是一个基于google/gemma4-26B-A4B-it进行后训练的开放权重企业智能体。我们的后训练方案在适度的计算预算（约12,500 GPU小时）下增强企业性能，同时保留基座模型的更广泛能力。我们的方法侧重于选择正确的任务并最大化其监督信号。我们使用AutoSynthData，一个智能体任务生成流水线，用于创建针对特定能力缺口、可验证的问题…", "selected": false, "score": 19},
+{"idx": 53, "title": "RoVeRSI：批数据流中基于噪声反馈的滚动验证递归自我改进", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T18:31:32.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.25282", "summary": "一种滚动验证工作流使AI智能体能够通过提出变更并在后续任务上验证这些变更，从噪声交互反馈中持续改进，在留出集上取得优于基线的性能。", "selected": false, "score": 17},
+{"idx": 54, "title": "AV-DuplexBench：全双工视听对话中的交互动态基准测试", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.11004", "summary": "AV-DuplexBench提供了一个统一的全双工视听基准，用于评估助手在说话/静默状态以及音频/视觉线索下应改变还是保持行为，同时揭示了当前实时系统存在的差距。", "selected": false, "score": 41},
+{"idx": 55, "title": "Sage Evolve：由黑盒动态观测驱动的自进化框架", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.24800", "summary": "持续自进化后训练的关键不在于训练执行，而在于评估能否持续揭示真实的能力差距，因为静态、公开的基准会迅速饱和并诱发过拟合或评分规则博弈。我们提出1.0，一个基于双循环架构的开源框架，将模型优化与动态能力观测相结合。观测持续引导训练优先级，而其评估组件Sage Atlas独立于", "selected": false, "score": 37},
+{"idx": 56, "title": "为人工智能寻找科学机遇", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.23625", "summary": "人工智能（AI）主要通过解决预定义任务来推动科学发展，但识别AI可在何处进一步推进科学知识仍具挑战性。我们开发了AI Science Navigator，用于识别科学文献中的研究机遇。在24个领域的24,349条问题记录中，大多数研究计划优先考虑为学习和验证创造条件。在符合我们的AI就绪标准且AI进展有限的5,261条记录中，47.2%", "selected": false, "score": 23},
+{"idx": 57, "title": "灵巧操作的分层策略学习：现状与未来", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.24999", "summary": "灵巧操作系统可组织为任务决策、运动生成和接触执行三个层次，其中接触执行和接触数据正成为未来进展的关键瓶颈。", "selected": false, "score": 17},
+{"idx": 58, "title": "Anneal：基于单一世界模型从第一人称视频中获取手部姿态、相机轨迹与动作语言", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.24835", "summary": "将灵巧机器人操作从人类第一人称视频扩展到更大规模，需要将原始RGB记录转换为帧对齐的监督信号：双手和头部相机的度量3D姿态，以及同一时间线上每只手的动作语言。现有多模型流水线串联独立的检测器、SLAM、深度估计器和VLM，会累积遮挡丢失、尺度漂移和跨模态不同步问题。我们提出Anneal，一个通过参数高效", "selected": false, "score": 14},
+{"idx": 59, "title": "TileStream：一种面向离线和流式视频理解的编解码器引导全模态模型", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.24502", "summary": "TileStream是一种基于编解码器的全模态视觉语言模型，以因果的一秒窗口交错排列视觉图块、对齐音频和文本，并利用编解码器比特代价设定空间粒度，从而以更少的视觉token实现高效的离线视频问答和流式音视频交互。", "selected": false, "score": 10},
+{"idx": 60, "title": "CertMem：基于确定答案实现LLM智能体可靠长期记忆", "source": "hugging face", "badgeLabel": "hugging face", "badgeBg": "#fff3e0", "badgeColor": "#e65100", "publishedAt": "2026-12-15T00:00:00.000Z", "dateStr": "2026-12-15", "url": "https://huggingface.co/papers/2612.24625", "summary": "长期记忆已成为LLM智能体在与用户及彼此进行数周交互过程中的关键组成部分。然而，现有智能体记忆依赖一个隐含假设：记忆事实之间的每个冲突都有唯一胜出者——它们让模型选择一个版本、用较新条目覆盖较旧条目，或在读取时将冲突消解为单一值。我们表明，只要证据仅对各个版本给出部分排序（即记录的事实……），这一假设就会失效。", "selected": false, "score": 9}
+];
+window.TIMELINE_DATA = [
+{"date": "2026-12-17", "wd": "星期四", "count": 39},
+{"date": "2026-12-16", "wd": "星期三", "count": 9},
+{"date": "2026-12-15", "wd": "星期二", "count": 12}
+];
+</script>
+
+<script>
+(function(){
+  var WEEKDAYS = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+
+  function relativeTime(isoStr){
+    var now = Date.now();
+    var t = new Date(isoStr).getTime();
+    var diff = Math.floor((now - t) / 1000);
+    if(diff < 60) return '刚刚';
+    if(diff < 3600) return Math.floor(diff/60) + ' 分钟前';
+    if(diff < 86400) return Math.floor(diff/3600) + ' 小时前';
+    if(diff < 604800) return Math.floor(diff/86400) + ' 天前';
+    return new Date(isoStr).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'});
+  }
+
+  function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function escAttr(s){ return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+
+  function buildTimeline(){
+    var list = document.getElementById('timelineList');
+    if(!list) return;
+    list.innerHTML = '';
+    window.TIMELINE_DATA.forEach(function(g){
+      var li = document.createElement('li');
+      li.className = 'timeline-item';
+      li.dataset.date = g.date;
+      li.innerHTML = '<div class="timeline-date">' + g.date.slice(5) + '</div>'
+        + '<div class="timeline-count">' + g.wd + ' · ' + g.count + ' 篇</div>';
+      li.addEventListener('click', function(){
+        var el = document.getElementById('anchor-' + g.date);
+        if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+      list.appendChild(li);
+    });
+  }
+
+  function buildCards(filtered){
+    var section = document.getElementById('papersSection');
+    if(!section) return;
+    section.innerHTML = '';
+
+    var groups = {};
+    filtered.forEach(function(p){
+      if(!groups[p.dateStr]) groups[p.dateStr] = [];
+      groups[p.dateStr].push(p);
+    });
+    var sortedDates = Object.keys(groups).sort(function(a,b){ return b.localeCompare(a); });
+
+    var timelineGroups = sortedDates.map(function(d){
+      return {date:d, wd:WEEKDAYS[new Date(d+'T00:00:00+08:00').getDay()], count:groups[d].length};
+    });
+    window.TIMELINE_DATA = timelineGroups;
+    buildTimeline();
+
+    sortedDates.forEach(function(date){
+      var grp = groups[date];
+      var d = new Date(date + 'T00:00:00+08:00');
+      var wd = WEEKDAYS[d.getDay()];
+      var groupEl = document.createElement('div');
+      groupEl.className = 'date-group';
+      var anchor = document.createElement('div');
+      anchor.className = 'date-anchor';
+      anchor.id = 'anchor-' + date;
+      groupEl.appendChild(anchor);
+      var header = document.createElement('div');
+      header.className = 'date-header';
+      header.innerHTML = '<span class="date-pill">' + date + '</span>'
+        + '<span class="date-weekday">' + wd + '</span>'
+        + '<span class="date-count">' + grp.length + ' 篇</span>';
+      groupEl.appendChild(header);
+      var stack = document.createElement('div');
+      stack.className = 'papers-stack';
+
+      grp.forEach(function(p){
+        var card = document.createElement('div');
+        card.className = 'paper-card' + (p.selected ? ' selected-card' : '');
+        card.dataset.id = p.idx;
+        var shtml = '';
+        if(p.summary && p.summary !== '暂无摘要'){
+          shtml = '<div class="card-summary">' + escHtml(p.summary) + '</div>';
+        }
+        card.innerHTML =
+          '<div class="card-header">' +
+            '<div class="card-num">' + p.idx + '</div>' +
+            '<div class="card-title-wrap">' +
+              '<a class="card-title" href="' + escAttr(p.url) + '" target="_blank" rel="noopener">' + escHtml(p.title) + '</a>' +
+              '<div class="card-meta">' +
+                '<span class="badge" style="background:' + escAttr(p.badgeBg) + ';color:' + escAttr(p.badgeColor) + '" title="' + escAttr(p.source) + '">' + escHtml(p.badgeLabel) + '</span>' +
+                '<span class="rel-time">' + relativeTime(p.publishedAt) + '</span>' +
+                '<span class="score-dot"><span class="score-star">\u2605</span>' + p.score + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          shtml +
+          '<div class="card-footer">' +
+            '<a class="read-link" href="' + escAttr(p.url) + '" target="_blank" rel="noopener">' +
+              '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"currentColor\"><path d=\"M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z\"/><path d=\"M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z\"/></svg>' + ' 阅读原文</a>' +
+          '</div>';
+        stack.appendChild(card);
+      });
+      groupEl.appendChild(stack);
+      section.appendChild(groupEl);
+    });
+
+    document.getElementById('filtered-count').textContent = filtered.length;
+
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, {threshold:0.08, rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.paper-card').forEach(function(el){ observer.observe(el); });
+
+    highlightTimeline();
+  }
+
+  function highlightTimeline(){
+    var groups = document.querySelectorAll('.date-group');
+    var tItems = document.querySelectorAll('.timeline-item');
+    var scrollY = window.scrollY + 160;
+    var activeDate = null;
+    groups.forEach(function(g){
+      var anchor = g.querySelector('.date-anchor');
+      if(anchor && anchor.getBoundingClientRect().top + window.scrollY <= scrollY){
+        activeDate = g.querySelector('.date-anchor').id.replace('anchor-','');
+      }
+    });
+    tItems.forEach(function(item){
+      item.classList.toggle('active', item.dataset.date === activeDate);
+    });
+  }
+
+  window.addEventListener('scroll', highlightTimeline, {passive:true});
+
+  var searchInput = document.getElementById('searchInput');
+  var searchCount = document.getElementById('searchCount');
+  var debounceTimer;
+  if(searchInput){
+    searchInput.addEventListener('input', function(){
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function(){
+        var q = searchInput.value.trim().toLowerCase();
+        var filtered;
+        if(!q){ filtered = window.PAPERS; }
+        else { filtered = window.PAPERS.filter(function(p){
+          return (p.title && p.title.toLowerCase().indexOf(q)!==-1)
+              || (p.summary && p.summary.toLowerCase().indexOf(q)!==-1)
+              || (p.source && p.source.toLowerCase().indexOf(q)!==-1)
+              || (p.badgeLabel && p.badgeLabel.toLowerCase().indexOf(q)!==-1);
+        }); }
+        searchCount.textContent = filtered.length + ' 篇';
+        buildCards(filtered);
+      }, 250);
+    });
+  }
+
+  buildCards(window.PAPERS);
+  buildTimeline();
+
+  /* ---- back to top ---- */
+  var qtop = document.getElementById('quickTop');
+  window.addEventListener('scroll', function(){
+    qtop.classList.toggle('visible', window.scrollY > 400);
+  });
+})();
+
+</script>
+
+<div class="quick-top" id="quickTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+</body>
+</html>
