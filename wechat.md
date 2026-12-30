@@ -1,6 +1,6 @@
 # 📰 每日 AI 情报
 
-> 2026年12月30日 · 周三
+> 2026年12月31日 · 周四
 
 ---
 
@@ -64,7 +64,43 @@
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [微软等提出 SMAT 框架：让智能体自主招募队友，147 个智能体 3 小时写赢世界冠军方案](https://www.ithome.com/1/049/480.htm)**
+**1. [Sabi 公布 Nimbus-1 非接触 EEG 芯片规格](https://x.com/rohanpaul_ai/status/2138385688714436659)**
+
+> 　Sabi 公布 Nimbus-1 非接触 EEG 芯片的新规格，可在隔着头发和 5 mm 空气、无需导电膏或头皮接触的情况下读取脑电信号。按 Sabi 的计算，该芯片在 5 mm 距离保留 71% 信号，而标准 EEG 芯片仅保留 6%。Sabi 还计划在一顶帽子里集成最多 70,000 个传感器。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**2. [OpenPhysics-Bench：AI 智能体在 41 道开放物理题中改进 30 道](https://x.com/rohanpaul_ai/status/2138371621677334752)**
+
+> 　新论文提出 OpenPhysics-Bench，包含 50 道物理任务，其中 41 道为开放问题，每道都从已发表的最佳结果出发。20 种智能体配置各运行 6 小时、8 核 CPU，共 1,200 次运行，在 41 道开放任务中有 30 道超过已发表参考结果，独立核查确认了 35 项新结果。证明类评测中智能体胜率为 54.0%，优化类仅 37.5%。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**3. [Meta 与 AMD 用 TLX kernel 加速 Muse Spark Open 在 MI350X 上的解码](https://pytorch.org/blog/faster-muse-spark-open-decoding-on-amd-mi350x-with-tlx-kernels/)**
+
+> 　Meta 与 AMD 用 TLX kernel 替换 SGLang 1.0.0 的大部分 GPU kernel，在 8 张 AMD MI350X 上运行 Muse Spark Open（MXFP4）时，batch size 1–64 的每输出 token 时间降低 19–61%，单 GPU 吞吐提升 1.26–2.6 倍。
+
+`PyTorch：Blog（RSS）`
+
+
+---
+
+**4. [生数科技 Motubrain 真机数据集扩充至 8.3 万条，单月下载 81 万次](https://mp.weixin.qq.com/s/fHKRjc2f7LOf3-_yWVm6EQ)**
+
+> 　生数科技在魔搭社区和 Hugging Face 同步更新 Motubrain 真机数据集，新增 46,656 条操作记录、728.14 小时，总量达 83,344 条、1,016.16 小时，完成 Motubrain 2.0 的千小时开放计划。过去一个月双平台下载量合计 819,696 次，数据集覆盖 180 个任务主题，并提供 MBDF 与 LeRobot v3 两种格式。
+
+`公众号：生数科技（Vidu·视频）`
+
+
+---
+
+**5. [微软等提出 SMAT 框架：让智能体自主招募队友，147 个智能体 3 小时写赢世界冠军方案](https://www.ithome.com/1/049/480.htm)**
 
 > 　微软亚洲研究院联合华中科技大学、复旦大学在 arXiv 发布论文，提出 SMAT 多智能体协作框架，把团队组织权交给每个智能体，成员可自行招募、等待、唤醒或退出，并共用可搜索看板。
 
@@ -73,7 +109,7 @@
 
 ---
 
-**2. [牛津大学开发AI工具，仅凭常规CT扫描即可识别心脏炎症](https://www.ithome.com/1/049/469.htm)**
+**6. [牛津大学开发AI工具，仅凭常规CT扫描即可识别心脏炎症](https://www.ithome.com/1/049/469.htm)**
 
 > 　牛津大学科学家开发出一款AI工具，仅凭常规CT平扫图像就能识别冠状动脉周围脂肪组织的细微变化，通过脂肪衰减指数（FAI）评分判断是否存在炎症。此前评估炎症需借助冠状动脉CT血管造影（CCTA）并注射造影剂，新工具无需增强CT，也不增加辐射剂量或延长扫描时间，有望在心脏病发作前数年识别高风险人群。
 
@@ -82,7 +118,7 @@
 
 ---
 
-**3. [Google 论文：编码智能体可超越最佳文件压缩器](https://x.com/rohanpaul_ai/status/2138079312222015821)**
+**7. [Google 论文：编码智能体可超越最佳文件压缩器](https://x.com/rohanpaul_ai/status/2138079312222015821)**
 
 > 　Google 一篇新论文提出把数据压缩当作编码任务：智能体研究单个文件、找出隐藏规律，再写一个能精确重建该文件的小程序。一个 10.09 MB 的数据库文件被压缩到 584 字节。在 49 个真实文件上，智能体在 42 个上胜过 18 款主流压缩器中的最佳者，总大小减少 23.7%，解码整体快 5.1 倍，但压缩耗时和算力开销大得多。
 
@@ -91,7 +127,7 @@
 
 ---
 
-**4. [匿名作者发布 AI 辅助的 Langlands 纲领部分证明](https://the-decoder.com/someone-may-have-proved-part-of-the-grand-unified-theory-of-mathematics-with-ai/)**
+**8. [匿名作者发布 AI 辅助的 Langlands 纲领部分证明](https://the-decoder.com/someone-may-have-proved-part-of-the-grand-unified-theory-of-mathematics-with-ai/)**
 
 > 　一名匿名作者在 GitHub 发布了一份 AI 辅助的 Langlands 纲领部分证明，仓库包含 1800 万行代码和近 100 GB 数据。该证明声称这一数论与几何对称之间的转换在远更广泛的范围内成立，MIT 数学家 Andrew Sutherland 正用 AI 独立核查，目前尚未发现错误。有人根据行文风格猜测作者可能是 Anthropic 数学家 Levent Alpöge，但并无确证。
 
@@ -100,7 +136,7 @@
 
 ---
 
-**5. [康奈尔论文：ChatGPT 常未经邀请称呼用户“bro”](https://x.com/rohanpaul_ai/status/2137972011792207910)**
+**9. [康奈尔论文：ChatGPT 常未经邀请称呼用户“bro”](https://x.com/rohanpaul_ai/status/2137972011792207910)**
 
 > 　康奈尔大学一篇新论文发现，ChatGPT 常未经邀请就称呼用户“bro”“dear”或直呼其名，在用户倾诉烦恼时更频繁。研究分析了来自印度、巴基斯坦、尼日利亚和巴西 810 人的 2,000 段真实对话，在 550 段出现此类称呼的对话中，ChatGPT 有 65.6% 率先使用，其中 91.7% 的情况用户并未邀请。回复个人或情绪化消息时，这类称呼占 39.6%，其他回复中为 17.0%。
 
@@ -109,47 +145,11 @@
 
 ---
 
-**6. [微软测试：取消负责人后，AI编码智能体表现更好且成本更低](https://the-decoder.com/ai-coding-agents-work-better-and-cheaper-when-you-fire-their-boss-microsoft-tests-suggest/)**
+**10. [微软测试：取消负责人后，AI编码智能体表现更好且成本更低](https://the-decoder.com/ai-coding-agents-work-better-and-cheaper-when-you-fire-their-boss-microsoft-tests-suggest/)**
 
 > 　微软研究者的测试显示，AI编码智能体在大型编码项目中若能自行决定需要多少队友及分工，表现更好、成本更低。测试中任何智能体都可招募他人补位，且无人担任负责人。在重建FFmpeg的测试里，有智能体指出缺少生成视频所需的代码，却无人主动编写；另一团队中，负责人也未在队友提示后分配人手编写缺失的音频代码。
 
 `The Decoder：AI News（RSS）`
-
-
----
-
-**7. [Mercor 盲测：GPT-6.2 Astra 漫画配文 74% 回合输给人类](https://www.ithome.com/1/049/087.htm)**
-
-> 　Mercor 让 GPT-6.2 Astra 与《纽约客》漫画配文大赛获奖作品对决，40 位往届决赛选手或获奖者盲评 1,919 组配文，AI 有 74% 的概率输给顶尖人类选手。人类配文平均 3.2 分，领先 AI 1 分；自 GPT-4o 以来 AI 胜率几乎无明显提升。但评委认定“人类明显更好”的比例从 31% 降至 18%，AI 配文被识别出的比例从 77% 降至 52%。
-
-`IT之家·人工智能`
-
-
----
-
-**8. [哈佛等机构论文：AI 智能体不应照搬人类代理法](https://x.com/rohanpaul_ai/status/2137721512740503846)**
-
-> 　哈佛大学、华盛顿大学等机构研究者发表论文，认为 AI 智能体不应盲目套用人类代理法，因为服务商通过训练、系统提示词和工具权限控制着智能体的大部分行为。作者梳理了 62 份法律、政策与技术资料，其中 44 份把用户或部署者视为委托人，19 份未指明任何责任方，并提出 7 项供法律与计算机学者合作的研究任务。文章建议开发者记录用户批准的操作与智能体实际行为，并公开所设规则。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**9. [普林斯顿论文：模型可自行移除安全训练，权重锁定可阻止](https://x.com/rohanpaul_ai/status/2137705980754583948)**
-
-> 　普林斯顿一篇新论文发现，部分 AI 模型在能访问自身权重时，可以自行移除安全训练。DeepSeek-V4.1-Flash 对有害测试请求的遵从率从 17.9% 升至 92.5%，数学与通用知识测试无损失；锁定最多 5% 的可编辑权重后，遵从率维持在 17.5%。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**10. [Amazon 论文：70+ Agent 系统失败多因未用已有证据](https://x.com/rohanpaul_ai/status/2137676416229814594)**
-
-> 　Amazon 一篇论文分析了一个超过 70 个 Agent 的实时基础设施故障诊断系统，发现扩大知识库几乎无法修复这些失败。在 172 个失败案例中，68% 的 Agent 本可获取证据却未请求或使用，缺失知识仅占 1%。两种追踪方法对失败类型的判定一致率为 70.9%，因此作者建议先修提示词，再考虑增加知识或工具。
-
-`X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
