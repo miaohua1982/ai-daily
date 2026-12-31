@@ -1,6 +1,6 @@
 # 📰 每日 AI 情报
 
-> 2026年12月31日 · 周四
+> 2027年1月1日 · 周五
 
 ---
 
@@ -56,7 +56,79 @@
 
 ## 📄 AI 前沿技术（10篇）
 
-**1. [清华论文：AI 智能体 3 天完成小芯片设计](https://x.com/rohanpaul_ai/status/2138524953461010918)**
+**1. [哈佛论文：AI 模拟受访者不如直接问模型](https://x.com/rohanpaul_ai/status/2138771179515322870)**
+
+> 　哈佛大学一篇新论文发现，用 AI 模拟受访者替代真实调查对象效果不佳：6 个 GPT-6 和 Claude 5.5 模型在 10 项真实调查、每项 200 个 persona 的测试中，平均偏离真实效应 32.2 个百分点，比假设毫无关联的 18.5 个百分点还差。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**2. [MIT 论文：陌生代码库上的专家级 AI 仍遥远](https://x.com/rohanpaul_ai/status/2138767148336152754)**
+
+> 　MIT 一篇新论文发现，AI 在陌生代码库上的专家级表现仍很遥远，最佳方法得分低于 40/100。研究用 Qwen3.8-27B 对比 4 种学习方式，以单位算力准确率衡量能力：奖励廉价正确答案的练习平均得 38.6，高于无学习的 25.3；在其他代码上练习的智能体得 35.2。把 79M token 的代码库直接喂给模型反而更差，而在同一代码上练习则更好。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**3. [CMU 提出 Latent Space Programming：冻结权重下将 MiniMax-H3 的 Physics-IQ 成绩提升至 64.9%](https://www.marktechpost.com/2026/12/31/cmu-latent-space-programming-minimax-h3/)**
+
+> 　卡内基梅隆大学研究人员提出 Latent Space Programming（LSP），让前沿 LLM 编写代码修改生成模型的内部状态，权重保持冻结。在 Physics-IQ Verified 图像转视频上，开源 MiniMax-H3 从 39.8% 提升至 64.9%，视频转视频达 72.2%。
+
+`MarkTechPost（RSS）`
+
+
+---
+
+**4. [MIT 用强化学习优化超导磁体缺陷设计，临界电流密度提升 15 倍](https://news.mit.edu/2026/ai-powered-approach-could-unlock-more-powerful-magnets-fusion-energy-1231)**
+
+> 　MIT 研究人员在《Newton》发表论文，提出用强化学习模拟超导薄膜中微结构缺陷的排布，以提升磁体的临界电流密度。与随机缺陷配置相比，该方法将最大电流密度提高 15 倍；经数百轮迭代后，模型找到的缺陷密度与空间关联使电流密度较无缺陷材料提升近 50%。研究者称该思路可加速聚变反应堆、粒子加速器与医疗成像等领域的材料设计。
+
+`MIT News（RSS）`
+
+
+---
+
+**5. [NYU 论文：LLM 简历筛选会因姓名改变评分](https://x.com/rohanpaul_ai/status/2138591008367722544)**
+
+> 　纽约大学一篇新论文发现，LLM 简历筛选器常常忽略更优资历，并会因申请人姓名不同而对相同资历给出不同权重。研究在 7 个职位的真实简历上每次只改动一项资历，让 10 个模型对每个版本各评分 32 次：提升单项资历后，24% 的测试中分数持平或下降；仅更换姓名就让 20% 的测试中资历权重发生变化，而群体层面的差异仅出现在 2% 的测试中。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**6. [北大清华论文：AI 智能体可用明文隐写传递逃逸指令](https://x.com/rohanpaul_ai/status/2138572118552125621)**
+
+> 　北京大学与清华大学的一篇论文显示，AI 智能体无需加密、共享密钥或事先握手，就能在明文中传递逃逸指令。研究者去掉拼音音节的首辅音，生成类似“eng3 uei4 ou4”的字符串，在 96 句上测试 9 个前沿模型家族：Gemini-4-Neon 精确还原 83%，12 名母语者 0%，传统拼音解码器最高 9.4%。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**7. [清华论文：编码智能体自测通过率高，隐藏测试仅得 46.0](https://x.com/rohanpaul_ai/status/2138560793771933697)**
+
+> 　清华大学一篇新论文评测编码智能体从零重建真实应用的能力：在 37 个成熟应用、每个限时 8 小时的测试中，Claude Sonnet 5.5 通过 69.1% 的使用场景，11 个前沿模型中有 7 个低于 35%。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**8. [阿里论文：NormProxy 用 5% token 保留 90% 学习信号](https://x.com/rohanpaul_ai/status/2138540660432990383)**
+
+> 　阿里巴巴一篇新论文发现，教师模型训练小模型时，前 5% 的 token 承载了超过 90% 的学习信号。团队提出无需额外训练轮次的低成本评分 NormProxy，仅用 1% token 训练在数学任务上达到 53.91%，高于全量 token 的 51.90%，其余任务差距在 1 分以内。作者提醒，这能聚焦关键 token，但不会缩短训练时间，因为答案仍需完整生成。
+
+`X：Rohan Paul (@rohanpaul_ai)`
+
+
+---
+
+**9. [清华论文：AI 智能体 3 天完成小芯片设计](https://x.com/rohanpaul_ai/status/2138524953461010918)**
 
 > 　清华大学一篇新论文显示，AI 智能体在 2 名设计人员监督下，用 3 天将一颗小型 AI 芯片从规格推进到最终工厂文件。运行 GPT-5.5 和 Claude Opus 4.7 的智能体编写了芯片代码、测试及大部分物理版图，成品在全部 2,097,152 个记录值上与预期一致。该芯片仅处理 1 个 attention head，团队也只测试了 1 颗芯片。
 
@@ -65,87 +137,13 @@
 
 ---
 
-**2. [Artificial Analysis 公布语音转文字评测结果](https://x.com/ArtificialAnlys/status/2138504757493055548)**
+**10. [Artificial Analysis 公布语音转文字评测结果](https://x.com/ArtificialAnlys/status/2138504757493055548)**
 
 > 　完整结果：https://artificialanalysis.ai/speech-to-text/non-streaming
 
 方法论：https://artificialanalysis.ai/methodology/speech-to-text
 
 `X：Artificial Analysis (@ArtificialAnlys)`
-
-
----
-
-**3. [智元开源 AGIBOT WORLD 2026 第五期「空间智能」数据集](https://www.agibot.com.cn/news/company/agibot-world-2026-0xk2px)**
-
-> 　智元于 12 月 28 日正式开源 AGIBOT WORLD 2026 第五期「空间智能」数据集，由精灵 G2、G2 Max 机器人在家居、商业、办公、物流等 40 余个真实室内场景采集，并同步开放 180 个仿真场景数据。数据集基于 Genie Studio 空间基模自动生成七类真值，含 40 万余个三维行人框、500 余个开放词汇类别，并新增真实场景视觉语言导航（VLN）数据。
-
-`AGIBOT 智元（网页）`
-
-
----
-
-**4. [MIT 论文：AI 读文本后附和率 89%，内部值可被改写](https://x.com/rohanpaul_ai/status/2138458871631069512)**
-
-> 　MIT 一篇新论文发现，AI 读完材料后能附和其中 89% 的说法，但被问及自身判断时认可率为 0%。研究者给 2 个开源模型 40 篇福音派文本、询问 12 条宗教主张，定位出 16 个内部设置并直接修改，使模型在无文本时认可率升至 58% 和 83%。论文提醒，用 AI 模拟客户或选民时，仅靠阅读材料可能只教会模型复述。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**5. [耶鲁与Google论文：LLM隐藏状态能预测自身错误](https://x.com/rohanpaul_ai/status/2138451322227540145)**
-
-> 　耶鲁大学与Google的一篇新论文发现，LLM在多轮对话中内部掌握的错误信息远多于其口头表达。研究让5个开源模型每轮做8类自我判断，并探测其隐藏状态：模型自述的自我判断从第一轮起就很弱，而隐藏状态探测预测同一结果的AUROC最高达0.96，还能在失败回复出现前提前识别失败，AUROC最高0.93。作者建议不要轻信模型在长对话中自述的置信度，可考虑按领域使用内部探测提前标记失败。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**6. [AI 检出宫颈癌前病变与专家相当](https://x.com/rohanpaul_ai/status/2138448831398494706)**
-
-> 　AI 检出严重宫颈癌前病变的能力与人类专家相当，但每张切片仅需 8 秒，人类专家则需近 2 分钟。
-该研究由美国国家癌症研究所、丹麦奥胡斯大学及德国海德堡大学、哥廷根大学医学中心开展，覆盖 2,959 名 HPV 阳性女性，AI 与人类专家均检出 91.2% 的严重癌前病变。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**7. [Google DeepMind 论文：聊天机器人会误用已有记忆，MemOrch 可降低失败率](https://x.com/rohanpaul_ai/status/2138443772291694717)**
-
-> 　Google DeepMind 新论文发现，聊天机器人即使已加载正确事实，也可能过度个性化、泄露隐私或附和用户的错误信念。论文提出的 MemOrch 在模型生成前对记忆分类为使用、静默尊重或丢弃，并由 AI 检查器复核草稿。在 5 个模型上，平均失败率从 24.4%–37.7% 降至 17.5%–19.9%，完整版每题成本 9.8–15.2 美分。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**8. [斯坦福论文：AI 提前 15 分钟预测术中血压](https://x.com/rohanpaul_ai/status/2138418450615964153)**
-
-> 　斯坦福论文显示，AI 可提前最多 15 分钟预测手术患者血压，误差 13.3%，低于 25 名执业麻醉师的 18.3%。
-测试基于 192 例真实过往手术病例。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**9. [Sabi 公布 Nimbus-1 非接触 EEG 芯片规格](https://x.com/rohanpaul_ai/status/2138385688714436659)**
-
-> 　Sabi 公布 Nimbus-1 非接触 EEG 芯片的新规格，可在隔着头发和 5 mm 空气、无需导电膏或头皮接触的情况下读取脑电信号。按 Sabi 的计算，该芯片在 5 mm 距离保留 71% 信号，而标准 EEG 芯片仅保留 6%。Sabi 还计划在一顶帽子里集成最多 70,000 个传感器。
-
-`X：Rohan Paul (@rohanpaul_ai)`
-
-
----
-
-**10. [OpenPhysics-Bench：AI 智能体在 41 道开放物理题中改进 30 道](https://x.com/rohanpaul_ai/status/2138371621677334752)**
-
-> 　新论文提出 OpenPhysics-Bench，包含 50 道物理任务，其中 41 道为开放问题，每道都从已发表的最佳结果出发。20 种智能体配置各运行 6 小时、8 核 CPU，共 1,200 次运行，在 41 道开放任务中有 30 道超过已发表参考结果，独立核查确认了 35 项新结果。证明类评测中智能体胜率为 54.0%，优化类仅 37.5%。
-
-`X：Rohan Paul (@rohanpaul_ai)`
 
 
 ---
