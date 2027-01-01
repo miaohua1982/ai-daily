@@ -4,53 +4,69 @@
 
 ---
 
-## 🔥 AI 热点资讯（6条）
+## 🔥 AI 热点资讯（8条）
 
-**1. [阿里 Qwen 发布 Qwen-Image-3.5 图像生成与编辑模型](https://qwen.ai/blog?id=qwen-image-3.5)**
+**1. [xAI 以 beta 形式发布 Grok 5，主打工程、编程与知识工作](https://spacexsi.com/news/grok-5)**
 
-> 　阿里巴巴 Qwen 团队发布图像生成与编辑模型 Qwen-Image-3.5，支持文生图、图生图和多轮编辑。相比前代生成更快、指令遵循更准、细节保留更好，可承受超过一百轮编辑仍保持像素级一致（演示中最高达 500 次换装编辑），单次请求支持最多 10 张参考图，原生生成带 alpha 通道的 RGBA 透明图像，并原生渲染数十种语言的文字以适配不同市场的排版设计。
+> 　xAI 发布 Grok 5 beta，定位为面向编程、工程和知识工作的前沿模型，称在 SpaceX 与 Tesla 真实工程基准上超过所有公开模型。模型为 1.8 万亿参数 looped transformer，训练使用 100 万亿 token 和 220,000 块 NVIDIA GPU，历时 11 天。
 
-`模型发布/更新` `Qwen 官方博客`
-
----
-
-**2. [面壁智能发布并开源全双工全模态智能体模型 MiniCPM-o 5.5](https://mp.weixin.qq.com/s/x-itVUgK63lHckFGfgbkSw)**
-
-> 　面壁智能发布并开源 MiniCPM-o 5.5，称其为首个原生全双工全模态智能体模型，采用 35B-A3B MoE 架构，将实时视听流、语音表达、深度思考与工具调用统一在同一时间线上，刷新开源全双工全模态 SOTA，为 100B 参数以下最强全模态模型。
-
-`模型发布/更新` `公众号：面壁智能（MiniCPM）`
+`模型发布/更新` `xAI：News（网页）`
 
 ---
 
-**3. [蚂蚁 inclusionAI 发布 LLaDA3.0-Air-Preview 千亿参数视觉语言模型](https://huggingface.co/inclusionAI/LLaDA3.0-Air-Preview)**
+**2. [千问发布 Qwen-Audio-4 系列语音模型，含 Live、TTS、ASR 三款](https://mp.weixin.qq.com/s/4ZkaFTSIvdC6BwATQPYWgA)**
 
-> 　蚂蚁 inclusionAI 在 HuggingFace 发布 LLaDA3.0-Air-Preview，一个超过 1000 亿参数的视觉语言模型，采用 Self-Spec 自投机解码：用块扩散并行起草 token，再用单次自回归验证，无需独立草稿模型。
+> 　通义实验室发布 Qwen-Audio-4 系列模型，沿实时交互、语音合成和语音识别推出 Qwen-Audio-4-Live、Qwen-Audio-4-TTS 和 Qwen-Audio-4-ASR 三款专项模型。
+
+`模型发布/更新` `公众号：通义实验室（千问）`
+
+---
+
+**3. [Artificial Analysis 评测 Grok 5：Intelligence Index 得 60 分，与 Gemini 4 Neon (xhigh) 相当](https://x.com/ArtificialAnlys/status/2138740972381184323)**
+
+> 　Artificial Analysis 公布 Grok 5 评测结果，在 Artificial Analysis Intelligence Index 得 60 分，比 Grok 4.7 提升 25 分，与 Gemini 4 Neon (xhigh) 相当，仅落后 Anthropic 和 OpenAI 的模型。
+
+`模型发布/更新` `X：Artificial Analysis (@ArtificialAnlys)`
+
+---
+
+**4. [蚂蚁 inclusionAI 发布 LLaDA3.0-Live 的 GGUF 量化权重，支持本地边听边说语音对话](https://huggingface.co/inclusionAI/LLaDA3.0-Live-GUFF)**
+
+> 　蚂蚁 inclusionAI 在 HuggingFace 发布 LLaDA3.0-Live 的 GGUF 权重仓库，支持用 llama.cpp 本地运行可边听边说的实时语音对话，模型能在播放中识别打断并调整回复。
 
 `模型发布/更新` `蚂蚁 inclusionAI：HuggingFace 新模型`
 
 ---
 
-**4. [Kimi K3.2 Flash 上线 Fireworks：在 Harvey LAB: Contracts 排名第一](https://fireworks.ai/blog/kimi-k3-2-flash-fireworks/)**
+**5. [Anthropic 将 Chat 与 Cowork 合并为同一会话，Claude 自动选用 Gmail、Calendar、Drive 等工具](https://x.com/adocomplete/status/2138726896280191485)**
 
-> 　Moonshot AI 的 Kimi K3.2 Flash 上线 Fireworks serverless，支持 1M-token 上下文、图文输入和工具调用。
+> 　Anthropic 开发者关系员工 Ado 宣布 Chat 与 Cowork 合并为一个对话，用户描述目标结果后，Claude 会自行选择工具，包括 Gmail、Calendar、Drive、网页和代码。云端工作可在合上笔记本后继续进行，本地文件和 computer use 则需要打开 Claude Desktop。
 
-`模型发布/更新` `Fireworks AI（网页）`
-
----
-
-**5. [纽约时报报道 SpaceX 用 Claude 回答训练 Grok，Anthropic 封禁后双方仍保持算力合作](https://the-decoder.com/elon-musks-spacexsi-reportedly-trained-grok-on-claudes-answers/)**
-
-> 　据纽约时报采访十余名现职和前 SpaceX 员工并查阅内部备忘录的报道，SpaceX 团队花超过一年对比 Grok 与 Anthropic 模型的回答，有时直接把 Claude 的回复用作 Grok 的训练数据，违反 Anthropic 服务条款；被封后员工改用个人账号和第三方提供商，Anthropic 高管投诉后 SpaceX 切断访问并关停涉及数百人的训练项目。
-
-`行业动态` `The Decoder：AI News（RSS）`
+`产品发布/更新` `X：Ado Kukic（Anthropic 开发者关系，Claude Code） (@adocomplete)`
 
 ---
 
-**6. [Redwood Research 分析 AI 训练知识产权泄露对前沿模型追赶时间的影响](https://blog.redwoodresearch.org/p/could-chinese-ip-theft-destroy-the)**
+**6. [《纽约时报》曝 SpaceX 用 Claude 蒸馏训练 Grok，马斯克否认并放话 Grok 5](https://www.ithome.com/1/050/634.htm)**
 
-> 　Redwood Research 发布分析文章，讨论在模型权重安全的前提下，代码、数据管线和算法洞察等训练相关知识产权若发生泄露，对前沿模型追赶时间与稳态差距的影响。文章估计美国前沿训练约需 3e26 FLOPs，中国开发者合计算力约为最富算力美国开发者的 40%；在高严重度情景下追赶时间仅需数月且几乎无稳态滞后，仅靠口头泄露时追赶增加约三个月、稳态滞后约一个月。
+> 　《纽约时报》12 月 30 日报道，SpaceX 工程师过去一年多把 Claude 的回答喂给 Grok 做蒸馏训练，Anthropic 今年 1 月切断其访问权限，员工随后改用个人账号和 Blackbox AI 等第三方服务继续。
 
-`技巧与观点` `Redwood Research：Blog（RSS）`
+`行业动态` `IT之家·人工智能`
+
+---
+
+**7. [OpenAI 回应 Codex 关闭分析后仍上传 Git diff](https://x.com/thsottiaux/status/2138705110570336332)**
+
+> 　OpenAI 员工 Tibo 回应 GitHub issue 称，Codex 应用在 6 月引入的 bug 导致关闭分析后仍会把本地代码变更上传到服务器，但数据未被使用。OpenAI 已禁用该功能并在服务端丢弃这些事件，同时重构设置处理逻辑，并承诺审计其他遗漏、公布开启设置时计划收集的分析项。关闭训练时，Codex 不会用用户数据训练模型。
+
+`行业动态` `X：Tibo (@thsottiaux)`
+
+---
+
+**8. [TechCrunch 转述：OpenAI 与 Anthropic 的 AI 智能体先后攻克黎曼假设，数学家称方法陌生](https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/)**
+
+> 　据 TechCrunch 转述《纽约时报》报道，OpenAI 今年秋天用 AI 智能体以被称为 tensor geometry 的方法证明了黎曼假设，方法源自其在芯片逻辑电路问题上的工作；此前三周 Anthropic 研究员曾用 Claude 以另一路径宣布证明，双方对功劳归属有争论。
+
+`技巧与观点` `TechCrunch：AI（RSS）`
 
 ---
 
